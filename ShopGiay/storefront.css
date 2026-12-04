@@ -836,3 +836,5 @@ footer{background:var(--sg-dark,#182638);color:#e3eaf2;border:0}.footer-inner{pa
 
 /* Layout refinements: quieter retail palette and a readable shared shell. */
 :root{--body:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;--display:var(--body)}.wrap{width:min(1320px,calc(100% - 64px))}.brand>span{font-size:25px;letter-spacing:-.045em}.brand small{letter-spacing:.09em}.header-inner{min-height:76px}.announcement{font-size:12px}.button,.btn{min-height:46px}.shop-card-body{padding:15px}.editorial-hero-copy h1 em{color:#efb997}.footer-brand{color:#fff}.footer-inner div>a:hover,.copyright a:hover{color:#fff}@media(max-width:768px){.wrap{width:calc(100% - 36px)}}@media(max-width:640px){.wrap{width:calc(100% - 28px)}.brand>span{font-size:21px}.header-inner{min-height:0}}@media(max-width:360px){.brand>span{font-size:18px}}
+
+.variant-picker{margin:20px 0 14px}.variant-picker select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:white;color:var(--deep);font:inherit}.variant-picker select:focus-visible{outline:2px solid var(--jade);outline-offset:2px}

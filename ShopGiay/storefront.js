@@ -78,7 +78,7 @@
     return {
       src: source || fallback,
       fallback,
-      isAI: !source,
+      isAI: !source || /\/shopgiay-[^/]+\.svg$/i.test(source),
       alt: source ? (p?.name || 'Ảnh sản phẩm') : `Hình minh họa — ${p?.type || 'giày SHOPGIAY'}`
     };
   }

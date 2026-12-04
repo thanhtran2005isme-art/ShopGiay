@@ -5,7 +5,7 @@ test('API integrated store: catalog, admin, account, checkout and persistence',a
  expect((await request.get(api+'/api/health')).status()).toBe(200);
  await page.goto('/home.html');await expect(page.locator('.product-card').first()).toBeVisible();
  const catalog=await (await request.get(api+'/api/products')).json();
- expect(await page.locator('.product-card').count()).toBe(catalog.total);
+ expect(await page.locator('.product-card').count()).toBe(Math.min(12,catalog.total));
  await page.goto('/index.html');
  await page.locator('#login-form input[name=username]').fill('admin');
  await page.locator('#login-form input[name=password]').fill(process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123');

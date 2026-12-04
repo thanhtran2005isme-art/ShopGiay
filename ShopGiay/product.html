@@ -65,12 +65,13 @@
 
       const img = SF.resolveProductImage(product);
       const variants=await ShopApi.variants(product.id).catch(()=>null);if(variants===null){SF.renderStoreError(root);return;}
-      const canBuy = product.active && product.stock > 0 && (!product.hasVariants||variants.some(v=>v.stock>0));
+      const sellableStock=product.hasVariants?variants.reduce((n,v)=>n+Math.max(0,Number(v.stock)||0),0):Number(product.stock);
+      const canBuy = product.active && sellableStock > 0;
       let wished = SF.isWishlisted(product.id);
 
       const statusBanner = !product.active
         ? '<div class="notice warn" data-testid="product-inactive-notice"><strong>Sản phẩm đã ngừng kinh doanh.</strong> Bạn vẫn có thể xem thông tin tham khảo nhưng không thể thêm vào giỏ hàng.</div>'
-        : product.stock <= 0
+        : sellableStock <= 0
           ? '<div class="notice warn" data-testid="product-out-of-stock-notice"><strong>Sản phẩm hiện đã hết hàng.</strong> Vui lòng quay lại sau hoặc lưu vào danh sách yêu thích.</div>'
           : '';
 
@@ -91,7 +92,7 @@
             <h1 data-testid="product-name">${SF.esc(product.name)}</h1>
             <div class="detail-price" data-testid="product-price">${SF.money(product.price)}</div>
             <p class="detail-stock ${canBuy ? 'in-stock' : 'sold-out'}" data-testid="product-stock">
-              ${!product.active ? 'Ngừng kinh doanh' : product.stock > 0 ? `Còn ${product.stock} đôi trong kho` : 'Hết hàng (0 đôi)'}
+              ${!product.active ? 'Ngừng kinh doanh' : sellableStock > 0 ? `Còn ${sellableStock} đôi có thể đặt` : 'Hết hàng'}
             </p>
             <div class="detail-desc">
               <p>${SF.esc(product.description || 'Khám phá thiết kế và lựa chọn đôi giày phù hợp với phong cách của bạn.')}</p>
@@ -100,22 +101,22 @@
               <div class="spec-item"><small>Thương hiệu</small><strong>${SF.esc(product.brand)}</strong></div>
               <div class="spec-item"><small>Danh mục giày</small><strong>${SF.esc(product.type)}</strong></div>
               <div class="spec-item"><small>Mã sản phẩm</small><strong>${SF.esc(product.code)}</strong></div>
-              <div class="spec-item"><small>Trạng thái</small><strong>${product.active ? (product.stock > 0 ? 'Đang bán' : 'Hết hàng') : 'Ngừng bán'}</strong></div>
+              <div class="spec-item"><small>Trạng thái</small><strong>${product.active ? (sellableStock > 0 ? 'Đang bán' : 'Hết hàng') : 'Ngừng bán'}</strong></div>
             </div>
 
             <div class="qty-row">
               <label for="qty-input" style="font-size:14px;font-weight:600">Số lượng</label>
               <div class="qty-stepper">
                 <button type="button" id="qty-dec" aria-label="Giảm số lượng" ${canBuy ? '' : 'disabled'}>−</button>
-                <input id="qty-input" data-testid="qty-input" type="number" inputmode="numeric" min="1" max="${Math.max(1, product.stock)}" step="1" value="1" ${canBuy ? '' : 'disabled'}>
+                <input id="qty-input" data-testid="qty-input" type="number" inputmode="numeric" min="1" max="${Math.max(1, sellableStock)}" step="1" value="1" ${canBuy ? '' : 'disabled'}>
                 <button type="button" id="qty-inc" aria-label="Tăng số lượng" ${canBuy ? '' : 'disabled'}>+</button>
               </div>
-              ${canBuy ? `<span class="field-hint">Tối đa ${product.stock} đôi</span>` : ''}
+              ${canBuy ? `<span class="field-hint" id="qty-limit">${product.hasVariants?'Chọn size và màu trước khi đặt':`Tối đa ${sellableStock} đôi`}</span>` : ''}
             </div>
 
             <div class="detail-actions">
               <button type="button" class="button" id="add-to-cart-btn" data-testid="add-to-cart-btn" ${canBuy ? '' : 'disabled'}>
-                ${!product.active ? 'Ngừng kinh doanh' : product.stock > 0 ? 'Thêm vào giỏ hàng' : 'Hết hàng'}
+                ${!product.active ? 'Ngừng kinh doanh' : canBuy ? 'Thêm vào giỏ hàng' : 'Hết hàng'}
               </button>
               <button type="button" class="button secondary" id="wishlist-btn" data-testid="wishlist-toggle-btn" aria-pressed="${wished}">
                 ${wished ? 'Đã yêu thích ♥' : 'Thêm yêu thích ♡'}
@@ -129,17 +130,31 @@
 
       const qtyInput = document.getElementById('qty-input');
       let selectedVariant=null;
+      let adding=false;
       if(variants.length){
-        const wrapper=document.createElement('label');wrapper.className='field-group';wrapper.innerHTML='<span>Size / màu sắc</span><select id="variant-select" aria-label="Size và màu sắc"><option value="">Chọn size và màu</option>'+variants.map(v=>'<option value="'+SF.esc(v.id)+'" '+(v.stock?'':'disabled')+'>'+SF.esc(v.size+' / '+v.color+' · Còn '+v.stock)+'</option>').join('')+'</select>';
+        const wrapper=document.createElement('label');wrapper.className='field-group variant-picker';wrapper.innerHTML='<span>Size / màu sắc</span><select id="variant-select" aria-label="Size và màu sắc"><option value="">Chọn size và màu</option>'+variants.map(v=>'<option value="'+SF.esc(v.id)+'" '+(v.stock?'':'disabled')+'>'+SF.esc(v.size+' / '+v.color+' · Còn '+v.stock)+'</option>').join('')+'</select>';
         qtyInput.closest('.qty-stepper')?.parentElement?.before(wrapper);
         if(!wrapper.isConnected)document.getElementById('add-to-cart-btn').before(wrapper);
-        wrapper.querySelector('select').onchange=e=>{selectedVariant=e.target.value||null;qtyInput.max=variants.find(v=>v.id===selectedVariant)?.stock||1;qtyInput.value='1';};
+        wrapper.querySelector('select').onchange=e=>{selectedVariant=e.target.value||null;qtyInput.value='1';updateSelection();};
       }
       const qtyDec = document.getElementById('qty-dec');
       const qtyInc = document.getElementById('qty-inc');
       const addBtn = document.getElementById('add-to-cart-btn');
       const wishBtn = document.getElementById('wishlist-btn');
       const feedback = document.getElementById('action-feedback');
+
+      function updateSelection(){
+        const v=variants.find(v=>v.id===selectedVariant);
+        const available=product.hasVariants?(v?.stock||0):sellableStock;
+        qtyInput.max=String(Math.max(1,available));
+        const enabled=canBuy&&available>0&&!adding;
+        qtyInput.disabled=qtyDec.disabled=qtyInc.disabled=addBtn.disabled=!enabled;
+        const hint=document.getElementById('qty-limit');
+        if(hint)hint.textContent=product.hasVariants&&!v?'Chọn size và màu trước khi đặt':'Tối đa '+available+' đôi';
+        if(product.hasVariants&&canBuy)document.querySelector('[data-testid="product-stock"]').textContent=v?'Còn '+available+' đôi · Size '+v.size+' / '+v.color:'Còn '+sellableStock+' đôi có thể đặt';
+        addBtn.textContent=adding?'Đang thêm…':!product.active?'Ngừng kinh doanh':!canBuy?'Hết hàng':product.hasVariants&&!v?'Chọn size và màu':'Thêm vào giỏ hàng';
+      }
+      updateSelection();
 
       function showFeedback(type, html) {
         feedback.innerHTML = `<div class="notice ${type}" data-testid="product-feedback">${html}</div>`;
@@ -155,24 +170,27 @@
       });
 
       addBtn.addEventListener('click', async () => {
+        if(adding)return;
         const raw = qtyInput.value.trim();
         const num = Number(raw);
-        if (raw === '' || !Number.isSafeInteger(num) || num < 1) {
-          showFeedback('error', 'Số lượng không hợp lệ. Vui lòng nhập số nguyên từ 1 trở lên.');
+        if (raw === '' || !Number.isSafeInteger(num) || num < 1 || num>Number(qtyInput.max)) {
+          showFeedback('error', 'Số lượng không hợp lệ hoặc vượt số đôi còn hàng.');
           qtyInput.focus();
           return;
         }
         try {
           if(product.hasVariants&&!selectedVariant)throw Error('Vui lòng chọn size và màu sắc.');
+          adding=true;updateSelection();
           const res = await SF.addToCart(product.id, num, selectedVariant);
           showFeedback('success', `Đã thêm <strong>${num}</strong> đôi vào giỏ (hiện có ${res.quantity} đôi mẫu này trong giỏ). <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Xem giỏ hàng →</a>`);
         } catch (err) {
           showFeedback('error', SF.esc(err.message));
-        }
+        }finally{adding=false;updateSelection();}
       });
 
       wishBtn.addEventListener('click', async () => {
-        try{wished = await SF.toggleWishlist(product.id);}catch(e){showFeedback('error',SF.esc(e.message));return;}
+        if(wishBtn.disabled)return;wishBtn.disabled=true;
+        try{wished = await SF.toggleWishlist(product.id);}catch(e){showFeedback('error',SF.esc(e.message));return;}finally{wishBtn.disabled=false;}
         wishBtn.setAttribute('aria-pressed', String(wished));
         wishBtn.textContent = wished ? 'Đã yêu thích ♥' : 'Thêm yêu thích ♡';
         showFeedback('success', wished
