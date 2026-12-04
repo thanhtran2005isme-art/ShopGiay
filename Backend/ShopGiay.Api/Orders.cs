@@ -58,6 +58,7 @@ public static class Orders{
   foreach(var g in items.GroupBy(i=>i.Id)){var i=g.First();await Db.Exec(c,tx,"INSERT INTO order_items(order_id,product_id,code,name,price,quantity) VALUES(@o,@p,@c,@n,@price,@q)",("o",id),("p",i.Id),("c",i.Code),("n",i.Name),("price",i.Price),("q",g.Sum(x=>x.Quantity)));}
   foreach(var i in items.Where(i=>i.VariantId.HasValue))await Db.Exec(c,tx,"INSERT INTO order_item_variants(order_id,product_id,variant_id,sku,size,color,quantity) VALUES(@o,@p,@v,@s,@z,@c,@q)",("o",id),("p",i.Id),("v",i.VariantId),("s",i.Sku),("z",i.Size),("c",i.Color),("q",i.Quantity));
   if(customer&&x.ClearCart==true)foreach(var i in items)await Db.Exec(c,tx,"DELETE FROM cart_items WHERE user_id=@u AND product_id=@p AND variant_id <=> @v AND quantity=@q",("u",Db.Actor(u)),("p",i.Id),("v",i.VariantId),("q",i.Quantity));
+  if(!editId.HasValue)await AfterSales.NotifyOrder(c,tx,id,"order","Cửa hàng đã tiếp nhận đơn hàng.");
   await tx.CommitAsync();return editId.HasValue?Results.Ok(new{id,code,status="draft",total,subtotal,discount=promo.Amount,promotionCode=promo.Code,paymentMethod=x.PaymentMethod}):Results.Created((customer?"/api/orders/":"/api/admin/orders/")+id,new{id,code,status="draft",total,subtotal,discount=promo.Amount,promotionCode=promo.Code,paymentMethod=x.PaymentMethod});
  }
  static async Task<IResult> Change(Db db,ClaimsPrincipal u,long id,string? next,bool customer=false){
@@ -74,7 +75,7 @@ public static class Orders{
     await Variants.Adjust(c,tx,Db.Id(i,"productId"),i["variantId"] is null?null:Db.Id(i,"variantId"),delta,Db.Actor(u),(delta<0?"Bán hàng ":"Hủy đơn ")+Db.Text(order,"code"),id,legacy:true);
    }
   }
-  await Db.Exec(c,tx,"UPDATE orders SET status=@s,confirmed_at=IF(@s='confirmed',UTC_TIMESTAMP(6),confirmed_at) WHERE id=@id",("s",next),("id",id));await tx.CommitAsync();return Results.Ok(new{id,status=next});
+  await Db.Exec(c,tx,"UPDATE orders SET status=@s,confirmed_at=IF(@s='confirmed',UTC_TIMESTAMP(6),confirmed_at) WHERE id=@id",("s",next),("id",id));await AfterSales.NotifyOrder(c,tx,id,"order",next=="confirmed"?"Đơn hàng đã được xác nhận.":"Đơn hàng đã được hủy.");await tx.CommitAsync();return Results.Ok(new{id,status=next});
  }
 }
 public record OrderLine(long ProductId,int Quantity,decimal? ExpectedPrice,long? VariantId=null);

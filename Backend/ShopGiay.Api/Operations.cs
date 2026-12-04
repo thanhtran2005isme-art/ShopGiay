@@ -70,6 +70,7 @@ public static class Operations{
     }
    }
   }
+  if(k=="deliveries")await AfterSales.OperationEvent(c,tx,k,id,x.OrderId,"pending");
   var record=await Read(c,tx,k,id);await tx.CommitAsync();return Results.Created("/api/admin/"+k+"/"+id,record);
  }
  static bool Allowed(string k,string s,string? n)=>(k,s,n) switch{
@@ -108,7 +109,7 @@ public static class Operations{
    var refunds=Db.Money(await Db.One(c,tx,"SELECT COALESCE(SUM(refund_amount),0) AS n FROM returns WHERE order_id=@o AND status='completed'",("o",Db.Id(row,"order_id"))),"n");
    if(refunds>0)throw new ApiError(409,"Đơn đã hoàn tiền qua đổi trả; không thể ghi nhận hoàn toàn bộ lần nữa.");
   }
-  await Db.Exec(c,tx,"UPDATE "+k+" SET status=@s,updated_at=UTC_TIMESTAMP(6) WHERE id=@id",("s",next),("id",id));var result=await Read(c,tx,k,id);await tx.CommitAsync();return Results.Ok(result);
+  await Db.Exec(c,tx,"UPDATE "+k+" SET status=@s,updated_at=UTC_TIMESTAMP(6) WHERE id=@id",("s",next),("id",id));if(k is not ("suppliers" or "receipts"))await AfterSales.OperationEvent(c,tx,k,id,Db.Id(row,"order_id"),next!);var result=await Read(c,tx,k,id);await tx.CommitAsync();return Results.Ok(result);
  }
  public static async Task GuardCancel(MySqlConnection c,MySqlTransaction tx,long orderId){
   foreach(var k in new[]{"payments","deliveries","warranties","returns"})if((await Db.Rows(c,tx,"SELECT id FROM "+k+" WHERE order_id=@o"+(k=="payments"?" AND status<>'refunded'":k=="returns"?" AND status<>'rejected'":"")+" LIMIT 1",("o",orderId))).Count>0)throw new ApiError(409,"Đơn có hồ sơ nghiệp vụ liên quan; không thể hủy trực tiếp.");

@@ -1,0 +1,24 @@
+USE shoeshop_db;
+CREATE TABLE IF NOT EXISTS delivery_events(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,delivery_id BIGINT NOT NULL,status VARCHAR(20) NOT NULL,created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ FOREIGN KEY(delivery_id) REFERENCES deliveries(id),INDEX(delivery_id,id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS product_reviews(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,product_id BIGINT NOT NULL,user_id BIGINT NOT NULL,order_id BIGINT NOT NULL,
+ rating INT NOT NULL,comment VARCHAR(1000) NOT NULL,visible BOOLEAN NOT NULL DEFAULT TRUE,
+ created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ FOREIGN KEY(product_id) REFERENCES products(id),FOREIGN KEY(user_id) REFERENCES users(id),FOREIGN KEY(order_id) REFERENCES orders(id),
+ UNIQUE(product_id,user_id),INDEX(product_id,visible,id),CHECK(rating BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS customer_notifications(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,user_id BIGINT NOT NULL,kind VARCHAR(30) NOT NULL,order_id BIGINT NULL,contact_id BIGINT NULL,
+ message VARCHAR(300) NOT NULL,is_read BOOLEAN NOT NULL DEFAULT FALSE,created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ FOREIGN KEY(user_id) REFERENCES users(id),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(contact_id) REFERENCES contact_messages(id),
+ INDEX(user_id,is_read,id)
+) ENGINE=InnoDB;
+ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS status ENUM('open','answered','closed') NOT NULL DEFAULT 'open';
+CREATE TABLE IF NOT EXISTS contact_replies(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,contact_id BIGINT NOT NULL,author_id BIGINT NOT NULL,author_type ENUM('customer','staff') NOT NULL,
+ message VARCHAR(1000) NOT NULL,created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ FOREIGN KEY(contact_id) REFERENCES contact_messages(id),FOREIGN KEY(author_id) REFERENCES users(id),INDEX(contact_id,id)
+) ENGINE=InnoDB;
