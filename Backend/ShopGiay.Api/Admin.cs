@@ -9,11 +9,12 @@ public static class Admin{
   a.MapPost("/customers",(Db db,CustomerInput x)=>Customer(db,x,null));
   a.MapPut("/customers/{id:long}",(Db db,long id,CustomerInput x)=>Customer(db,x,id));
   a.MapGet("/inventory",async(Db db)=>{await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,"SELECT id,code,name,stock,active FROM products ORDER BY stock,id"));});
-  a.MapGet("/inventory/movements",async(Db db,long? productId)=>{await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,"SELECT id,product_id AS productId,user_id AS userId,order_id AS orderId,quantity,reason,created_at AS createdAt FROM stock_movements WHERE @p IS NULL OR product_id=@p ORDER BY id DESC LIMIT 1000",("p",productId)));});
+  a.MapGet("/inventory/movements",async(Db db,long? productId)=>{await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,"SELECT id,product_id AS productId,variant_id AS variantId,user_id AS userId,order_id AS orderId,quantity,reason,created_at AS createdAt FROM stock_movements WHERE @p IS NULL OR product_id=@p ORDER BY id DESC LIMIT 1000",("p",productId)));});
   a.MapPost("/inventory/import",async(Db db,ClaimsPrincipal u,StockInput x)=>{
    if(x.ProductId<1||x.Quantity<1)throw new ApiError(400,"Sản phẩm hoặc số lượng không hợp lệ.");var reason=Db.Clean(x.Reason,300,"Lý do");
-   await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();var row=await Db.One(c,tx,"SELECT stock FROM products WHERE id=@id FOR UPDATE",("id",x.ProductId));var total=Db.Id(row,"stock")+x.Quantity;if(total>int.MaxValue)throw new ApiError(409,"Tồn kho vượt giới hạn.");
-   await Db.Exec(c,tx,"UPDATE products SET stock=@s WHERE id=@id",("s",total),("id",x.ProductId));await Db.Exec(c,tx,"INSERT INTO stock_movements(product_id,user_id,quantity,reason) VALUES(@p,@u,@q,@r)",("p",x.ProductId),("u",Db.Actor(u)),("q",x.Quantity),("r",reason));await tx.CommitAsync();return Results.Ok(new{productId=x.ProductId,stock=total});
+   await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+   await Variants.Adjust(c,tx,x.ProductId,x.VariantId,x.Quantity,Db.Actor(u),reason);
+   var total=Db.Id(await Variants.Lock(c,tx,x.ProductId),"stock");await tx.CommitAsync();return Results.Ok(new{productId=x.ProductId,stock=total});
   }).RequireAuthorization("Admin");
   a.MapGet("/dashboard",async(Db db)=>{await using var c=await db.Open();return Results.Ok(await Db.One(c,null,"SELECT (SELECT COALESCE(SUM(total),0) FROM orders WHERE status='confirmed') AS revenue,(SELECT COUNT(*) FROM orders WHERE status='confirmed') AS confirmedOrders,(SELECT COUNT(*) FROM products WHERE active=1) AS activeProducts,(SELECT COUNT(*) FROM products WHERE active=1 AND stock<=5) AS lowStock"));});
   a.MapGet("/reports/sales",async(Db db,DateOnly? from,DateOnly? to)=>{if(from.HasValue&&to.HasValue&&from>to)throw new ApiError(400,"Khoảng ngày không hợp lệ.");await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,"SELECT DATE(confirmed_at) AS date,COUNT(*) AS orders,SUM(total) AS revenue FROM orders WHERE status='confirmed' AND (@f IS NULL OR confirmed_at>=@f) AND (@t IS NULL OR DATE(confirmed_at)<=@t) GROUP BY DATE(confirmed_at) ORDER BY date",("f",from?.ToDateTime(TimeOnly.MinValue)),("t",to?.ToDateTime(TimeOnly.MinValue))));});
@@ -29,6 +30,6 @@ public static class Admin{
  }
 }
 public record CustomerInput(string? Name,string? Phone,string? Email,string? Address);
-public record StockInput(long ProductId,int Quantity,string? Reason);
+public record StockInput(long ProductId,int Quantity,string? Reason,long? VariantId=null);
 public record StaffInput(string? Username,string? Name,string? Password);
 public record ActiveInput(bool Active);

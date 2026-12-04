@@ -36,7 +36,7 @@ var app=builder.Build();
 app.Use(async(ctx,next)=>{
  try{await next();}
  catch(ApiError e){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:e.Status,title:e.Message).ExecuteAsync(ctx);}
- catch(MySqlException e) when(e.Number is 1062 or 1451 or 1452){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:409,title:"Dữ liệu trùng hoặc đang được tham chiếu.").ExecuteAsync(ctx);}
+ catch(MySqlException e) when(e.Number is 1062 or 1451 or 1452 or 1213 or 1205){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:409,title:"Dữ liệu trùng hoặc đang được tham chiếu.").ExecuteAsync(ctx);}
  catch(Exception e){app.Logger.LogError(e,"Request failed");if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:500,title:"Lỗi xử lý máy chủ.").ExecuteAsync(ctx);}
 });
 app.UseCors();app.UseRateLimiter();app.UseAuthentication();app.UseAuthorization();
@@ -60,7 +60,7 @@ auth.MapPost("/register",async(RegisterInput x,Db db,PasswordHasher<string> h)=>
 auth.MapGet("/me",async(ClaimsPrincipal u,Db db)=>{await using var c=await db.Open();return Results.Ok(await Db.One(c,null,"SELECT id,username,name,role,active FROM users WHERE id=@id",("id",Db.Actor(u))));}).RequireAuthorization();
 auth.MapPost("/logout",async(ClaimsPrincipal u,Db db)=>{await using var c=await db.Open();await Db.Exec(c,null,"UPDATE users SET token_version=token_version+1 WHERE id=@id",("id",Db.Actor(u)));return Results.NoContent();}).RequireAuthorization();
 
-Catalog.Map(app);Orders.Map(app);Admin.Map(app);
+Catalog.Map(app);Orders.Map(app);Admin.Map(app);Variants.Map(app);Operations.Map(app);CustomerFeatures.Map(app);
 await using(var c=await app.Services.GetRequiredService<Db>().Open()){
  var h=app.Services.GetRequiredService<PasswordHasher<string>>();
  foreach(var (username,name,role,setting) in new[]{("admin","Quản trị viên","admin","Seed:AdminPassword"),("staff","Nhân viên","staff","Seed:StaffPassword")}){
