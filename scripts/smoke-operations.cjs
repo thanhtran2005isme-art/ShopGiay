@@ -1,0 +1,103 @@
+// 03B integration checks: local API only; QA records retained for audit, products deactivated.
+const base=process.env.SHOPGIAY_API_URL||'http://127.0.0.1:5000';
+if(!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Local only');
+const tag=Date.now().toString(36),code=tag.toUpperCase(),email='qa03b-'+tag+'@example.com';let passed=0;
+const check=(v,label)=>{if(!v)throw Error(label);passed++;console.log('PASS '+label)};
+async function req(method,path,expected,body,token){
+ const r=await fetch(base+path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+ const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{data=raw}
+ check(r.status===expected,method+' '+path+' expected '+expected+' got '+r.status+(r.status!==expected?' '+JSON.stringify(data):''));return data;
+}
+const root='/api/admin/',cust='/api/customer/',state=(k,id,status,t)=>req('PATCH',root+k+'/'+id+'/status',200,{status},t);
+(async()=>{
+ let a,s,u,other,p,supplier;
+ try{
+ await req('GET','/api/health',200);
+ a=(await req('POST','/api/auth/login',200,{username:'admin',password:process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123'})).token;
+ s=(await req('POST','/api/auth/login',200,{username:'staff',password:process.env.SHOPGIAY_STAFF_PASSWORD||'Staff@123'})).token;
+ const person={name:'QA '+tag,email,phone:'0900000088',password:'QaPass@123',address:'QA address'};
+ await req('POST','/api/auth/register',201,person);
+ u=(await req('POST','/api/auth/login',200,{username:email,password:person.password})).token;
+ await req('POST','/api/auth/register',201,{...person,email:'qa03b-other-'+tag+'@example.com'});
+ other=(await req('POST','/api/auth/login',200,{username:'qa03b-other-'+tag+'@example.com',password:person.password})).token;
+ const brands=await req('GET','/api/brands',200),cats=await req('GET','/api/categories',200);
+ p=await req('POST',root+'products',201,{code:'QA-B-'+code,name:'QA SKU '+tag,brandId:brands[0].id,categoryId:cats[0].id,price:100000,stock:4},a);
+ const vp=root+'products/'+p.id+'/variants',vpub='/api/products/'+p.id+'/variants';
+ const v1=await req('POST',vp,201,{sku:'QA-'+code+'-40',size:'40',color:'Đen',stock:2},a);
+ await req('POST',vp,409,{sku:'QA-'+code+'-41',size:'41',color:'Đen',stock:3},a);
+ const v2=await req('POST',vp,201,{sku:'QA-'+code+'-41',size:'41',color:'Đen',stock:1},a);
+ await req('POST',vp,409,{sku:'QA-'+code+'-40X',size:'40',color:'Đen',stock:0},a);
+ await req('PATCH',vp+'/'+v2.id+'/allocate',200,{quantity:1},a);
+ await req('PATCH',vp+'/'+v2.id+'/allocate',409,{quantity:1},a);
+ check((await req('GET',vpub,200)).reduce((n,x)=>n+x.stock,0)===4,'SKU allocation does not create stock');
+ await req('POST',root+'inventory/import',400,{productId:p.id,quantity:1,reason:'QA'},a);
+ await req('POST',root+'suppliers',403,{name:'QA '+tag,phone:'0900000088'},s);
+ supplier=await req('POST',root+'suppliers',201,{name:'QA '+tag,phone:'0900000088',email},a);
+ await req('PUT',root+'suppliers/'+supplier.id,200,{name:'QA updated '+tag,phone:'0900000088'},a);
+ await req('GET',root+'suppliers',200,undefined,s);
+ const receipt=await req('POST',root+'receipts',201,{supplierId:supplier.id,productId:p.id,variantId:v1.id,quantity:3,unitCost:50000},a);
+ check(receipt.amount===150000&&receipt.status==='draft','Receipt total and draft');
+ check((await req('GET','/api/products/'+p.id,200)).stock===4,'Draft receipt no stock change');
+ await state('receipts',receipt.id,'received',a);
+ await req('PATCH',root+'receipts/'+receipt.id+'/status',409,{status:'received'},a);
+ check((await req('GET','/api/products/'+p.id,200)).stock===7,'Receipt added inventory once');
+ check((await req('GET',vpub,200)).find(x=>x.id===v1.id).stock===5,'Receipt added SKU stock');
+ await state('suppliers',supplier.id,'inactive',a);
+ await req('POST',root+'receipts',409,{supplierId:supplier.id,productId:p.id,variantId:v1.id,quantity:1,unitCost:1},a);
+ await req('PUT',cust+'cart',400,{productId:p.id,quantity:1},u);
+ await req('PUT',cust+'cart',204,{productId:p.id,variantId:v1.id,quantity:2},u);
+ await req('PUT',cust+'cart',204,{productId:p.id,variantId:v2.id,quantity:1},u);
+ await req('PUT',cust+'cart',409,{productId:p.id,variantId:v2.id,quantity:9},u);
+ const cart=await req('GET',cust+'cart',200,undefined,u);check(cart.length===2,'Separate cart SKU lines');
+ check((await req('GET',cust+'cart',200,undefined,other)).length===0,'Cart isolated');
+ await req('DELETE',cust+'cart/'+cart[0].id,404,undefined,other);
+ await req('PUT',cust+'wishlist/'+p.id,204,undefined,u);await req('PUT',cust+'wishlist/'+p.id,204,undefined,u);
+ check((await req('GET',cust+'wishlist',200,undefined,u)).length===1,'Wishlist idempotent');
+ check((await req('GET',cust+'wishlist',200,undefined,other)).length===0,'Wishlist isolated');
+ await req('DELETE',cust+'wishlist/'+p.id,204,undefined,u);
+ await req('PUT',cust+'profile',204,{name:'QA Updated',phone:'0900000088',address:'QA new address'},u);
+ check((await req('GET',cust+'profile',200,undefined,u)).name==='QA Updated','Profile persisted');
+ const order=async(items)=>req('POST','/api/orders',201,{items},u);
+ await req('POST','/api/orders',400,{items:[{productId:p.id,quantity:1}]},u);
+ const line=(v,quantity)=>({productId:p.id,variantId:v.id,quantity,expectedPrice:100000});
+ const first=await order([line(v1,2),line(v2,1)]);
+ check(first.total===300000,'Multiple SKU order total');
+ check((await req('GET','/api/orders/'+first.id,200,undefined,u)).items.length===2,'SKU snapshots');
+ await req('GET','/api/orders/'+first.id,404,undefined,other);
+ await state('orders',first.id,'confirmed',s);
+ check((await req('GET','/api/products/'+p.id,200)).stock===4,'Order deducts total stock');
+ const after=await req('GET',vpub,200);check(after.find(x=>x.id===v1.id).stock===3&&after.find(x=>x.id===v2.id).stock===1,'Order deducts each SKU');
+ await state('orders',first.id,'cancelled',s);
+ check((await req('GET','/api/products/'+p.id,200)).stock===7,'Cancel restores stock');
+ const restored=await req('GET',vpub,200);check(restored.find(x=>x.id===v1.id).stock===5&&restored.find(x=>x.id===v2.id).stock===2,'Cancel restores SKU');
+ const second=await order([line(v1,2)]);
+ await req('POST',root+'payments',409,{orderId:second.id,method:'cod'},a);
+ await state('orders',second.id,'confirmed',s);
+ const payment=await req('POST',root+'payments',201,{orderId:second.id,method:'cod'},a);
+ check(payment.amount===200000,'Payment derives order total');
+ await req('POST',root+'payments',409,{orderId:second.id,method:'cash'},a);
+ await req('PATCH',root+'orders/'+second.id+'/status',409,{status:'cancelled'},s);
+ await state('payments',payment.id,'paid',a);await state('payments',payment.id,'refunded',a);
+ const delivery=await req('POST',root+'deliveries',201,{orderId:second.id,carrier:'QA carrier',tracking:'QA-'+code},a);
+ await req('POST',root+'deliveries',409,{orderId:second.id,carrier:'QA carrier',tracking:'QA-'+code+'2'},a);
+ await req('PATCH',root+'deliveries/'+delivery.id+'/status',409,{status:'delivered'},a);
+ await state('deliveries',delivery.id,'shipping',a);await state('deliveries',delivery.id,'failed',a);await state('deliveries',delivery.id,'shipping',a);await state('deliveries',delivery.id,'delivered',a);
+ await req('POST',root+'warranties',400,{orderId:second.id,productId:p.id,serial:'QA-'+code,months:61},a);
+ const warranty=await req('POST',root+'warranties',201,{orderId:second.id,productId:p.id,serial:'QA-'+code,months:12},a);
+ await req('POST',root+'warranties',409,{orderId:second.id,productId:p.id,serial:'QA-'+code,months:12},a);
+ await state('warranties',warranty.id,'processing',a);await state('warranties',warranty.id,'completed',a);
+ await req('POST',root+'returns',409,{orderId:second.id,productId:p.id,quantity:3,reason:'QA'},a);
+ const ret=await req('POST',root+'returns',201,{orderId:second.id,productId:p.id,quantity:1,reason:'QA'},a);
+ await req('POST',root+'returns',409,{orderId:second.id,productId:p.id,quantity:2,reason:'QA'},a);
+ await state('returns',ret.id,'approved',a);await state('returns',ret.id,'completed',a);
+ for(const k of ['suppliers','receipts','payments','deliveries','warranties','returns']){await req('GET',root+k,200,undefined,s);await req('GET',root+k,403,undefined,u);}
+ await req('DELETE',cust+'cart',204,undefined,u);
+ await req('POST','/api/auth/change-password',400,{currentPassword:'Wrong@123',newPassword:'NewPass@123'},u);
+ await req('POST','/api/auth/change-password',204,{currentPassword:person.password,newPassword:'NewPass@123'},u);
+ await req('GET','/api/auth/me',401,undefined,u);
+ await req('POST','/api/auth/login',200,{username:email,password:'NewPass@123'});
+ }finally{
+ if(a&&p)await req('DELETE',root+'products/'+p.id,204,undefined,a);
+ }
+ console.log('SMOKE_03B_PASS='+passed);
+})().catch(e=>{console.error(e.message);process.exitCode=1});
