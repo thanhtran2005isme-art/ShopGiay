@@ -63,7 +63,7 @@ public static class Orders{
  }
  static async Task<IResult> Change(Db db,ClaimsPrincipal u,long id,string? next,bool customer=false){
   if(next is not ("confirmed" or "cancelled"))throw new ApiError(400,"Trạng thái không hợp lệ.");
-  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
   var order=await Db.One(c,tx,"SELECT id,code,status,customer_id FROM orders WHERE id=@id FOR UPDATE",("id",id));var current=Db.Text(order,"status");
   if(customer){await Db.One(c,tx,"SELECT id FROM customers WHERE id=@id AND user_id=@u",("id",Db.Id(order,"customer_id")),("u",Db.Actor(u)));if(current!="draft")throw new ApiError(409,"Khách chỉ được hủy đơn đang chờ xác nhận.");}
   if(current==next||current=="cancelled"||(next=="confirmed"&&current!="draft"))throw new ApiError(409,"Đơn hàng đã được xử lý.");
