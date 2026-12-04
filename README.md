@@ -1,13 +1,8 @@
 # ShopGiay — Website cửa hàng bán giày
-
-Frontend HTML/CSS/JavaScript thuần. Phiên bản hiện tại mô phỏng nghiệp vụ bằng localStorage; Backend C# ASP.NET Core Web API và MySQL/MariaDB qua XAMPP chưa triển khai.
-
+Frontend HTML/CSS/JS thuần. Backend ASP.NET Core Web API .NET 10 + MySQL/MariaDB XAMPP đang triển khai theo giai đoạn; nền tảng 03A xem [Backend/README.md](Backend/README.md). Frontend hiện vẫn dùng dữ liệu localStorage, chưa tích hợp API.
 ## Khởi chạy
-Windows: chạy `run.bat` ở thư mục gốc. macOS: `bash ShopGiay/run.command`. Hoặc `cd ShopGiay` rồi `npm start` (Node.js).
-
-- Khách hàng: http://127.0.0.1:5517/home.html
-- Quản trị: http://127.0.0.1:5517/index.html
-- Tài khoản local mẫu: admin / Admin@123, staff / Staff@123. Không dùng dữ liệu thật.
-
-## Kiểm thử độc lập
-Katalon Studio cho UI; Apache JMeter cho chức năng API và hiệu năng sau khi có backend. Không có trang QA hoặc công cụ chạy test tích hợp vào website. Các plan và ma trận cũ của bài mẫu đã loại khỏi nhánh hiện tại. Bộ Node/Playwright trong ShopGiay/tests chỉ phục vụ hồi quy phát triển, không thay thế kết quả Katalon/JMeter. Xem ShopGiay/docs/TEST-PLAN.md.
+- Frontend: run.bat, khách http://127.0.0.1:5517/home.html, quản trị http://127.0.0.1:5517/index.html.
+- Backend: Start MySQL XAMPP, chạy powershell -ExecutionPolicy Bypass -File scripts/init-database.ps1, sau đó run-backend.bat. API http://127.0.0.1:5000.
+- Tài khoản local demo admin / Admin@123, staff / Staff@123. Không dùng cho production.
+## Kiểm thử
+Katalon UI, JMeter API và hiệu năng độc lập; Node/Playwright phục vụ hồi quy. Không có trang QA tích hợp.

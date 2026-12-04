@@ -1,0 +1,27 @@
+# Backend ShopGiay — nền tảng 03A
+.NET 10 ASP.NET Core Minimal Web API + MySqlConnector (SQL tham số hóa), MariaDB 10.4 XAMPP. Mật khẩu băm bằng ASP.NET Identity PasswordHasher, JWT ký HS256, role admin/staff/customer và token version thu hồi khi logout/khóa. Không đưa appsettings.Local.json vào Git.
+
+## Chạy
+1. Start MySQL trong XAMPP (3306), local root phải có quyền tạo schema/user.
+2. Từ repo: `powershell -ExecutionPolicy Bypass -File scripts/init-database.ps1`.
+3. `run-backend.bat` (5000). OpenAPI: http://127.0.0.1:5000/openapi/v1.json; health: /api/health.
+4. Frontend vẫn chạy 5517 và chưa gọi API. Không tự nhập dữ liệu localStorage vào DB.
+
+## Phạm vi
+| API | Quyền | Nghiệp vụ |
+|---|---|---|
+| GET /api/health, /api/products, /api/products/{id}, /api/brands, /api/categories | Public | DB health, catalog, phân trang |
+| POST /api/auth/login, /register | Public | JWT, đăng ký khách |
+| GET /api/auth/me; POST /api/auth/logout | Authenticated | phiên, thu hồi toàn bộ JWT tài khoản |
+| GET /api/admin/products; POST/PUT/DELETE /api/admin/products | Staff read, admin write | quản trị; DELETE ngừng bán, PUT giữ tồn |
+| POST/PUT/DELETE /api/admin/brands, /categories | Admin | danh mục, thương hiệu |
+| GET/POST/PUT /api/admin/customers | Staff | hồ sơ |
+| GET/POST /api/admin/orders, GET /{id}, PATCH /{id}/status | Staff | nháp, xác nhận, hủy |
+| GET /api/admin/inventory, /inventory/movements; POST /inventory/import | Staff read, admin import | tồn, nhập, nhật ký |
+| GET /api/admin/dashboard, /reports/sales | Staff | doanh thu xác nhận |
+| GET/POST /api/admin/users; PATCH /users/{id}/active | Admin | nhân viên |
+| GET /api/customer/profile, GET/POST /api/orders, GET /api/orders/{id} | Customer | hồ sơ và đơn của mình |
+
+JSON camelCase, ID kiểu số, tiền VND nguyên. HTTP 200/201/204, 400 dữ liệu sai, 401 chưa xác thực, 403 sai quyền, 404 không tồn tại/không thuộc khách, 409 xung đột, 429 giới hạn login/register. Lỗi nghiệp vụ ProblemDetails. Tạo đơn nháp chưa trừ kho; xác nhận/hủy dùng transaction InnoDB và khóa sản phẩm theo thứ tự ID; giá lấy từ DB. Khách phải đăng nhập để đặt hàng ở giai đoạn này. Đơn hàng chưa hỗ trợ chỉnh nháp hoặc idempotency; các phân hệ nhà cung cấp, phiếu nhập, thanh toán, giao hàng, bảo hành, đổi trả, biến thể size/màu, giỏ hàng server-side và tích hợp FE là phần tiếp theo. Chưa có Swagger UI, OpenAPI JSON có sẵn.
+
+Tài khoản admin/staff demo chỉ dành cho local; không public Backend. CSDL mới độc lập, không xóa CSDL khác.

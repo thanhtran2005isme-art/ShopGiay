@@ -1,0 +1,54 @@
+using System.Security.Claims;
+namespace ShopGiay.Api;
+public static class Orders{
+ const string Header="SELECT o.id,o.code,o.customer_id AS customerId,o.status,o.total,o.source,o.shipping_name AS name,o.shipping_phone AS phone,o.shipping_email AS email,o.shipping_address AS address,o.note,o.created_at AS createdAt,o.confirmed_at AS confirmedAt FROM orders o";
+ public static void Map(WebApplication app){
+  var admin=app.MapGroup("/api/admin/orders").RequireAuthorization("Staff").WithTags("Admin orders");
+  admin.MapGet("",async(Db db)=>{await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,Header+" ORDER BY o.id DESC LIMIT 1000"));});
+  admin.MapGet("/{id:long}",(Db db,long id)=>Detail(db,id,null));
+  admin.MapPost("",(Db db,ClaimsPrincipal u,OrderInput x)=>Create(db,u,x,false));
+  admin.MapPatch("/{id:long}/status",(Db db,ClaimsPrincipal u,long id,StatusInput x)=>Change(db,u,id,x.Status));
+  var shop=app.MapGroup("/api/orders").RequireAuthorization("Customer").WithTags("Customer orders");
+  shop.MapGet("",async(Db db,ClaimsPrincipal u)=>{await using var c=await db.Open();return Results.Ok(await Db.Rows(c,null,Header+" JOIN customers c ON c.id=o.customer_id WHERE c.user_id=@u ORDER BY o.id DESC LIMIT 1000",("u",Db.Actor(u))));});
+  shop.MapGet("/{id:long}",(Db db,ClaimsPrincipal u,long id)=>Detail(db,id,Db.Actor(u)));
+  shop.MapPost("",(Db db,ClaimsPrincipal u,OrderInput x)=>Create(db,u,x,true));
+ }
+ static async Task<IResult> Detail(Db db,long id,long? user){await using var c=await db.Open();var header=await Db.One(c,null,Header+" JOIN customers c ON c.id=o.customer_id WHERE o.id=@id AND (@u IS NULL OR c.user_id=@u)",("id",id),("u",user));header["items"]=await Db.Rows(c,null,"SELECT product_id AS productId,code,name,price,quantity FROM order_items WHERE order_id=@id ORDER BY product_id",("id",id));return Results.Ok(header);}
+ static async Task<IResult> Create(Db db,ClaimsPrincipal u,OrderInput x,bool customer){
+  if(x.Items is null||x.Items.Count==0||x.Items.Count>100||x.Items.Any(i=>i is null||i.ProductId<1||i.Quantity<1||i.Quantity>10000)||x.Items.Select(i=>i.ProductId).Distinct().Count()!=x.Items.Count)throw new ApiError(400,"Danh sách sản phẩm hoặc số lượng không hợp lệ.");
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  var person=customer?await Db.One(c,tx,"SELECT id,name,phone,email,address FROM customers WHERE user_id=@u",("u",Db.Actor(u))):await Db.One(c,tx,"SELECT id,name,phone,email,address FROM customers WHERE id=@id",("id",x.CustomerId));
+  var name=Db.Clean(x.Name??Db.Text(person,"name"),100,"Họ tên");var phone=Db.Phone(x.Phone??Db.Text(person,"phone"));var email=Db.Email(x.Email??Db.Text(person,"email"));var address=Db.Clean(x.Address??Db.Text(person,"address"),300,"Địa chỉ",customer);
+  var note=Db.Clean(x.Note,500,"Ghi chú",false);var items=new List<(long Id,string Code,string Name,decimal Price,int Quantity)>();decimal total=0;
+  foreach(var item in x.Items.OrderBy(i=>i.ProductId)){
+   var p=await Db.One(c,tx,"SELECT id,code,name,price,stock,active FROM products WHERE id=@id FOR UPDATE",("id",item.ProductId));
+   if(!Db.Flag(p,"active")||Db.Id(p,"stock")<item.Quantity)throw new ApiError(409,"Sản phẩm ngừng bán hoặc không đủ tồn kho: "+Db.Text(p,"name"));
+   var price=Db.Money(p,"price");if(item.ExpectedPrice.HasValue&&item.ExpectedPrice!=price)throw new ApiError(409,"Giá sản phẩm đã thay đổi.");
+   total+=price*item.Quantity;if(total>999999999999999999m)throw new ApiError(400,"Tổng tiền vượt giới hạn.");items.Add((item.ProductId,Db.Text(p,"code"),Db.Text(p,"name"),price,item.Quantity));
+  }
+  var code="DH"+Guid.NewGuid().ToString("N").ToUpperInvariant();var id=await Db.Insert(c,tx,"INSERT INTO orders(code,customer_id,created_by,total,source,shipping_name,shipping_phone,shipping_email,shipping_address,note) VALUES(@code,@cid,@uid,@total,@source,@name,@phone,@email,@address,@note)",("code",code),("cid",Db.Id(person)),("uid",Db.Actor(u)),("total",total),("source",customer?"storefront":"admin"),("name",name),("phone",phone),("email",email),("address",address),("note",note));
+  foreach(var i in items)await Db.Exec(c,tx,"INSERT INTO order_items(order_id,product_id,code,name,price,quantity) VALUES(@o,@p,@c,@n,@price,@q)",("o",id),("p",i.Id),("c",i.Code),("n",i.Name),("price",i.Price),("q",i.Quantity));
+  await tx.CommitAsync();return Results.Created((customer?"/api/orders/":"/api/admin/orders/")+id,new{id,code,status="draft",total});
+ }
+ static async Task<IResult> Change(Db db,ClaimsPrincipal u,long id,string? next){
+  if(next is not ("confirmed" or "cancelled"))throw new ApiError(400,"Trạng thái không hợp lệ.");
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  var order=await Db.One(c,tx,"SELECT id,code,status FROM orders WHERE id=@id FOR UPDATE",("id",id));var current=Db.Text(order,"status");
+  if(current==next||current=="cancelled"||(next=="confirmed"&&current!="draft"))throw new ApiError(409,"Đơn hàng đã được xử lý.");
+  var items=await Db.Rows(c,tx,"SELECT product_id AS productId,quantity FROM order_items WHERE order_id=@id ORDER BY product_id",("id",id));
+  if(next=="confirmed"||current=="confirmed"){
+   foreach(var i in items){
+    var pid=Db.Id(i,"productId");var quantity=Db.Id(i,"quantity");var p=await Db.One(c,tx,"SELECT stock,active FROM products WHERE id=@p FOR UPDATE",("p",pid));
+    var delta=next=="confirmed"?-quantity:quantity;var stock=Db.Id(p,"stock");
+    if(delta<0&&(!Db.Flag(p,"active")||stock+delta<0))throw new ApiError(409,"Không đủ tồn kho hoặc sản phẩm đã ngừng bán.");
+    if(stock+delta>int.MaxValue)throw new ApiError(409,"Tồn kho vượt giới hạn.");
+    await Db.Exec(c,tx,"UPDATE products SET stock=stock+@q WHERE id=@p",("q",delta),("p",pid));
+    await Db.Exec(c,tx,"INSERT INTO stock_movements(product_id,user_id,order_id,quantity,reason) VALUES(@p,@u,@o,@q,@r)",("p",pid),("u",Db.Actor(u)),("o",id),("q",delta),("r",(delta<0?"Bán hàng ":"Hủy đơn ")+Db.Text(order,"code")));
+   }
+  }
+  await Db.Exec(c,tx,"UPDATE orders SET status=@s,confirmed_at=IF(@s='confirmed',UTC_TIMESTAMP(6),confirmed_at) WHERE id=@id",("s",next),("id",id));await tx.CommitAsync();return Results.Ok(new{id,status=next});
+ }
+}
+public record OrderLine(long ProductId,int Quantity,decimal? ExpectedPrice);
+public record OrderInput(long? CustomerId,List<OrderLine>? Items,string? Name,string? Phone,string? Email,string? Address,string? Note);
+public record StatusInput(string? Status);
