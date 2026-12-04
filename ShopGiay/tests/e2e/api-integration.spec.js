@@ -76,7 +76,7 @@ test('API integration: admin writes, SKU cart, contacts and order idempotency',a
  res=await request.post(api+'/api/orders',{headers:ch,data:payload});expect(res.status()).toBe(201);expect((await res.json()).id).toBe(order.id);
  expect((await request.post(api+'/api/orders',{headers:ch,data:{...payload,note:'different'}})).status()).toBe(409);
  expect(await (await request.get(api+'/api/customer/cart',{headers:ch})).json()).toHaveLength(0);
- await page.goto('/contact.html');await page.locator('#ct-subject').selectOption({index:1});await page.locator('#ct-message').fill('QA integration contact message '+tag);await page.getByTestId('contact-submit-btn').click();await expect(page.getByTestId('contact-success-notice')).toBeVisible();
+ await page.goto('/contact.html');await expect(page.locator('#contact-form')).toHaveAttribute('aria-busy','false');await expect(page.locator('#ct-email')).toHaveValue(email);await page.locator('#ct-subject').selectOption({index:1});await page.locator('#ct-message').fill('QA integration contact message '+tag);await page.getByTestId('contact-submit-btn').click();await expect(page.getByTestId('contact-success-notice')).toBeVisible();
  const contacts=await (await request.get(api+'/api/customer/contacts',{headers:ch})).json();expect(contacts.some(x=>x.message.includes(tag))).toBe(true);
  await page.goto('/account.html');form=page.locator('#password-form');for(const [k,v] of Object.entries({currentPassword:password,newPassword:'NewQaPass@123',confirmPassword:'NewQaPass@123'}))await form.locator('[name='+k+']').fill(v);await form.locator('button[type=submit]').click();await expect(page).toHaveURL(/login\.html/);
  expect((await request.get(api+'/api/auth/me',{headers:ch})).status()).toBe(401);

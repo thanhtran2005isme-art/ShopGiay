@@ -27,8 +27,8 @@
     <div class="split-layout">
       <section class="surface">
         <h2 style="font-size:30px;margin-bottom:14px">Gửi yêu cầu liên hệ</h2>
-        <div id="contact-success" role="status" aria-live="polite"></div>
-        <form id="contact-form" class="form-stack" novalidate data-testid="contact-form">
+        <div id="contact-success" role="status" aria-live="polite">Đang tải thông tin tài khoản…</div>
+        <form inert aria-busy="true" id="contact-form" class="form-stack" novalidate data-testid="contact-form">
           <div class="field-group">
             <label for="ct-name">Họ và tên *</label>
             <input id="ct-name" name="name" type="text" required maxlength="100" placeholder="Nhập họ tên người gửi (dữ liệu thử)" aria-describedby="err-name">
@@ -50,9 +50,9 @@
             <label for="ct-subject">Chủ đề *</label>
             <select id="ct-subject" name="subject" required aria-describedby="err-subject">
               <option value="">Chọn chủ đề liên hệ</option>
-              <option value="Tư vấn sản phẩm (mô phỏng)">Tư vấn sản phẩm (mô phỏng)</option>
-              <option value="Hỗ trợ đơn hàng (mô phỏng)">Hỗ trợ đơn hàng (mô phỏng)</option>
-              <option value="Phản hồi kiểm thử / đồ án">Phản hồi kiểm thử / đồ án</option>
+              <option value="Tư vấn sản phẩm">Tư vấn sản phẩm</option>
+              <option value="Hỗ trợ đơn hàng">Hỗ trợ đơn hàng</option>
+              <option value="Góp ý và phản hồi">Góp ý và phản hồi</option>
             </select>
             <p id="err-subject" class="field-error" data-error-for="subject" role="alert"></p>
           </div>
@@ -66,14 +66,14 @@
       </section>
 
       <aside class="surface-soft">
-        <h2 style="font-size:28px;margin-bottom:10px">Thông tin dự án</h2>
+        <h2 style="font-size:28px;margin-bottom:10px">Thông tin hỗ trợ</h2>
         <p class="field-hint" style="margin-bottom:14px">
           Website SHOPGIAY không sử dụng địa chỉ cửa hàng, số hotline doanh nghiệp hay chính sách bảo hành giả lập.
         </p>
         <div class="spec-list" style="grid-template-columns:1fr;margin-bottom:20px">
-          <div class="spec-item"><small>Tên dự án</small><strong>SHOPGIAY Watch Store &amp; QA</strong></div>
+          <div class="spec-item"><small>Tên dự án</small><strong>SHOPGIAY — Cửa hàng giày</strong></div>
           <div class="spec-item"><small>Môi trường</small><strong>HTML · C# Web API · MySQL</strong></div>
-          <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>shoeqa-contact-messages-v1</code></strong></div>
+          <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>MySQL · contact_messages</code></strong></div>
         </div>
         <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trong hệ thống</h3>
         <div id="saved-messages" data-testid="saved-contact-messages"></div>
@@ -90,6 +90,7 @@
       const form = document.getElementById('contact-form');
       const successBox = document.getElementById('contact-success');
       const listBox = document.getElementById('saved-messages');
+      const submit=form.querySelector('button[type=submit]');
 
       const current = SF.getCurrentCustomer();
       if (current) {
@@ -113,8 +114,8 @@
       }
 
       form.addEventListener('submit', async e => {
-        e.preventDefault();
-        successBox.innerHTML = '';
+        e.preventDefault();if(submit.disabled||form.inert)return;
+        submit.disabled=true;successBox.innerHTML = '';
         try {
           const saved = await SF.submitContactMessage({
             name: form.elements.name.value,
@@ -130,10 +131,12 @@
           renderMessages();
         } catch (err) {
           SF.setFieldErrors(form, err.fields || {});successBox.textContent=err.message;
-        }
+        }finally{submit.disabled=false;}
       });
 
       renderMessages();
+      form.setAttribute('aria-busy','false');
+      if(current){successBox.textContent='';form.inert=false;}else{successBox.innerHTML='<div class="notice warn">Vui lòng <a href="login.html?next=contact.html">đăng nhập</a> để gửi yêu cầu.</div>';}
     });
   </script>
 </body>

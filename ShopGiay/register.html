@@ -20,7 +20,7 @@
         <strong>Xác thực mô phỏng cục bộ:</strong> Tài khoản được lưu trong hệ thống (<code>localStorage</code>) để phục vụ đồ án kiểm thử, <strong>không phải bảo mật production</strong>. Không dùng mật khẩu thật của bạn và không dùng <code>admin / Admin@123</code> làm tài khoản khách.
       </div>
       <div id="already-logged" hidden></div>
-      <form id="register-form" class="form-stack" novalidate data-testid="register-form">
+      <form inert aria-busy="true" id="register-form" class="form-stack" novalidate data-testid="register-form">
         <div class="field-group">
           <label for="reg-name">Họ và tên *</label>
           <input id="reg-name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Ví dụ: Lê Minh Khang" aria-describedby="err-name">
@@ -77,8 +77,9 @@
         already.innerHTML = `<div class="notice success">Bạn đang đăng nhập tài khoản khách <strong>${SF.esc(current.name)}</strong> (${SF.esc(current.email)}). <a href="account.html" style="text-decoration:underline;font-weight:600">Mở hồ sơ</a> hoặc đăng xuất trước khi tạo tài khoản khác.</div>`;
       }
 
+      const submit=form.querySelector('button[type=submit]');
       form.addEventListener('submit', async e => {
-        e.preventDefault();
+        e.preventDefault();if(submit.disabled||form.inert)return;submit.disabled=true;
         formErr.textContent = '';
         try {
           await SF.registerCustomer({
@@ -92,8 +93,9 @@
         } catch (err) {
           SF.setFieldErrors(form, err.fields || {});
           if (!err.fields || err.fields.form) formErr.textContent = err.message;
-        }
+        }finally{submit.disabled=false;}
       });
+      form.inert=false;form.setAttribute('aria-busy','false');
     });
   </script>
 </body>

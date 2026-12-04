@@ -20,7 +20,7 @@
         <strong>Xác thực mô phỏng cục bộ:</strong> Phiên đăng nhập khách được lưu trong <code>localStorage</code> trình duyệt phục vụ đồ án, <strong>không phải bảo mật production</strong>. Không dùng <code>admin / Admin@123</code> tại đây.
       </div>
       <div id="logged-in-panel" hidden></div>
-      <form id="login-form" class="form-stack" novalidate data-testid="customer-login-form">
+      <form inert aria-busy="true" id="login-form" class="form-stack" novalidate data-testid="customer-login-form">
         <div class="field-group">
           <label for="login-email">Email *</label>
           <input id="login-email" name="email" type="email" required maxlength="150" autocomplete="email" placeholder="khach@example.com" aria-describedby="err-email">
@@ -81,8 +81,9 @@
         }
       }
 
+      const submit=form.querySelector('button[type=submit]');
       form.addEventListener('submit', async e => {
-        e.preventDefault();
+        e.preventDefault();if(submit.disabled||form.inert)return;submit.disabled=true;
         formErr.textContent = '';
         try {
           await SF.loginCustomer({
@@ -93,10 +94,10 @@
         } catch (err) {
           SF.setFieldErrors(form, err.fields || {});
           if (!err.fields || err.fields.form) formErr.textContent = err.message;
-        }
+        }finally{submit.disabled=false;}
       });
-
       renderAuthState();
+      form.inert=false;form.setAttribute('aria-busy','false');
     });
   </script>
 </body>
