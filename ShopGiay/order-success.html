@@ -107,7 +107,8 @@
             </table>
           </div>
 
-          <div class="summary-row total" style="margin-bottom:22px">
+          <div class="summary-row"><span>Tiền hàng</span><strong>${SF.money(order.subtotal??order.total)}</strong></div>${order.discount? `<div class="summary-row"><span>Giảm giá (${SF.esc(order.promotionCode)})</span><strong>−${SF.money(order.discount)}</strong></div>`:''}<div class="summary-row"><span>Phương thức thanh toán</span><strong>${SF.esc(({cod:'COD',transfer:'Chuyển khoản',cash:'Tiền mặt'})[order.paymentMethod]||'Chưa chọn')}</strong></div>
+              <div class="summary-row total" style="margin-bottom:22px">
             <span>Tổng cộng</span>
             <strong data-testid="success-order-total">${SF.money(order.total)}</strong>
           </div>

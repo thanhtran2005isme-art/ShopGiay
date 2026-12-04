@@ -64,6 +64,7 @@
       crumb.textContent = product.name;
 
       const img = SF.resolveProductImage(product);
+      const gallery=await ShopApi.request("GET","/api/products/"+product.id+"/gallery").catch(()=>[]);
       const variants=await ShopApi.variants(product.id).catch(()=>null);if(variants===null){SF.renderStoreError(root);return;}
       const sellableStock=product.hasVariants?variants.reduce((n,v)=>n+Math.max(0,Number(v.stock)||0),0):Number(product.stock);
       const canBuy = product.active && sellableStock > 0;
@@ -78,10 +79,10 @@
       root.innerHTML = `
         ${statusBanner}
         <div class="product-detail-grid" data-testid="product-detail">
-          <div class="product-media">
+          <div><div class="product-media">
             <img id="detail-img" src="${SF.esc(img.src)}" data-fallback="${SF.esc(img.fallback)}" alt="${SF.esc(img.alt)}" width="800" height="800">
-            <span class="ai-badge">${img.isAI ? 'Hình minh họa — không phải ảnh chính thức của hãng' : 'Ảnh sản phẩm do cửa hàng cung cấp'}</span>
-          </div>
+            <span class="ai-badge" id="detail-image-label">${img.isAI ? 'Hình minh họa' : 'Ảnh sản phẩm'}</span>
+          </div><div id="gallery-thumbs" class="gallery-thumbs" aria-label="Album ảnh sản phẩm"></div></div>
           <div class="product-detail-info">
             <div class="product-meta-top">
               <span class="pill">${SF.esc(product.brand)}</span>
@@ -128,6 +129,12 @@
         </div>
       `;
 
+      const photos=[img,...gallery.map(g=>SF.resolveProductImage({...product,image:g.image}))];
+      const thumbs=document.getElementById('gallery-thumbs');
+      if(photos.length>1){
+        thumbs.innerHTML=photos.map((photo,i)=>`<button type="button" data-photo="${i}" aria-label="Xem ảnh ${i+1}" aria-pressed="${i===0}"><img src="${SF.esc(photo.src)}" data-fallback="${SF.esc(photo.fallback)}" alt="" loading="lazy"></button>`).join('');
+        thumbs.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const photo=photos[Number(b.dataset.photo)],main=document.getElementById('detail-img');main.src=photo.src;main.dataset.fallback=photo.fallback;main.alt=photo.alt;document.getElementById('detail-image-label').textContent=photo.isAI?'Hình minh họa':'Ảnh sản phẩm';thumbs.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));});
+      }
       const qtyInput = document.getElementById('qty-input');
       let selectedVariant=null;
       let adding=false;

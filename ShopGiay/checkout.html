@@ -38,6 +38,8 @@
       let idempotencyKey = SF.makeId('idem_');
       let expectedPrices = {};
       let submitting = false;
+      let addresses=[];try{addresses=await ShopApi.request('GET','/api/customer/addresses',undefined,'customer');}catch(e){console.warn('Address book unavailable');}
+      let lastPayload=null;
 
       function renderCheckout(preserveValues = null, topAlert = null) {
         let resolved;
@@ -103,6 +105,7 @@
             <section class="surface">
               <h2 style="font-size:30px;margin-bottom:14px">Thông tin người nhận</h2>
               <form id="checkout-form" class="form-stack" novalidate data-testid="checkout-form">
+                <div class="field-group"><label for="co-saved-address">Địa chỉ đã lưu</label><select id="co-saved-address"><option value="">Nhập địa chỉ khác</option>${addresses.map(a=>`<option value="${SF.esc(a.id)}">${SF.esc(a.label+' · '+a.name+' · '+a.address)}${a.isDefault?' (Mặc định)':''}</option>`).join('')}</select><a class="text-link" href="account.html">Quản lý sổ địa chỉ</a></div>
                 <div class="field-group">
                   <label for="co-name">Họ và tên *</label>
                   <input id="co-name" name="name" type="text" required maxlength="100" autocomplete="name" value="${SF.esc(vals.name)}" placeholder="Ví dụ: Nguyễn Văn An" aria-describedby="err-name">
@@ -130,9 +133,7 @@
                   <textarea id="co-note" name="note" rows="3" maxlength="500" placeholder="Ghi chú thêm cho cửa hàng nếu có…" aria-describedby="err-note">${SF.esc(vals.note)}</textarea>
                   <p id="err-note" class="field-error" data-error-for="note" role="alert"></p>
                 </div>
-                <div class="notice" style="margin:4px 0">
-                  <strong>Thông tin thanh toán:</strong> Bạn chưa cần thanh toán trực tuyến khi đặt hàng. Cửa hàng sẽ xác nhận thông tin thanh toán và giao hàng.
-                </div>
+                <fieldset class="payment-options"><legend>Phương thức thanh toán</legend><label><input type="radio" name="paymentMethod" value="cod" ${vals.paymentMethod!=='transfer'?'checked':''}> <span><strong>Thanh toán khi nhận hàng (COD)</strong><small>Thanh toán cho người giao hàng khi nhận đơn.</small></span></label><label><input type="radio" name="paymentMethod" value="transfer" ${vals.paymentMethod==='transfer'?'checked':''}> <span><strong>Chuyển khoản ngân hàng</strong><small>Cửa hàng sẽ xác nhận và cung cấp hướng dẫn thanh toán. Chưa cần chuyển tiền ngay.</small></span></label></fieldset>
                 <p id="checkout-form-error" class="form-error" role="alert" data-testid="checkout-error"></p>
                 <div>
                   <button type="submit" class="button" id="place-order-btn" data-testid="place-order-btn">Xác nhận đặt hàng</button>
@@ -148,10 +149,9 @@
                 <span>Số lượng</span>
                 <span>${resolved.totalCount} sản phẩm</span>
               </div>
-              <div class="summary-row">
-                <span>Phí và điều chỉnh đơn hàng</span>
-                <span>Không áp dụng</span>
-              </div>
+              <div class="summary-row"><span>Tạm tính</span><strong>${SF.money(resolved.validTotal)}</strong></div>
+              <div class="field-group promo-entry"><label for="promo-code">Mã giảm giá</label><div><input id="promo-code" maxlength="30" placeholder="Nhập mã giảm giá"><button type="button" class="button secondary small" id="apply-promo">Áp dụng</button></div><p id="promo-feedback" class="field-hint" role="status"></p></div>
+              <div class="summary-row"><span>Giảm giá</span><strong id="discount-total">0 đ</strong></div>
               <div class="summary-row total">
                 <span>Tổng thanh toán</span>
                 <strong data-testid="checkout-total">${SF.money(resolved.validTotal)}</strong>
@@ -164,16 +164,29 @@
         const submitBtn = document.getElementById('place-order-btn');
         const formErr = document.getElementById('checkout-form-error');
 
+        const savedSelect=document.getElementById('co-saved-address'),promoInput=document.getElementById('promo-code'),promoButton=document.getElementById('apply-promo'),promoFeedback=document.getElementById('promo-feedback');
+        let quote=null,previewing=false;
+        function chooseAddress(){const a=addresses.find(a=>String(a.id)===savedSelect.value);for(const key of ['name','phone','address']){form.elements[key].readOnly=!!a;if(a)form.elements[key].value=a[key];}}
+        savedSelect.addEventListener('change',chooseAddress);
+        if(!preserveValues&&addresses.some(a=>a.isDefault)){savedSelect.value=String(addresses.find(a=>a.isDefault).id);chooseAddress();}
+        function resetPromo(){quote=null;document.getElementById('discount-total').textContent=SF.money(0);root.querySelector('[data-testid=checkout-total]').textContent=SF.money(resolved.validTotal);promoFeedback.textContent='';}
+        promoInput.addEventListener('input',resetPromo);
+        promoButton.addEventListener('click',async()=>{if(previewing||submitting)return;resetPromo();const code=promoInput.value.trim();if(!code)return;previewing=true;promoButton.disabled=submitBtn.disabled=true;promoInput.disabled=true;
+        try{const result=await ShopApi.request('POST','/api/customer/promotions/preview',{code},'customer');if(result.subtotal!==resolved.validTotal)throw Error('Giá trong giỏ đã thay đổi. Vui lòng tải lại trang.');quote=result;promoInput.value=result.code;document.getElementById('discount-total').textContent='−'+SF.money(result.discount);root.querySelector('[data-testid=checkout-total]').textContent=SF.money(result.total);promoFeedback.textContent='Đã áp dụng mã '+result.code+'.';}catch(e){promoFeedback.textContent=e.message;}finally{previewing=false;promoInput.disabled=promoButton.disabled=submitBtn.disabled=false;}});
         form.addEventListener('submit', async e => {
           e.preventDefault();
-          if (submitting) return;
+          if (submitting||previewing) return;
+          if(promoInput.value.trim()&&!quote){formErr.textContent='Vui lòng áp dụng mã giảm giá hoặc xóa mã trước khi đặt hàng.';return;}
 
           const data = {
             name: form.elements.name.value.trim(),
             phone: form.elements.phone.value.trim(),
             email: form.elements.email.value.trim(),
             address: form.elements.address.value.trim(),
-            note: form.elements.note.value.trim()
+            note: form.elements.note.value.trim(),
+            addressId:savedSelect.value?Number(savedSelect.value):null,
+            paymentMethod:form.elements.paymentMethod.value,
+            promotionCode:quote?.code??null,expectedDiscount:quote?.discount??0
           };
 
           const fieldErrors = {};
@@ -187,15 +200,16 @@
           formErr.textContent = '';
           if (Object.keys(fieldErrors).length) return;
 
+          const fingerprint=JSON.stringify(data);if(lastPayload!==null&&lastPayload!==fingerprint)idempotencyKey=SF.makeId('idem_');lastPayload=fingerprint;
           submitting = true;
-          submitBtn.disabled = true;
+          promoButton.disabled=promoInput.disabled=true;submitBtn.disabled = true;
           submitBtn.textContent = 'Đang tạo đơn hàng…';
 
           try {
             const res = await SF.placeOrder(data, expectedPrices, idempotencyKey);
             location.href = `order-success.html?id=${encodeURIComponent(res.order.id)}`;
           } catch (err) {
-            submitting = false;
+            submitting = false;promoButton.disabled=promoInput.disabled=false;
             if (err.code === 'PRICE_CHANGED') {
               await SF.syncCartAddedPrices();
               renderCheckout(data, { type: 'warn', message: err.message });

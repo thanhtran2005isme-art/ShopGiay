@@ -26,6 +26,19 @@
 
       const root = document.getElementById('account-root');
 
+      async function loadAddresses(section,customer,edit=null){
+        const call=(m,path,data)=>ShopApi.request(m,'/api/customer/addresses'+path,data,'customer');
+        try{
+          const rows=await call('GET','');if(!section.isConnected)return;
+          const selected=edit?rows.find(a=>String(a.id)===String(edit)):null;
+          section.innerHTML=`<h2>Sổ địa chỉ</h2><p class="field-hint">Lưu địa chỉ để sử dụng khi đặt hàng.</p><div class="address-list">${rows.map(a=>`<div class="spec-item"><strong>${SF.esc(a.label)}${a.isDefault?' · Mặc định':''}</strong><p>${SF.esc(a.name)} · ${SF.esc(a.phone)}</p><p>${SF.esc(a.address)}</p><div class="detail-actions"><button type="button" class="button secondary small" data-address-edit="${a.id}">Sửa</button><button type="button" class="button secondary small" data-address-delete="${a.id}">Xóa</button></div></div>`).join('')||'<p class="field-hint">Bạn chưa lưu địa chỉ nào.</p>'}</div><form id="address-form" class="form-stack"><h3>${selected?'Sửa địa chỉ':'Thêm địa chỉ'}</h3><label class="field-group">Tên địa chỉ<input name="label" required maxlength="50" value="${SF.esc(selected?.label||'')}" placeholder="Nhà riêng, văn phòng…"></label><label class="field-group">Người nhận<input name="name" required maxlength="100" value="${SF.esc(selected?.name||customer.name||'')}"></label><label class="field-group">Điện thoại<input name="phone" required maxlength="10" value="${SF.esc(selected?.phone||customer.phone||'')}"></label><label class="field-group">Địa chỉ<input name="address" required minlength="5" maxlength="300" value="${SF.esc(selected?.address||'')}"></label><label><input type="checkbox" name="isDefault" ${selected?.isDefault?'checked':''}> Đặt làm mặc định</label><p class="form-error" id="address-error" role="alert"></p><div class="detail-actions"><button class="button" type="submit">Lưu địa chỉ</button>${selected?'<button class="button secondary" type="button" id="address-reset">Hủy sửa</button>':''}</div></form>`;
+          section.querySelectorAll('[data-address-edit]').forEach(b=>b.onclick=()=>loadAddresses(section,customer,b.dataset.addressEdit));
+          section.querySelectorAll('[data-address-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Xóa địa chỉ này?'))return;b.disabled=true;try{await call('DELETE','/'+b.dataset.addressDelete);await loadAddresses(section,customer);}catch(e){section.querySelector('#address-error').textContent=e.message;b.disabled=false;}});
+          const form=section.querySelector('#address-form'),submit=form.querySelector('[type=submit]');
+          section.querySelector('#address-reset')?.addEventListener('click',()=>loadAddresses(section,customer));
+          form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;const data=Object.fromEntries(new FormData(form));data.isDefault=form.elements.isDefault.checked;try{await call(selected?'PUT':'POST',selected?'/'+selected.id:'',data);await loadAddresses(section,customer);}catch(e){section.querySelector('#address-error').textContent=e.message;submit.disabled=false;}};
+        }catch(e){section.innerHTML='<h2>Sổ địa chỉ</h2><p class="form-error">'+SF.esc(e.message)+'</p>';}
+      }
       function render(feedbackMsg = '') {
         const customer = SF.getCurrentCustomer();
         if (!customer) {
@@ -107,12 +120,15 @@
                 </div>
               </form>
               <hr style="margin:24px 0;border:0;border-top:1px solid var(--line)">
+              <section id="address-book"><h2>Sổ địa chỉ</h2><p>Đang tải địa chỉ…</p></section>
+              <hr style="margin:24px 0;border:0;border-top:1px solid var(--line)">
               <h2>Đổi mật khẩu</h2>
               <form id="password-form" class="form-stack" style="margin-top:14px"><div class="field-group"><label for="pw-old">Mật khẩu hiện tại</label><input id="pw-old" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="field-group"><label for="pw-new">Mật khẩu mới</label><input id="pw-new" name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></div><div class="field-group"><label for="pw-confirm">Nhập lại mật khẩu mới</label><input id="pw-confirm" name="confirmPassword" type="password" autocomplete="new-password" required></div><p id="password-error" class="form-error" role="alert"></p><button type="submit" class="button secondary">Đổi mật khẩu</button></form>
             </section>
           </div>
         `;
 
+        loadAddresses(document.getElementById('address-book'),customer);
         document.getElementById('logout-btn').addEventListener('click', async () => {
           try{await SF.logoutCustomer();}catch(e){alert(e.message);}
           render();
