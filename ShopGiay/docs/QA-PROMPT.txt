@@ -1,7 +1,7 @@
-PROMPT CẢI THIỆN TRANG KIỂM THỬ CHRONO
+PROMPT CẢI THIỆN TRANG KIỂM THỬ ShopGiay
 
 Bạn là lập trình viên frontend kiêm tester. Hãy cải thiện qa.html, qa.css
-và qa.js của đồ án quản lý cửa hàng đồng hồ CHRONO. Người dùng chính là
+và qa.js của đồ án quản lý cửa hàng giày ShopGiay. Người dùng chính là
 sinh viên mới học kiểm thử, cần tự thực hiện được một ca và giải thích
 kết quả khi demo.
 
@@ -10,7 +10,7 @@ kết quả khi demo.
    Bộ tự động cho phép chạy toàn bộ hoặc chọn nhóm, xem Pass/Fail, lọc
    kết quả, so sánh các lần chạy cùng nhóm và xuất JSON. Giữ nhóm 12 ca
    cơ bản để thực hành demo Fail và đọc lại lịch sử đã lưu.
-2. Dùng TC-064 (tìm đồng hồ bằng từ khóa không tồn tại) làm ca tập đầu tiên.
+2. Dùng TC-064 (tìm giày bằng từ khóa không tồn tại) làm ca tập đầu tiên.
    Người học mở trang chủ trong tab mới, thử tìm kiếm, đối chiếu thông báo
    với kết quả mong đợi, rồi quay lại ghi kết quả. Giữ lối mở TC-003 cho
    người muốn kiểm thử đăng nhập và nhắc đăng xuất trước khi thực hiện.
@@ -24,7 +24,7 @@ kết quả khi demo.
 5. Giữ bộ 90 ca từ CSV, dữ liệu lưu trên trình duyệt, lịch sử tự động,
    bộ lọc, sổ lỗi, truy vết, liên kết cũ và khả năng mở bằng Go Live
    hoặc trực tiếp bằng file. Giữ HTML, CSS và JavaScript thuần. Thiết kế
-   tông đỏ CHRONO, đọc được trên điện thoại và dùng được bằng bàn phím.
+   tông đỏ ShopGiay, đọc được trên điện thoại và dùng được bằng bàn phím.
 
 Tiêu chí nghiệm thu: mở TC-064 từ hướng dẫn, thử tìm kiếm trên trang chủ,
 ghi Pass có bằng chứng và chuyển sang ca chưa chạy. Tiến độ tăng đúng sau

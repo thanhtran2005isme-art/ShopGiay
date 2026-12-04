@@ -1,4 +1,4 @@
-# Thiết kế kiểm thử chức năng CHRONO
+# Thiết kế kiểm thử chức năng ShopGiay
 
 Thiết kế từ yêu cầu FR-01 đến FR-12 và NFR-01 đến NFR-03 trong `TEST-PLAN.md`. Mỗi ca ở `TEST-CASES.csv` có tiền điều kiện, dữ liệu, bước và mong đợi; trạng thái ban đầu Not Run.
 

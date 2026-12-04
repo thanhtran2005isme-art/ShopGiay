@@ -1,6 +1,6 @@
 const {chromium}=require('@playwright/test'),fs=require('node:fs'),path=require('node:path');
 (async()=>{
- const dir=path.resolve(__dirname,'../docs/evidence/local-2026-11-26');fs.mkdirSync(dir,{recursive:true});
+ const dir=path.resolve(__dirname,'../test-results/shopgiay-preview');fs.mkdirSync(dir,{recursive:true});
  const browser=await chromium.launch({channel:process.env.SHOPGIAY_BROWSER_CHANNEL||'chrome'});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:1000},locale:'vi-VN',timezoneId:'Asia/Ho_Chi_Minh'});

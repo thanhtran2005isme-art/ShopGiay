@@ -1,4 +1,4 @@
-# Katalon Studio — AUREL
+# Katalon Studio — ShopGiay
 
 Bộ 22 script Groovy KT-001…KT-022 và hai gói ZIP cũ đã được gỡ bỏ theo yêu cầu. Không sử dụng bộ này để triển khai mới. Chưa xác minh báo cáo Katalon thực tế.
 

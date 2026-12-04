@@ -1,11 +1,11 @@
 ---
-name: watch-qa
-description: Thiết kế, thực thi và báo cáo kiểm thử cho website cửa hàng đồng hồ CHRONO trong thư mục Watch khi người dùng yêu cầu công việc tester/QA cho đồ án này.
+name: shopgiay-qa
+description: Thiết kế, thực thi và báo cáo kiểm thử cho website cửa hàng bán giày ShopGiay khi người dùng yêu cầu công việc tester/QA cho đồ án này.
 ---
 
-# Watch QA
+# ShopGiay QA
 
-Làm việc trên web tĩnh CHRONO (`index.html`, `store.js`, `app.js`) và trang tester (`qa.html`). Dùng `docs/TEST-PLAN.md` làm nguồn yêu cầu, `docs/TEST-CASES.csv` làm ma trận ca thủ công, `docs/TEST-SUMMARY.md` làm nhật ký kết quả. Đọc tài liệu cần thiết theo yêu cầu cụ thể; không tải toàn bộ hồ sơ nếu không cần.
+Làm việc trên web tĩnh ShopGiay (`index.html`, `store.js`, `app.js`) và trang tester (`qa.html`). Dùng `docs/TEST-PLAN.md` làm nguồn yêu cầu, `docs/TEST-CASES.csv` làm ma trận ca thủ công, `docs/TEST-SUMMARY.md` làm nhật ký kết quả. Đọc tài liệu cần thiết theo yêu cầu cụ thể; không tải toàn bộ hồ sơ nếu không cần.
 
 ## Thiết kế test
 
@@ -21,7 +21,7 @@ Gắn mỗi ca với FR/NFR, tiền điều kiện, dữ liệu, bước, mong �
 ## Công cụ bắt buộc cho đồ án
 
 - Katalon: đọc `docs/KATALON.md`, bộ script cũ đã gỡ bỏ; xây dựng Test Case và Test Suite mới trực tiếp trong Katalon Studio. Chỉ ghi Pass sau khi chạy thực tế trong Studio và có report/ảnh/log.
-- JMeter: đọc `docs/JMETER.md`, dùng `testing/jmeter/chrono-static.jmx`. Phạm vi là HTTP tài nguyên tĩnh; không kết luận về đăng nhập/đơn hàng/localStorage từ JMeter.
+- JMeter: đọc `docs/JMETER.md`, dùng `testing/jmeter/shopgiay-static.jmx`. Phạm vi là HTTP tài nguyên tĩnh; không kết luận về đăng nhập/đơn hàng/localStorage từ JMeter.
 - Nạp demo là thao tác thay dữ liệu sau xác nhận trong Báo cáo; xuất JSON trước, giữ dữ liệu sổ QA. Không tự nạp demo khi đang kiểm tra ca có tiền điều kiện bộ gốc.
 
 ## Bàn giao

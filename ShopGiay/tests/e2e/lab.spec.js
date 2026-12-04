@@ -17,7 +17,7 @@ test('LAB-02 Prompt xuất theo chức năng đã chọn; không giả là AI đ
 test('LAB-03 Hướng dẫn Katalon không còn script cũ; JMeter tính cấu hình, không báo Pass',async({page,request})=>{
   await page.goto('/lab.html#katalon');await expect(page.locator('#panel-katalon a[href*=".groovy"], #panel-katalon a[href*="katalon-scripts.zip"]')).toHaveCount(0);await expect(page.locator('#panel-katalon')).toContainText('Not Run');
   await page.getByRole('tab',{name:/Apache JMeter/}).click();await page.locator('#load-users').selectOption('25');await expect(page.locator('#load-samples')).toHaveText('1000');await expect(page.locator('#jmeter-command')).toContainText('-Jusers=25');
-  const plan=await request.get('/testing/jmeter/chrono-static.jmx');expect(plan.ok()).toBe(true);expect(await plan.text()).toContain('ResponseAssertion');
+  const plan=await request.get('/testing/jmeter/shopgiay-static.jmx');expect(plan.ok()).toBe(true);expect(await plan.text()).toContain('ResponseAssertion');
 });
 test('LAB-04 Checklist bảo vệ lưu riêng, không sửa kết quả QA',async({page})=>{
   await page.goto('/lab.html#defense');await page.locator('#rehearsal-list input').first().check();await page.reload();await expect(page.locator('#rehearsal-list input').first()).toBeChecked();await expect(page.locator('#rehearsal-status')).toContainText('1/8');

@@ -15,4 +15,4 @@ Giai đoạn 02: chuyển đổi từ bài mẫu đồng hồ AUREL sang website
 - Chưa có quản lý biến thể theo size/màu, API thực tế, CSDL hoặc JWT. Không dùng dữ liệu thật; xác thực frontend chỉ là mô phỏng.
 
 ## Kiểm thử
-Các test và báo cáo kế thừa từ AUREL chỉ là tài liệu tham khảo. Chưa xác nhận kết quả kiểm thử trên ShopGiay. Có thể chạy `npm run check`, `npm test`, `npm ci` rồi `npm run test:e2e` tại thư mục ShopGiay. Katalon, JMeter API và JMeter hiệu năng nghiệp vụ sẽ xây dựng lại sau khi tích hợp C# và MySQL. JMeter hiện chỉ đo tài nguyên HTTP tĩnh.
+Các test kế thừa từ AUREL chỉ là nền tảng cần rà soát; báo cáo và minh chứng cũ đã được dọn khỏi repository. Chưa xác nhận kết quả kiểm thử trên ShopGiay. Có thể chạy `npm run check`, `npm test`, `npm ci` rồi `npm run test:e2e` tại thư mục ShopGiay. Katalon, JMeter API và JMeter hiệu năng nghiệp vụ sẽ xây dựng lại sau khi tích hợp C# và MySQL. JMeter hiện chỉ đo tài nguyên HTTP tĩnh.

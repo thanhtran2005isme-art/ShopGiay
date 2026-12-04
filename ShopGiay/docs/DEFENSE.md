@@ -4,7 +4,7 @@
 
 1. Mở `qa-portfolio.html`: chỉ rõ `index.html` là web được kiểm thử, `qa.html` là trang tester; nêu nguồn AI hỗ trợ và ảnh cuộc chat cần nộp.
 2. Trình bày `TEST-PLAN.md` và `TEST-DESIGN.md`: chọn ví dụ giá 0/âm/thập phân, bán đúng/vượt tồn, nháp → xác nhận → hủy. Mở ma trận 90 ca, giải thích Requirement ID, bước và mong đợi.
-3. Trình bày `AI-TESTING.md`: AI đề xuất ca cho FR-07, tester so với quy tắc thật và sửa ca trước khi dùng. Mở skill mẫu `skills/watch-qa/SKILL.md` và nêu đây là bản thực hành trong workspace.
+3. Trình bày `AI-TESTING.md`: AI đề xuất ca cho FR-07, tester so với quy tắc thật và sửa ca trước khi dùng. Mở skill mẫu `skills/shopgiay-qa/SKILL.md` và nêu đây là bản thực hành trong workspace.
 4. Trên web cửa hàng, tạo một đơn nháp, kiểm tra kho chưa giảm; xác nhận rồi hủy và đối chiếu kho/báo cáo.
 5. Trên `qa.html`, nhấn **Chạy 24 ca** và đọc kết quả. Nhấn **Demo Fail mô phỏng** để thấy AT-001 Fail trong nhóm cơ bản. Chọn **Lọc kết quả → Fail**, sau đó nhấn **Chạy 12 ca** để minh họa Fail → Pass.
 6. Mở một ca thủ công chưa chạy, nêu cách ghi Actual Result, Status, Evidence và Bug ID. Chỉ ghi Pass/Fail nếu thật sự thực hiện; không điền dữ liệu giả vào hồ sơ nộp.

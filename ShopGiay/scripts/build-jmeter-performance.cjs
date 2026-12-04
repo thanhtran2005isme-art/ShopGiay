@@ -1,4 +1,4 @@
-/* Sinh testing/jmeter/aurel-performance.jmx theo cấu trúc mẫu "MilkShop - Kiểm thử hiệu năng":
+/* Sinh testing/jmeter/shopgiay-performance.jmx theo cấu trúc mẫu "MilkShop - Kiểm thử hiệu năng":
  * mỗi chức năng một Thread Group đánh số, request đặt tên PT_<MÃ>_NN, kèm
  * "Phản hồi không quá 3 giây", "HTTP 200", "Báo cáo tổng hợp", "Thống kê hiệu năng", "Kết quả chi tiết".
  * SHOPGIAY không có backend/JWT nên chỉ đo HTTP tài nguyên tĩnh (không chạy JavaScript/localStorage).
@@ -106,7 +106,7 @@ const plan = `<?xml version="1.0" encoding="UTF-8"?>
 ${GROUPS.map(([code, name, reqs], i) => threadGroup(i + 1, code, name, reqs)).join('\n')}
 </hashTree></hashTree></jmeterTestPlan>\n`;
 
-const out = path.join(dir, 'aurel-performance.jmx');
+const out = path.join(dir, 'shopgiay-performance.jmx');
 fs.writeFileSync(out, plan);
 console.log(`Đã tạo ${path.relative(process.cwd(), out)}: ${GROUPS.length} nhóm, ${total} request, mỗi nhóm có assertion HTTP 200 + dưới 3 giây + 3 báo cáo.`);
 console.log(`Số mẫu cấu hình = users × loops × ${total} (ví dụ 10 × 5 × ${total} = ${10 * 5 * total}). Chưa thực thi JMeter.`);

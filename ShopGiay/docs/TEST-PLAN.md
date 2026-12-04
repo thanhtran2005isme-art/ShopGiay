@@ -1,4 +1,4 @@
-# Kế hoạch kiểm thử — CHRONO v1
+# Kế hoạch kiểm thử — ShopGiay v1
 
 ## Mục tiêu và phạm vi
 

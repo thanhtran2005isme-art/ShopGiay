@@ -1,4 +1,4 @@
-# CHRONO 1.3 — giao diện và kiểm thử local
+# ShopGiay 1.3 — giao diện và kiểm thử local
 
 ## Chạy trên máy
 

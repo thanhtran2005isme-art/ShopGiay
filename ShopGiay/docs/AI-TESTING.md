@@ -2,7 +2,7 @@
 
 ## Prompt mẫu cho bài bảo vệ
 
-> Bạn là tester cho website quản lý cửa hàng đồng hồ chạy HTML/CSS/JavaScript, dữ liệu lưu localStorage. Hãy thiết kế test cho FR-07: chỉ xác nhận đơn nháp khi mọi dòng còn đủ tồn; kiểm tra tất cả dòng trước khi trừ; không xác nhận lặp. Trả về mã ca, tiền điều kiện, dữ liệu, bước, kết quả mong đợi, kỹ thuật thiết kế và rủi ro. Nêu cả ca hợp lệ, giá trị biên và tình huống hai dòng có dòng sau thiếu kho. Không tự đánh dấu Pass/Fail.
+> Bạn là tester cho website quản lý cửa hàng giày chạy HTML/CSS/JavaScript, dữ liệu lưu localStorage. Hãy thiết kế test cho FR-07: chỉ xác nhận đơn nháp khi mọi dòng còn đủ tồn; kiểm tra tất cả dòng trước khi trừ; không xác nhận lặp. Trả về mã ca, tiền điều kiện, dữ liệu, bước, kết quả mong đợi, kỹ thuật thiết kế và rủi ro. Nêu cả ca hợp lệ, giá trị biên và tình huống hai dòng có dòng sau thiếu kho. Không tự đánh dấu Pass/Fail.
 
 ## Cách dùng kết quả AI
 

@@ -1,4 +1,4 @@
-# Sáu phân hệ quản trị AUREL
+# Sáu phân hệ quản trị ShopGiay
 
 - Nhà cung cấp: tạo, sửa, ngừng/mở hợp tác; không xóa lịch sử.
 - Phiếu nhập: một sản phẩm, nhà cung cấp, giá nhập và số lượng. Nháp → Đã nhập (cộng tồn) hoặc Đã hủy.

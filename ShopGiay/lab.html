@@ -41,18 +41,18 @@
         <h2>Đo HTTP với Apache JMeter</h2><p class="panel-lead">Kế hoạch tải cho trang HTML, CSS, JavaScript và CSV. Mỗi phản hồi được kiểm tra mã HTTP và nội dung mong đợi.</p>
         <div class="scope-note"><strong>Phạm vi cần nói rõ khi bảo vệ</strong><p>JMeter không chạy JavaScript trong trình duyệt. Plan này không đo tốc độ tạo đơn, đăng nhập, localStorage hoặc truy vấn MySQL.</p></div>
         <div class="load-profile"><label for="load-users">Số người dùng đồng thời<select id="load-users"><option>5</option><option selected>10</option><option>25</option></select></label><div><strong id="load-samples">400</strong><span>HTTP sample dự kiến · 8 request × 5 vòng / người</span></div></div>
-        <pre id="jmeter-command"></pre><div class="panel-actions"><a class="button" href="testing/jmeter/chrono-static.jmx" download>Tải test plan .jmx</a><a href="docs/JMETER.md">Cách chạy & đọc báo cáo</a></div>
+        <pre id="jmeter-command"></pre><div class="panel-actions"><a class="button" href="testing/jmeter/shopgiay-static.jmx" download>Tải test plan .jmx</a><a href="docs/JMETER.md">Cách chạy & đọc báo cáo</a></div>
         <h3>Chỉ số cần trình bày từ report thật</h3><div class="method-list"><div><b>Error %</b><span>Lỗi request hoặc assertion. Mong đợi 0%, cần đối chiếu lần chạy.</span></div><div><b>p95 response time</b><span>95% mẫu có thời gian không vượt giá trị này.</span></div><div><b>Throughput</b><span>Số request/giây; luôn ghi cùng số thread và môi trường.</span></div></div><p class="muted">Chưa có kết quả JMeter được xác nhận trong phiên bản này. 400 là số mẫu cấu hình, không phải số ca đã Pass.</p>
       </section>
       <section class="lab-panel" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill" tabindex="0" hidden>
         <h2>Biến cách làm thành một skill QA</h2><p class="panel-lead">Skill là hướng dẫn có phạm vi, đầu vào, các bước và tiêu chí kết thúc. Tệp thực hành nằm ngay trong dự án.</p>
-        <pre>name: watch-qa
+        <pre>name: shopgiay-qa
 Phạm vi: web SHOPGIAY, dữ liệu localStorage.
 Đầu vào: yêu cầu FR/NFR, mã nguồn, môi trường.
 Quy trình: đọc → thiết kế → chạy → lưu bằng chứng.
 Kết thúc: báo cáo ca đã chạy, lỗi và giới hạn.
 Quy tắc: không tự bịa Pass/Fail hoặc bug.</pre>
-        <div class="panel-actions"><a class="button" href="skills/watch-qa/SKILL.md">Mở skill thực hành</a><a href="skills/watch-qa/SKILL.md" download="SKILL.md">Tải SKILL.md</a></div><h3>Bài tập khi bảo vệ</h3><p>Chọn quy tắc “hủy đơn chỉ hoàn kho một lần”, giải thích cách skill yêu cầu chuẩn bị dữ liệu, thực thi, ghi nhận và retest. Đưa ra một ví dụ báo cáo có bằng chứng thay vì chỉ đọc tên công cụ.</p>
+        <div class="panel-actions"><a class="button" href="skills/shopgiay-qa/SKILL.md">Mở skill thực hành</a><a href="skills/shopgiay-qa/SKILL.md" download="SKILL.md">Tải SKILL.md</a></div><h3>Bài tập khi bảo vệ</h3><p>Chọn quy tắc “hủy đơn chỉ hoàn kho một lần”, giải thích cách skill yêu cầu chuẩn bị dữ liệu, thực thi, ghi nhận và retest. Đưa ra một ví dụ báo cáo có bằng chứng thay vì chỉ đọc tên công cụ.</p>
       </section>
       <section class="lab-panel" role="tabpanel" id="panel-defense" aria-labelledby="tab-defense" tabindex="0" hidden>
         <h2>Chuẩn bị một demo có thể lặp lại</h2><p class="panel-lead">Checklist này chỉ theo dõi chuẩn bị, không thay thế kết quả kiểm thử. Được lưu riêng trên trình duyệt này.</p>
