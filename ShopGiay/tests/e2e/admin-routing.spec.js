@@ -13,6 +13,7 @@ const routes={
   "deliveries": "giaohang.html",
   "warranties": "baohanh.html",
   "returns": "doitra.html",
+  "contacts": "lienhekhach.html",
   "users": "taikhoan.html"
 };
 async function login(page,user='admin',password='Admin@123'){
@@ -25,7 +26,7 @@ async function checkRoute(page,key){
   await expect(page.locator('nav button[data-view="'+key+'"]')).toHaveAttribute('aria-current','page');
   await expect(page.locator('#content h1')).toBeVisible();
 }
-test('ROUTE-01 | 14 phân hệ có file HTML riêng',async({page})=>{
+test('ROUTE-01 | 15 phân hệ có file HTML riêng',async({page})=>{
   await page.goto('/index.html');await login(page);
   for(const key of Object.keys(routes)){
     await page.locator('nav button[data-view="'+key+'"]').click();
@@ -61,11 +62,11 @@ test('ROUTE-06 | Dữ liệu dùng chung giữa các trang admin',async({page})=
   await page.goto('/index.html');await login(page);
   await page.locator('nav button[data-view="suppliers"]').click();
   await page.getByRole('button',{name:'Thêm nhà cung cấp'}).click();
-  await page.locator('#edit-form [name=name]').fill('NCC ROUTE QA');
+  const tag=Date.now().toString(36);await page.locator('#edit-form [name=name]').fill(('NCC ROUTE QA '+tag));
   await page.locator('#edit-form [name=phone]').fill('0912345678');
   await page.getByRole('button',{name:'Tạo hồ sơ'}).click();
   await expect(page.locator('#modal')).not.toBeVisible();
   await page.locator('nav button[data-view="receipts"]').click();
   await page.getByRole('button',{name:'Tạo phiếu nhập'}).click();
-  await expect(page.locator('#edit-form [name=supplierId]')).toContainText('NCC ROUTE QA');
+  await expect(page.locator('#edit-form [name=supplierId]')).toContainText(('NCC ROUTE QA '+tag));
 });

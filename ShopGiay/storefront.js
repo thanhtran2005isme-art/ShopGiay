@@ -73,7 +73,7 @@
 
   function resolveProductImage(p) {
     let source = '';
-    try { source = S.imageSource(p?.image); } catch { source = ''; }
+    try { source = (root.ShopApi?.imageUrl(p?.image)) || S.imageSource(p?.image); } catch { source = ''; }
     const fallback = productFallbackImage(p);
     return {
       src: source || fallback,

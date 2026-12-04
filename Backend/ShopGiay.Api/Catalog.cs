@@ -32,11 +32,14 @@ public static class Catalog{
  static async Task<IResult> Save(Db db,ProductInput x,long? id){
   var code=Db.Clean(x.Code,30,"Mã sản phẩm").ToUpperInvariant();if(!Regex.IsMatch(code,@"^[A-Z0-9_-]+$"))throw new ApiError(400,"Mã sản phẩm không hợp lệ.");
   var name=Db.Clean(x.Name,100,"Tên sản phẩm");if(x.Price<1||x.Price>999999999999999m||decimal.Truncate(x.Price)!=x.Price||x.Stock<0||x.BrandId<1||x.CategoryId<1)throw new ApiError(400,"Giá, tồn kho hoặc danh mục không hợp lệ.");
-  var image=Db.Clean(x.Image,2048,"Ảnh",false);if(image.Length>0&&!Regex.IsMatch(image,@"^/assets/images/[a-zA-Z0-9_.-]+\.(svg|png|jpg|jpeg|webp)$")&&!(Uri.TryCreate(image,UriKind.Absolute,out var uri)&&uri.Scheme=="https"&&string.IsNullOrEmpty(uri.UserInfo)))throw new ApiError(400,"Ảnh phải là tài nguyên nội bộ hoặc HTTPS.");
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  var image=Db.Clean(x.Image,2048,"Ảnh",false);
+  if(!string.IsNullOrEmpty(x.ImageData))image=await ProductImages.Store(c,tx,x.ImageData);
+  if(Regex.IsMatch(image,@"^/api/images/[a-f0-9]{32}$"))await Db.One(c,tx,"SELECT id FROM product_images WHERE id=@id",("id",image[12..]));if(image.Length>0&&!Regex.IsMatch(image,@"^/api/images/[a-f0-9]{32}$")&&!Regex.IsMatch(image,@"^/assets/images/[a-zA-Z0-9_.-]+\.(svg|png|jpg|jpeg|webp)$")&&!(Uri.TryCreate(image,UriKind.Absolute,out var uri)&&uri.Scheme=="https"&&string.IsNullOrEmpty(uri.UserInfo)))throw new ApiError(400,"Ảnh phải là tài nguyên nội bộ hoặc HTTPS.");
   var args=new (string,object?)[]{("code",code),("name",name),("b",x.BrandId),("c",x.CategoryId),("price",x.Price),("stock",x.Stock),("active",x.Active??true),("desc",Db.Clean(x.Description,1000,"Mô tả",false)),("image",image)};
-  await using var c=await db.Open();if(id is null){var nid=await Db.Insert(c,null,"INSERT INTO products(code,name,brand_id,category_id,price,stock,active,description,image) VALUES(@code,@name,@b,@c,@price,@stock,@active,@desc,@image)",args);return Results.Created("/api/admin/products/"+nid,await Db.One(c,null,ProductSelect+" WHERE p.id=@id",("id",nid)));}
-  await Db.One(c,null,"SELECT id FROM products WHERE id=@id",("id",id));await Db.Exec(c,null,"UPDATE products SET code=@code,name=@name,brand_id=@b,category_id=@c,price=@price,active=@active,description=@desc,image=@image WHERE id=@id",[..args,("id",id)]);return Results.Ok(await Db.One(c,null,ProductSelect+" WHERE p.id=@id",("id",id)));
+  if(id is null){var nid=await Db.Insert(c,tx,"INSERT INTO products(code,name,brand_id,category_id,price,stock,active,description,image) VALUES(@code,@name,@b,@c,@price,@stock,@active,@desc,@image)",args);var created=await Db.One(c,tx,ProductSelect+" WHERE p.id=@id",("id",nid));await tx.CommitAsync();return Results.Created("/api/admin/products/"+nid,created);}
+  await Db.One(c,tx,"SELECT id FROM products WHERE id=@id FOR UPDATE",("id",id));await Db.Exec(c,tx,"UPDATE products SET code=@code,name=@name,brand_id=@b,category_id=@c,price=@price,active=@active,description=@desc,image=@image WHERE id=@id",[..args,("id",id)]);var updated=await Db.One(c,tx,ProductSelect+" WHERE p.id=@id",("id",id));await tx.CommitAsync();return Results.Ok(updated);
  }
 }
 public record NameInput(string? Name);
-public record ProductInput(string? Code,string? Name,long BrandId,long CategoryId,decimal Price,int Stock,bool? Active,string? Description,string? Image);
+public record ProductInput(string? Code,string? Name,long BrandId,long CategoryId,decimal Price,int Stock,bool? Active,string? Description,string? Image,string? ImageData=null);

@@ -25,5 +25,6 @@ api.variants=async(productId,role)=> (await request('GET',(role?'/api/admin/prod
 api.num=v=>v===null||v===undefined||v===''?null:Number(v);
 api.line=(key,quantity)=>{const [p,v]=String(key).split(':');return {productId:Number(p),variantId:v?Number(v):null,quantity:Number(quantity)};};
 api.lineKey=(p,v)=>String(p)+(v?':'+v:'');
+api.imageUrl=value=>typeof value==='string'&&/^\/api\/images\/[a-f0-9]{32}$/.test(value)?'http://'+location.hostname+':5000'+value:null;
 root.ShopApi=api;
 })(window);

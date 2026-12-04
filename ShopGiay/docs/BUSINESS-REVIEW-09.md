@@ -13,3 +13,6 @@
 
 ## Giới hạn chưa giải quyết
 Không tự động hoàn tiền hoặc nhập kho đổi trả, chưa quản lý đổi trả/bảo hành theo SKU, chưa tích hợp cổng thanh toán hoặc vận chuyển, upload ảnh file, guest checkout, Swagger UI, nhập/khôi phục JSON. Chưa nghiệm thu toàn bộ CRUD từng màn hình; các bài cũ localStorage không tương đương API. Giữ riêng Katalon và JMeter, không đưa công cụ QA vào website.
+
+## 09B–09F
+Đã cập nhật mã nguồn: đổi trả/bảo hành theo SKU; xác nhận tình trạng hàng để hoàn kho; ghi nhận hoàn tiền thủ công có kiểm soát; ảnh PNG/JPEG/WebP lưu MySQL; Swagger UI; thêm dữ liệu mẫu idempotent; bổ sung hồi quy API/UI. Kết quả thực thi phải được ghi riêng sau khi chạy. Không coi bài kiểm thử legacy là bằng chứng nghiệm thu; không xóa dữ liệu QA hiện hữu. Giới hạn còn lại: thanh toán/vận chuyển không tích hợp bên ngoài, không guest checkout, không nhập đè JSON, không dọn ảnh cũ tự động.

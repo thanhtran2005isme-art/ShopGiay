@@ -47,3 +47,9 @@ Frontend dùng api-client.js và admin-api.js, dữ liệu hiển thị trong RA
 - GET /api/admin/contacts đã có trang tiếp nhận lienhekhach.html (chỉ đọc, chưa gửi phản hồi email).
 - Phiếu nhập kiểm tra lại trạng thái NCC khi xác nhận. Bảo hành chỉ vào xử lý khi chưa hết hạn, chỉ chuyển expired khi đã hết hạn. Hàng có SKU không cho đặt dòng thiếu SKU, kể cả mọi SKU đều bị tắt. API danh mục/giỏ hàng bổ sung hasVariants; FE hiển thị lý do dòng giỏ cũ cần chọn lại SKU.
 - Sửa khách có tài khoản liên kết đồng bộ tên users/customers; không đổi email định danh. Không thay đổi dữ liệu cũ hay tự nhập lại hàng đổi trả. Thanh toán thủ công, nhập kho khi xác nhận, đổi trả theo dõi hồ sơ. Các giới hạn này vẫn là chủ đích của đồ án local.
+
+## 09B–09D
+- Migration 09-business.sql: variant_id bảo hành/đổi trả, restocked và refund_amount, product_images; thêm 2 NCC và một sản phẩm mẫu có 4 SKU (chỉ chèn mới). Không sửa lịch sử. Hồ sơ cũ thiếu SKU được tính bảo thủ vào giới hạn; không tự hoàn kho hồ sơ cũ nếu SKU chưa xác định.
+- PATCH /api/admin/returns/{id}/status nhận {status:"completed",restock:true|false,refundAmount:0}. Chỉ admin, chỉ approved. Hoàn kho SKU một lần trong transaction nếu hàng còn bán được. Tiền hoàn là ghi nhận thủ công, không chuyển tiền; giới hạn theo giá trị hàng và tiền đã thu trừ khoản đã hoàn. Không cho hoàn toàn bộ payment nếu đã ghi nhận hoàn qua đổi trả. Không nhập kho hàng lỗi. Trường mới tùy chọn để tương thích các test cũ (mặc định không nhập kho, 0 tiền).
+- POST/PUT products nhận imageData data URI PNG/JPEG/WebP tối đa 300 KB; lưu bytes trong cùng transaction; image URL /api/images/{id}, GET public; kiểm tra chữ ký định dạng, không nhận SVG upload. Ảnh cũ được giữ, không tự dọn blob. Swagger UI: http://127.0.0.1:5000/swagger/index.html, đăng nhập API rồi Authorize bằng JWT. Không lưu token Swagger vĩnh viễn.
+- Không xóa QA hoặc reset DB; mẫu mới idempotent. Các bài kiểm tra cũ localStorage không dùng làm nghiệm thu API.

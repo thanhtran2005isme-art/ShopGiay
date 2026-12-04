@@ -18,7 +18,21 @@ var issuer=builder.Configuration["Jwt:Issuer"]??"ShopGiay";var audience=builder.
 var signing=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
 builder.Services.AddSingleton(new Db(cs));
 builder.Services.AddSingleton<PasswordHasher<string>>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options=>{
+ options.AddDocumentTransformer((doc,ctx,ct)=>{
+  doc.Components??=new Microsoft.OpenApi.OpenApiComponents();
+  doc.Components.SecuritySchemes=new Dictionary<string,Microsoft.OpenApi.IOpenApiSecurityScheme>{{"Bearer",new Microsoft.OpenApi.OpenApiSecurityScheme{Type=Microsoft.OpenApi.SecuritySchemeType.Http,Scheme="bearer",BearerFormat="JWT"}}};
+  foreach(var path in doc.Paths){
+   if(!path.Key.StartsWith("/api/admin/")&&!path.Key.StartsWith("/api/customer/")&&!path.Key.StartsWith("/api/orders")&&path.Key!="/api/auth/me"&&path.Key!="/api/auth/logout"&&path.Key!="/api/auth/change-password")continue;
+   if(path.Value.Operations is null)continue;
+   foreach(var operation in path.Value.Operations){
+    operation.Value.Security??=[];
+    operation.Value.Security.Add(new Microsoft.OpenApi.OpenApiSecurityRequirement{[new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer",doc)]=[]});
+   }
+  }
+  return Task.CompletedTask;
+ });
+});
 builder.Services.AddCors(o=>o.AddDefaultPolicy(p=>p.WithOrigins(builder.Configuration.GetSection("FrontendOrigins").Get<string[]>()??[]).AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddRateLimiter(o=>{o.RejectionStatusCode=429;o.AddPolicy("auth",ctx=>RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"local",_=>new FixedWindowRateLimiterOptions{PermitLimit=20,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));});
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>{
@@ -42,6 +56,7 @@ app.Use(async(ctx,next)=>{
 });
 app.UseCors();app.UseRateLimiter();app.UseAuthentication();app.UseAuthorization();
 app.MapOpenApi();
+app.UseSwaggerUI(o=>{o.SwaggerEndpoint("/openapi/v1.json","ShopGiay API v1");o.DocumentTitle="ShopGiay API";});
 app.MapGet("/api/health",async(Db db)=>{await using var c=await db.Open();await Db.Rows(c,null,"SELECT 1 AS ok");return Results.Ok(new{status="ok",database="connected"});}).WithTags("Health");
 var auth=app.MapGroup("/api/auth").WithTags("Auth");
 auth.MapPost("/login",async(LoginInput input,Db db,PasswordHasher<string> hasher)=>{
@@ -61,7 +76,7 @@ auth.MapPost("/register",async(RegisterInput x,Db db,PasswordHasher<string> h)=>
 auth.MapGet("/me",async(ClaimsPrincipal u,Db db)=>{await using var c=await db.Open();return Results.Ok(await Db.One(c,null,"SELECT id,username,name,role,active FROM users WHERE id=@id",("id",Db.Actor(u))));}).RequireAuthorization();
 auth.MapPost("/logout",async(ClaimsPrincipal u,Db db)=>{await using var c=await db.Open();await Db.Exec(c,null,"UPDATE users SET token_version=token_version+1 WHERE id=@id",("id",Db.Actor(u)));return Results.NoContent();}).RequireAuthorization();
 
-Catalog.Map(app);Orders.Map(app);Admin.Map(app);Variants.Map(app);Operations.Map(app);CustomerFeatures.Map(app);Contacts.Map(app);
+Catalog.Map(app);Orders.Map(app);Admin.Map(app);Variants.Map(app);Operations.Map(app);CustomerFeatures.Map(app);Contacts.Map(app);ProductImages.Map(app);
 await using(var c=await app.Services.GetRequiredService<Db>().Open()){
  var h=app.Services.GetRequiredService<PasswordHasher<string>>();
  foreach(var (username,name,role,setting) in new[]{("admin","Quản trị viên","admin","Seed:AdminPassword"),("staff","Nhân viên","staff","Seed:StaffPassword")}){

@@ -11,7 +11,7 @@ test('API integrated store: catalog, admin, account, checkout and persistence',a
  await page.locator('#login-form input[name=password]').fill(process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123');
  await page.locator('#login-form button[type=submit]').click();
  await expect(page.locator('.sidebar')).toBeVisible();
- for(const file of ['sanpham','donhang','khachhang','khohang','danhmuc','baocao','nhacungcap','phieunhapkho','thanhtoan','giaohang','baohanh','doitra','taikhoan']){
+ for(const file of ['sanpham','donhang','khachhang','khohang','danhmuc','baocao','nhacungcap','phieunhapkho','thanhtoan','giaohang','baohanh','doitra','lienhekhach','taikhoan']){
   await page.goto('/'+file+'.html');await expect(page.locator('#content h1')).toBeVisible();
  }
  await page.goto('/register.html');
