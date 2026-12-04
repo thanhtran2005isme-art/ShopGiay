@@ -75,6 +75,7 @@ public static class Orders{
     await Variants.Adjust(c,tx,Db.Id(i,"productId"),i["variantId"] is null?null:Db.Id(i,"variantId"),delta,Db.Actor(u),(delta<0?"Bán hàng ":"Hủy đơn ")+Db.Text(order,"code"),id,legacy:true);
    }
   }
+  if(next=="confirmed")await StoreManagement.SnapshotCost(c,tx,id);
   await Db.Exec(c,tx,"UPDATE orders SET status=@s,confirmed_at=IF(@s='confirmed',UTC_TIMESTAMP(6),confirmed_at) WHERE id=@id",("s",next),("id",id));await AfterSales.NotifyOrder(c,tx,id,"order",next=="confirmed"?"Đơn hàng đã được xác nhận.":"Đơn hàng đã được hủy.");await tx.CommitAsync();return Results.Ok(new{id,status=next});
  }
 }
