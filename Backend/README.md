@@ -34,3 +34,6 @@ Tài khoản admin/staff demo chỉ dành cho local; không public Backend. CSDL
 - Chưa tích hợp frontend, chưa có chỉnh đơn nháp/idempotency, guest checkout, cổng thanh toán thật, tự động hoàn hàng/tiền hoặc Swagger UI. Các giới hạn 03A được cập nhật theo danh sách này.
 
 - PATCH /api/admin/products/{id}/variants/{variantId}/allocate: chuyển tồn chưa phân bổ vào SKU hoặc ngược lại (quantity có dấu). Không đổi tổng tồn. Kiểm thử: node scripts/smoke-operations.cjs, dữ liệu QA tạo riêng theo timestamp, giữ lịch sử và ngừng bán sản phẩm thử sau chạy.
+
+## 04 — Kết nối HTML với API
+Frontend dùng api-client.js và admin-api.js, dữ liệu hiển thị trong RAM; JWT trong sessionStorage tách admin/customer. Cần chạy FE 5517 và BE 5000. Tài khoản khách phải đăng nhập trước giỏ hàng/yêu thích/đặt hàng/liên hệ; không hỗ trợ guest checkout. Đơn POST hỗ trợ idempotencyKey (mã theo người tạo, payload khác trả 409) và clearCart để xóa dòng giỏ khớp trong cùng transaction. Migration 04-integration.sql thêm contact_messages. GET/POST /api/customer/contacts theo JWT, GET /api/admin/contacts Staff. Các thao tác nhập đè JSON, xóa user, sửa đơn nháp, tải ảnh file tạm thời không hiển thị; URL HTTPS được hỗ trợ. Không tự chuyển dữ liệu localStorage cũ. Node unit tests cũ mô phỏng độc lập; E2E cần cập nhật sang API.

@@ -1,5 +1,5 @@
 # ShopGiay — Website cửa hàng bán giày
-Frontend HTML/CSS/JS thuần. Backend ASP.NET Core Web API .NET 10 + MySQL/MariaDB XAMPP đang triển khai theo giai đoạn; nền tảng 03A xem [Backend/README.md](Backend/README.md). Frontend hiện vẫn dùng dữ liệu localStorage, chưa tích hợp API.
+Frontend HTML/CSS/JS thuần. Backend ASP.NET Core Web API .NET 10 + MySQL/MariaDB XAMPP đang triển khai theo giai đoạn; giai đoạn 04 xem [Backend/README.md](Backend/README.md). Frontend đã gọi API C# và lưu nghiệp vụ trong MariaDB; phiên JWT lưu theo tab.
 ## Khởi chạy
 - Frontend: run.bat, khách http://127.0.0.1:5517/home.html, quản trị http://127.0.0.1:5517/index.html.
 - Backend: Start MySQL XAMPP, chạy powershell -ExecutionPolicy Bypass -File scripts/init-database.ps1, sau đó run-backend.bat. API http://127.0.0.1:5000.

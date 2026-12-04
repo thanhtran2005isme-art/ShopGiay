@@ -5,7 +5,7 @@
   <meta name="description" content="Đăng ký tài khoản khách hàng mô phỏng tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Đăng ký tài khoản khách | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -17,7 +17,7 @@
       <h1>Tạo tài khoản khách</h1>
       <p class="field-hint" style="margin-bottom:16px">Tài khoản khách dùng để lưu hồ sơ cá nhân và theo dõi lịch sử đơn hàng riêng biệt với tài khoản nhân viên/quản trị cửa hàng.</p>
       <div class="notice warn" data-testid="local-auth-notice">
-        <strong>Xác thực mô phỏng cục bộ:</strong> Tài khoản được lưu trên trình duyệt này (<code>localStorage</code>) để phục vụ đồ án kiểm thử, <strong>không phải bảo mật production</strong>. Không dùng mật khẩu thật của bạn và không dùng <code>admin / Admin@123</code> làm tài khoản khách.
+        <strong>Xác thực mô phỏng cục bộ:</strong> Tài khoản được lưu trong hệ thống (<code>localStorage</code>) để phục vụ đồ án kiểm thử, <strong>không phải bảo mật production</strong>. Không dùng mật khẩu thật của bạn và không dùng <code>admin / Admin@123</code> làm tài khoản khách.
       </div>
       <div id="already-logged" hidden></div>
       <form id="register-form" class="form-stack" novalidate data-testid="register-form">
@@ -57,8 +57,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'account' });
 
       const nextUrl = SF.safeNextUrl(SF.getParam('next'), 'account.html');
@@ -76,11 +77,11 @@
         already.innerHTML = `<div class="notice success">Bạn đang đăng nhập tài khoản khách <strong>${SF.esc(current.name)}</strong> (${SF.esc(current.email)}). <a href="account.html" style="text-decoration:underline;font-weight:600">Mở hồ sơ</a> hoặc đăng xuất trước khi tạo tài khoản khác.</div>`;
       }
 
-      form.addEventListener('submit', e => {
+      form.addEventListener('submit', async e => {
         e.preventDefault();
         formErr.textContent = '';
         try {
-          SF.registerCustomer({
+          await SF.registerCustomer({
             name: form.elements.name.value,
             email: form.elements.email.value,
             phone: form.elements.phone.value,

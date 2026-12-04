@@ -1,6 +1,7 @@
 'use strict';
-(() => {
+(async () => {
   const SF = window.ShoeStorefront;
+  await SF.ready;
   const root = document.getElementById('products');
   const input = document.getElementById('search-products');
   const list = document.getElementById('category-list');
@@ -106,11 +107,11 @@
     input.focus();
   });
 
-  root.addEventListener('click', e => {
+  root.addEventListener('click', async e => {
     const btn = e.target.closest('[data-wish-toggle]');
     if (!btn) return;
     const pid = btn.dataset.wishToggle;
-    const nowWished = SF.toggleWishlist(pid);
+    let nowWished;try{nowWished=await SF.toggleWishlist(pid);}catch(err){alert(err.message);return;}
     btn.setAttribute('aria-pressed', String(nowWished));
   });
 

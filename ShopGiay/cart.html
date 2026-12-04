@@ -5,7 +5,7 @@
   <meta name="description" content="Giỏ hàng SHOPGIAY — đối chiếu giá và tồn kho theo dữ liệu cửa hàng.">
   <meta name="theme-color" content="#a74420"><title>Giỏ hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -27,8 +27,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'cart' });
 
       const root = document.getElementById('cart-root');
@@ -117,7 +118,7 @@
                 <span>Tạm tính</span>
                 <strong data-testid="cart-subtotal">${SF.money(resolved.validTotal)}</strong>
               </div>
-              <p class="field-hint" style="margin:12px 0 18px">Chưa áp dụng phí vận chuyển, thuế hay mã giảm giá. Đặt hàng mô phỏng tạo đơn nháp trong trang quản lý.</p>
+              <p class="field-hint" style="margin:12px 0 18px">Chưa áp dụng phí vận chuyển, thuế hay mã giảm giá. Đặt hàng tạo đơn nháp trong trang quản lý.</p>
               <div class="form-stack">
                 ${resolved.hasBlockingIssues
                   ? '<button type="button" class="button" disabled data-testid="proceed-checkout-btn">Tiến hành đặt hàng</button>'
@@ -129,14 +130,14 @@
           </div>`;
       }
 
-      root.addEventListener('click', e => {
+      root.addEventListener('click', async e => {
         const dec = e.target.closest('[data-qty-dec]');
         if (dec) {
           const pid = dec.dataset.qtyDec;
           const item = SF.readCart().items.find(i => i.productId === pid);
           if (!item) return;
           try {
-            SF.updateCartItem(pid, Math.max(1, item.quantity - 1));
+            await SF.updateCartItem(pid, Math.max(1, item.quantity - 1));
             showBanner('', '');
             render();
           } catch (err) { showBanner('error', err.message); render(); }
@@ -148,7 +149,7 @@
           const item = SF.readCart().items.find(i => i.productId === pid);
           if (!item) return;
           try {
-            SF.updateCartItem(pid, item.quantity + 1);
+            await SF.updateCartItem(pid, item.quantity + 1);
             showBanner('', '');
             render();
           } catch (err) { showBanner('error', err.message); render(); }
@@ -156,24 +157,24 @@
         }
         const rem = e.target.closest('[data-remove-item]');
         if (rem) {
-          SF.removeFromCart(rem.dataset.removeItem);
+          try{await SF.removeFromCart(rem.dataset.removeItem);}catch(err){showBanner('error',err.message);return;}
           showBanner('success', 'Đã xóa sản phẩm khỏi giỏ hàng.');
           render();
           return;
         }
         if (e.target.closest('#clear-cart-btn')) {
-          SF.clearCart();
+          try{await SF.clearCart();}catch(err){showBanner('error',err.message);return;}
           showBanner('success', 'Đã xóa toàn bộ sản phẩm trong giỏ hàng.');
           render();
         }
       });
 
-      root.addEventListener('change', e => {
+      root.addEventListener('change', async e => {
         const inp = e.target.closest('[data-qty-input]');
         if (!inp) return;
         const pid = inp.dataset.qtyInput;
         try {
-          SF.updateCartItem(pid, inp.value);
+          await SF.updateCartItem(pid, inp.value);
           showBanner('', '');
         } catch (err) {
           showBanner('error', err.message);

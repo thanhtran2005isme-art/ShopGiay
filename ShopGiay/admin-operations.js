@@ -28,7 +28,7 @@ function installOperationsUI(){
     if(!isAdmin())return;
     const c=config[k],row=id?O.find(db,k,id):{},f=(l,n,t="text",extra="required maxlength=\"150\"")=>field(l,n,row?.[n]??"",t,extra);
     const orders=()=>selectField("Đơn hàng đã xác nhận *","orderId",choices(db.orders.filter(o=>o.status==="confirmed").map(o=>[o.id,o.code+" · "+money(o.total)]),"Chọn đơn hàng"),"");
-    const products=()=>selectField("Sản phẩm *","productId",choices(db.products.map(p=>[p.id,p.code+" · "+p.name]),"Chọn sản phẩm"),"");
+    const products=()=>selectField("Sản phẩm *","productId",choices(k==="receipts"?AdminApi.options(db):db.products.map(p=>[p.id,p.code+" · "+p.name]),"Chọn sản phẩm"),"");
     let body="";
     if(k==="suppliers")body=f("Tên nhà cung cấp *","name")+f("Số điện thoại *","phone","tel",'required maxlength="20"')+f("Email","email","email",'maxlength="150"')+f("Địa chỉ","address","text",'maxlength="300"');
     else if(k==="receipts")body=selectField("Nhà cung cấp *","supplierId",choices(O.rows(db,"suppliers").filter(x=>x.status==="active").map(x=>[x.id,x.name]),"Chọn nhà cung cấp"),"")+products()+f("Số lượng *","quantity","number",'required min="1" step="1"')+f("Giá nhập (VND) *","unitCost","number",'required min="1" step="1"');
@@ -36,7 +36,7 @@ function installOperationsUI(){
     else if(k==="deliveries")body=orders()+f("Đơn vị vận chuyển *","carrier")+f("Mã vận đơn *","tracking")+f("Địa chỉ giao (để trống dùng địa chỉ đơn)","address","text",'maxlength="300"');
     else if(k==="warranties")body=orders()+products()+f("Serial *","serial")+f("Thời hạn (tháng) *","months","number",'required min="1" max="60" step="1"');
     else body=orders()+products()+f("Số lượng *","quantity","number",'required min="1" step="1"')+f("Lý do đổi trả *","reason","text",'required maxlength="300"');
-    modal(id?"Sửa nhà cung cấp":c.add,`<p class="note ops-note">${esc(c.hint)}</p><div class="form-grid">${body}<label class="field full">Ghi chú<textarea name="note" rows="3" maxlength="300">${esc(row?.note||"")}</textarea></label></div>${formActions(id?"Lưu thay đổi":"Tạo hồ sơ")}`,data=>mutate((d,u)=>O.save(d,u,k,data,id)));
+    modal(id?"Sửa nhà cung cấp":c.add,`<p class="note ops-note">${esc(c.hint)}</p><div class="form-grid">${body}<label class="field full">Ghi chú<textarea name="note" rows="3" maxlength="300">${esc(row?.note||"")}</textarea></label></div>${formActions(id?"Lưu thay đổi":"Tạo hồ sơ")}`,data=>mutate(()=>AdminApi.operation(k,data,id)));
     document.querySelectorAll("#edit-form select").forEach(x=>x.required=true);
     if(["warranties","returns"].includes(k)){
       const form=document.querySelector("#edit-form"),os=form.elements.orderId,ps=form.elements.productId;
@@ -51,7 +51,7 @@ function installOperationsUI(){
   return {config,renderPage,handle(k,a,id,b){
     if(a==="ops-new"||a==="ops-edit")return edit(k,a==="ops-edit"?id:null);
     if(a==="ops-detail")return detail(k,id);
-    if(a==="ops-status"&&isAdmin()&&confirm("Xác nhận chuyển trạng thái hồ sơ?"))return mutate((d,u)=>O.change(d,u,k,id,b.dataset.status));
+    if(a==="ops-status"&&isAdmin()&&confirm("Xác nhận chuyển trạng thái hồ sơ?"))return mutate(()=>AdminApi.change(k,id,b.dataset.status));
   }};
 }
 const AdminOperations=installOperationsUI();

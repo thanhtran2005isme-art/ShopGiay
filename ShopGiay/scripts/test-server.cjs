@@ -12,7 +12,7 @@ const allowed=new Set([
   '/login.html','/register.html','/account.html',
   '/orders.html','/order-detail.html','/wishlist.html',
   '/about.html','/contact.html',
-  '/app.js','/operations.js','/admin-operations.js','/icons.js','/store.js','/demo-data.js','/styles.css',
+  '/app.js','/api-client.js','/admin-api.js','/operations.js','/admin-operations.js','/icons.js','/store.js','/demo-data.js','/styles.css',
 
 ]);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.csv':'text/csv; charset=utf-8','.md':'text/markdown; charset=utf-8','.groovy':'text/plain; charset=utf-8','.jmx':'application/xml; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.zip':'application/zip','.ttf':'font/ttf','.woff2':'font/woff2'};

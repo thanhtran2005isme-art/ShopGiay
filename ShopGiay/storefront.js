@@ -784,7 +784,7 @@
             <a href="home.html">Trang chủ</a>
             <a href="home.html#san-pham">Bộ sưu tập giày</a>
             <a href="about.html">Giới thiệu SHOPGIAY</a>
-            <a href="contact.html">Liên hệ mô phỏng</a>
+            <a href="contact.html">Liên hệ</a>
           </div>
           <div>
             <strong>Khách hàng</strong>
@@ -883,7 +883,7 @@
     host.innerHTML = `
       <div class="empty-state" data-testid="store-data-error" role="alert">
         <h2>Không thể đọc dữ liệu cửa hàng</h2>
-        <p>Dữ liệu lưu trong trình duyệt có thể đang bị hỏng hoặc sai định dạng. Website không tự xóa hay ghi đè dữ liệu cũ.</p>
+        <p>Không thể tải dữ liệu từ Backend C#. Kiểm tra API và cơ sở dữ liệu rồi tải lại trang.</p>
         <div class="actions">
           <a class="button" href="home.html">Về trang chủ</a>
           <a class="button secondary" href="index.html">Mở trang quản lý</a>
@@ -907,7 +907,70 @@
     if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
   }
 
+  // Browser runtime uses C# exclusively. Legacy pure-JS implementation is retained only for Node unit tests.
+  let remoteReady=null;
+  if(typeof module==='undefined'){
+    const A=root.ShopApi, role='customer', call=(m,p,b)=>A.request(m,'/api/customer/'+p,b,role);
+    let model={products:[],orders:[],customers:[]},account=null,cart=[],wishes=[],messages=[],failure=null;
+    const lineKey=(p,v)=>A.lineKey(p,v);
+    async function refreshCart(){cart=(await call('GET','cart')).map(x=>({...A.ids(x),actualProductId:String(x.productId),productId:lineKey(x.productId,x.variantId)}));emitStateChange('cart');}
+    async function refreshWishlist(){wishes=(await call('GET','wishlist')).map(A.ids);emitStateChange('wishlist');}
+    async function refreshAccount(){account=A.ids(await call('GET','profile'));const me=A.ids(await A.request('GET','/api/auth/me',undefined,role));account.id=me.id;model.customers=[account];}
+    async function refreshOrders(){model.orders=(await A.orders(role)).map(o=>({...o,customerAccountId:account.id}));}
+    async function refresh(){
+      failure=null;model.products=await A.products();account=null;cart=[];wishes=[];messages=[];model.orders=[];model.customers=[];
+      if(A.get(role)){try{await refreshAccount();await Promise.all([refreshCart(),refreshWishlist(),refreshOrders(),call('GET','contacts').then(x=>messages=x.map(A.ids))]);}catch(e){if(e.status!==401)throw e;A.set(role,null);account=null;cart=[];wishes=[];messages=[];model.orders=[];model.customers=[];}}
+    }
+    const requireCustomer=()=>{if(!account){location.href='login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search);throw Error('Vui lòng đăng nhập tài khoản khách.');}};
+    remoteReady=refresh().catch(e=>{failure=e;});
+    readStore=()=>{if(failure)throw failure;return model;};
+    writeStore=()=>{throw Error('Dữ liệu chỉ được cập nhật qua API.');};
+    readAccounts=()=>({version:1,accounts:account?[account]:[]});
+    getCurrentCustomer=()=>account;
+    getCustomerSession=()=>account?{accountId:account.id,email:account.email}:null;
+    loginCustomer=async x=>{await A.login(role,x.email,x.password);await refresh();return account;};
+    registerCustomer=async x=>{if(x.password!==x.confirmPassword)throw Error('Mật khẩu xác nhận không khớp.');if(RESERVED_ADMIN_PASSWORDS.has(x.password))throw Error('Không dùng mật khẩu demo quản trị.');await A.request('POST','/api/auth/register',x);return loginCustomer(x);};
+    logoutCustomer=async()=>{try{await A.logout(role);}finally{account=null;cart=[];wishes=[];messages=[];model.orders=[];model.customers=[];emitStateChange('session');}};
+    updateCustomerProfile=async x=>{requireCustomer();await call('PUT','profile',x);await refreshAccount();emitStateChange('session');return account;};
+    readCart=()=>({version:1,items:cart});
+    getCartCount=()=>cart.reduce((n,x)=>n+x.quantity,0);
+    addToCart=async(pid,quantity=1,variantId=null)=>{
+      requireCustomer();const p=model.products.find(x=>x.id===String(pid));if(!p)throw Error('Không tìm thấy sản phẩm.');
+      const variants=await A.variants(pid);if(variants.length&&!variantId){location.href='product.html?id='+encodeURIComponent(pid);throw Error('Vui lòng chọn kích cỡ và màu sắc.');}
+      const key=lineKey(pid,variantId),old=cart.find(x=>x.productId===key),n=(old?.quantity||0)+Number(quantity);
+      await call('PUT','cart',{...A.line(key,n)});await refreshCart();return {product:p,quantity:n,totalCount:getCartCount()};
+    };
+    updateCartItem=async(key,quantity)=>{requireCustomer();await call('PUT','cart',A.line(key,quantity));await refreshCart();};
+    removeFromCart=async key=>{requireCustomer();const item=cart.find(x=>x.productId===key);if(item)await call('DELETE','cart/'+item.id);await refreshCart();};
+    clearCart=async()=>{requireCustomer();await call('DELETE','cart');await refreshCart();};
+    syncCartAddedPrices=async()=>{await refreshCart();};
+    getResolvedCart=()=>{if(failure)throw failure;const lines=cart.map(x=>{
+      const p=model.products.find(p=>p.id===x.actualProductId);const active=!!x.active&&(x.variantId==null||!!x.variantActive);const status=!active?'inactive':x.stock<=0?'out_of_stock':x.quantity>x.stock?'exceeds_stock':'ok';
+      const product={...(p||{}),id:x.actualProductId,name:x.name+(x.variantId?' · '+x.size+' / '+x.color:''),price:x.price,stock:x.stock,active};
+      return {productId:x.productId,variantId:x.variantId,quantity:x.quantity,product,livePrice:x.price,addedPrice:x.price,priceChanged:false,exists:true,active,stock:x.stock,lineTotal:status==='ok'?x.price*x.quantity:0,status,errorMessage:status==='ok'?'':'Sản phẩm ngừng bán hoặc số lượng vượt tồn kho.'};
+    });return {lines,totalCount:lines.reduce((n,l)=>n+l.quantity,0),validTotal:lines.reduce((n,l)=>n+l.lineTotal,0),hasBlockingIssues:lines.some(l=>l.status!=='ok'),hasPriceChanges:false};};
+    readWishlist=()=>wishes.map(x=>x.id);
+    isWishlisted=pid=>wishes.some(x=>x.id===String(pid));
+    getWishlistCount=()=>wishes.length;
+    toggleWishlist=async pid=>{requireCustomer();const was=isWishlisted(pid);await call(was?'DELETE':'PUT','wishlist/'+pid);await refreshWishlist();return !was;};
+    removeFromWishlist=async pid=>{requireCustomer();await call('DELETE','wishlist/'+pid);await refreshWishlist();};
+    getGuestOrderIds=()=>[];
+    recordGuestOrder=()=>{};
+    lookupGuestOrder=()=>{throw Error('Đăng nhập để xem đơn hàng.');};
+    getVisibleOrdersForCurrentUser=()=>model.orders;
+    canViewOrder=o=>!!account&&model.orders.some(x=>x.id===o?.id);
+    placeOrder=async(formData,expectedPrices,key)=>{
+      requireCustomer();const resolved=getResolvedCart();if(!resolved.lines.length||resolved.hasBlockingIssues)throw Error('Giỏ hàng trống hoặc có sản phẩm không hợp lệ.');
+      const items=resolved.lines.map(l=>({...A.line(l.productId,l.quantity),expectedPrice:expectedPrices[l.productId]??l.livePrice}));
+      try{const result=await A.request('POST','/api/orders',{...formData,items,idempotencyKey:key,clearCart:true},role);return {order:A.ids(result)};}
+      catch(e){if(e.status===409){await refreshCart();if(/Giá/.test(e.message))e.code='PRICE_CHANGED';}throw e;}
+    };
+    readContactMessages=()=>messages;
+    submitContactMessage=async x=>{requireCustomer();const result=await call('POST','contacts',x);messages.unshift(A.ids(result));return result;};
+  }
+
   const api = {
+    ready:remoteReady,
     KEYS,
     esc,
     money,

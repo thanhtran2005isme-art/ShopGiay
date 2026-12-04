@@ -5,7 +5,7 @@
   <meta name="description" content="Lịch sử đơn hàng tài khoản khách và tra cứu đơn vãng lai tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Đơn hàng của tôi | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -21,7 +21,7 @@
       <a class="button secondary small" href="home.html#san-pham">Khám phá bộ sưu tập</a>
     </div>
     <div class="notice" data-testid="local-access-limit-note">
-      <strong>Giới hạn kiểm soát quyền cục bộ:</strong> Website chạy hoàn toàn trên trình duyệt (<code>localStorage</code>/<code>sessionStorage</code>, không có server). Giao diện chỉ hiển thị đơn gắn với tài khoản đang đăng nhập hoặc đơn vãng lai vừa đặt/đối chiếu đúng trong phiên, nhưng cơ chế này chỉ là mô phỏng phía client — người dùng có quyền mở DevTools trên máy vẫn có thể xem dữ liệu lưu trong trình duyệt.
+      <strong>Quyền truy cập:</strong> Backend chỉ trả đơn thuộc tài khoản đã đăng nhập.
     </div>
     <div id="orders-root" aria-live="polite">
       <p class="notice">Đang tải danh sách đơn hàng…</p>
@@ -29,8 +29,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'orders' });
 
       const root = document.getElementById('orders-root');
@@ -78,7 +79,7 @@
             root.innerHTML = `
               <div class="empty-state" data-testid="orders-empty">
                 <h2>Bạn chưa có đơn hàng nào</h2>
-                <p>Tài khoản <strong>${SF.esc(customer.email)}</strong> chưa phát sinh đơn hàng nào trên trình duyệt này.</p>
+                <p>Tài khoản <strong>${SF.esc(customer.email)}</strong> chưa phát sinh đơn hàng nào trong hệ thống.</p>
                 <div class="actions">
                   <a class="button" href="home.html#san-pham">Khám phá giày</a>
                   <a class="button secondary" href="account.html">Về hồ sơ tài khoản</a>
@@ -93,61 +94,7 @@
           return;
         }
 
-        // Chế độ khách vãng lai: KHÔNG liệt kê toàn bộ đơn cửa hàng.
-        // Chỉ hiển thị đơn vừa đặt trong phiên này (nếu có) + biểu mẫu đối chiếu mã đơn và SĐT/email.
-        const sessionOrdersSection = visibleOrders.length
-          ? `<section style="margin-bottom:28px">
-              <h2 style="font-size:30px;margin-bottom:12px">Đơn đã đặt trong phiên này</h2>
-              ${orderTableHtml(visibleOrders)}
-            </section>`
-          : `<div class="notice" data-testid="guest-no-session-orders">Bạn chưa đăng nhập và chưa có đơn vãng lai nào trong phiên trình duyệt này. Hệ thống không liệt kê danh sách đơn của các khách hàng khác.</div>`;
-
-        root.innerHTML = `
-          ${sessionOrdersSection}
-          <div class="split-layout">
-            <section class="surface">
-              <h2 style="font-size:30px;margin-bottom:8px">Tra cứu đơn hàng khách vãng lai</h2>
-              <p class="field-hint" style="margin-bottom:18px">Nhập chính xác <strong>Mã đơn</strong> và <strong>Số điện thoại hoặc Email</strong> đã dùng khi đặt hàng để xem đơn của bạn.</p>
-              <form id="guest-lookup-form" class="form-stack" novalidate data-testid="guest-lookup-form">
-                <div class="field-group">
-                  <label for="lk-code">Mã đơn hàng *</label>
-                  <input id="lk-code" name="orderCode" type="text" required placeholder="Ví dụ: DH0001">
-                </div>
-                <div class="field-group">
-                  <label for="lk-contact">Số điện thoại hoặc Email đặt hàng *</label>
-                  <input id="lk-contact" name="contact" type="text" required placeholder="0901234567 hoặc khach@example.com">
-                </div>
-                <p id="lookup-error" class="form-error" role="alert" data-testid="guest-lookup-error"></p>
-                <div>
-                  <button type="submit" class="button" data-testid="guest-lookup-btn">Tra cứu đơn hàng</button>
-                </div>
-              </form>
-            </section>
-            <aside class="surface-soft">
-              <h2 style="font-size:28px;margin-bottom:10px">Bạn đã có tài khoản?</h2>
-              <p class="field-hint" style="margin-bottom:18px">Đăng nhập tài khoản khách để xem nhanh toàn bộ lịch sử đơn hàng đã liên kết với tài khoản của bạn.</p>
-              <div class="detail-actions">
-                <a class="button" href="login.html?next=orders.html">Đăng nhập khách</a>
-                <a class="button secondary" href="register.html">Đăng ký mới</a>
-              </div>
-            </aside>
-          </div>
-        `;
-
-        document.getElementById('guest-lookup-form').addEventListener('submit', e => {
-          e.preventDefault();
-          const errEl = document.getElementById('lookup-error');
-          errEl.textContent = '';
-          try {
-            const found = SF.lookupGuestOrder(
-              e.target.elements.orderCode.value,
-              e.target.elements.contact.value
-            );
-            location.href = `order-detail.html?id=${encodeURIComponent(found.id)}`;
-          } catch (err) {
-            errEl.textContent = err.message;
-          }
-        });
+        root.innerHTML='<div class="empty-state"><h2>Đăng nhập để xem đơn hàng</h2><a class="button" href="login.html?next=orders.html">Đăng nhập</a></div>';
       }
 
       window.addEventListener('storage', e => {

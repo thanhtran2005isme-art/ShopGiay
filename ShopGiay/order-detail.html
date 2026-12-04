@@ -5,7 +5,7 @@
   <meta name="description" content="Chi tiết đơn hàng khách hàng tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Chi tiết đơn hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -21,8 +21,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'orders' });
 
       const root = document.getElementById('detail-root');

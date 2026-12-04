@@ -5,7 +5,7 @@
   <meta name="description" content="Liên hệ cửa hàng SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Liên hệ | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -75,15 +75,16 @@
           <div class="spec-item"><small>Môi trường</small><strong>HTML · CSS · JavaScript · localStorage</strong></div>
           <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>shoeqa-contact-messages-v1</code></strong></div>
         </div>
-        <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trên trình duyệt này</h3>
+        <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trong hệ thống</h3>
         <div id="saved-messages" data-testid="saved-contact-messages"></div>
       </aside>
     </div>
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'contact' });
 
       const form = document.getElementById('contact-form');
@@ -100,7 +101,7 @@
       function renderMessages() {
         const list = SF.readContactMessages();
         if (!list.length) {
-          listBox.innerHTML = '<p class="field-hint">Chưa có yêu cầu nào được lưu cục bộ.</p>';
+          listBox.innerHTML = '<p class="field-hint">Chưa có yêu cầu nào trong tài khoản.</p>';
           return;
         }
         listBox.innerHTML = list.slice(0, 5).map(m => `
@@ -111,11 +112,11 @@
           </div>`).join('');
       }
 
-      form.addEventListener('submit', e => {
+      form.addEventListener('submit', async e => {
         e.preventDefault();
         successBox.innerHTML = '';
         try {
-          const saved = SF.submitContactMessage({
+          const saved = await SF.submitContactMessage({
             name: form.elements.name.value,
             email: form.elements.email.value,
             phone: form.elements.phone.value,
@@ -125,10 +126,10 @@
           SF.setFieldErrors(form, {});
           form.elements.subject.value = '';
           form.elements.message.value = '';
-          successBox.innerHTML = `<div class="notice success" data-testid="contact-success-notice"><strong>Đã lưu yêu cầu mô phỏng (${SF.esc(saved.id)})!</strong> Lưu ý: Yêu cầu chỉ lưu trong trình duyệt này để phục vụ kiểm thử, <strong>chưa được gửi đến doanh nghiệp thật</strong>.</div>`;
+          successBox.innerHTML = `<div class="notice success" data-testid="contact-success-notice"><strong>Đã ghi nhận yêu cầu (${SF.esc(saved.id)})!</strong> Yêu cầu đã lưu vào hệ thống.</div>`;
           renderMessages();
         } catch (err) {
-          SF.setFieldErrors(form, err.fields || {});
+          SF.setFieldErrors(form, err.fields || {});successBox.textContent=err.message;
         }
       });
 

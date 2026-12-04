@@ -5,7 +5,7 @@
   <meta name="description" content="Chi tiết giày tại SHOPGIAY — xem thông số, tồn kho, thêm vào giỏ hàng và yêu thích.">
   <meta name="theme-color" content="#a74420"><title>Chi tiết sản phẩm | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -25,8 +25,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'collection' });
 
       const root = document.getElementById('product-root');
@@ -63,7 +64,8 @@
       crumb.textContent = product.name;
 
       const img = SF.resolveProductImage(product);
-      const canBuy = product.active && product.stock > 0;
+      const variants=await ShopApi.variants(product.id).catch(()=>null);if(variants===null){SF.renderStoreError(root);return;}
+      const canBuy = product.active && product.stock > 0 && (!variants.length||variants.some(v=>v.stock>0));
       let wished = SF.isWishlisted(product.id);
 
       const statusBanner = !product.active
@@ -121,12 +123,19 @@
             </div>
 
             <div id="action-feedback" role="status" aria-live="polite"></div>
-            <p class="field-hint" style="margin-top:16px">Giá và tồn kho đối chiếu trực tiếp từ dữ liệu cửa hàng trên trình duyệt. Đặt hàng trên SHOPGIAY là quy trình mô phỏng đồ án.</p>
+            <p class="field-hint" style="margin-top:16px">Giá và tồn kho đối chiếu trực tiếp từ dữ liệu cửa hàng từ Backend C# và MySQL.</p>
           </div>
         </div>
       `;
 
       const qtyInput = document.getElementById('qty-input');
+      let selectedVariant=null;
+      if(variants.length){
+        const wrapper=document.createElement('label');wrapper.className='field-group';wrapper.innerHTML='<span>Size / màu sắc</span><select id="variant-select" aria-label="Size và màu sắc"><option value="">Chọn size và màu</option>'+variants.map(v=>'<option value="'+SF.esc(v.id)+'" '+(v.stock?'':'disabled')+'>'+SF.esc(v.size+' / '+v.color+' · Còn '+v.stock)+'</option>').join('')+'</select>';
+        qtyInput.closest('.qty-stepper')?.parentElement?.before(wrapper);
+        if(!wrapper.isConnected)document.getElementById('add-to-cart-btn').before(wrapper);
+        wrapper.querySelector('select').onchange=e=>{selectedVariant=e.target.value||null;qtyInput.max=variants.find(v=>v.id===selectedVariant)?.stock||1;qtyInput.value='1';};
+      }
       const qtyDec = document.getElementById('qty-dec');
       const qtyInc = document.getElementById('qty-inc');
       const addBtn = document.getElementById('add-to-cart-btn');
@@ -143,10 +152,10 @@
       });
       qtyInc.addEventListener('click', () => {
         const cur = Number(qtyInput.value);
-        qtyInput.value = String(Math.min(product.stock, (Number.isInteger(cur) ? cur : 1) + 1));
+        qtyInput.value = String(Math.min(Number(qtyInput.max), (Number.isInteger(cur) ? cur : 1) + 1));
       });
 
-      addBtn.addEventListener('click', () => {
+      addBtn.addEventListener('click', async () => {
         const raw = qtyInput.value.trim();
         const num = Number(raw);
         if (raw === '' || !Number.isSafeInteger(num) || num < 1) {
@@ -155,15 +164,16 @@
           return;
         }
         try {
-          const res = SF.addToCart(product.id, num);
+          if(variants.length&&!selectedVariant)throw Error('Vui lòng chọn size và màu sắc.');
+          const res = await SF.addToCart(product.id, num, selectedVariant);
           showFeedback('success', `Đã thêm <strong>${num}</strong> chiếc vào giỏ (hiện có ${res.quantity} chiếc mẫu này trong giỏ). <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Xem giỏ hàng →</a>`);
         } catch (err) {
           showFeedback('error', SF.esc(err.message));
         }
       });
 
-      wishBtn.addEventListener('click', () => {
-        wished = SF.toggleWishlist(product.id);
+      wishBtn.addEventListener('click', async () => {
+        try{wished = await SF.toggleWishlist(product.id);}catch(e){showFeedback('error',SF.esc(e.message));return;}
         wishBtn.setAttribute('aria-pressed', String(wished));
         wishBtn.textContent = wished ? 'Đã yêu thích ♥' : 'Thêm yêu thích ♡';
         showFeedback('success', wished

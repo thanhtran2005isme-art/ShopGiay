@@ -5,7 +5,7 @@
   <meta name="description" content="Danh sách giày yêu thích tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Sản phẩm yêu thích | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -27,8 +27,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'wishlist' });
 
       const root = document.getElementById('wishlist-root');
@@ -96,10 +97,10 @@
         root.innerHTML = `<div class="cards-grid" data-testid="wishlist-grid">${cards}</div>`;
       }
 
-      root.addEventListener('click', e => {
+      root.addEventListener('click', async e => {
         const rem = e.target.closest('[data-remove-wish]');
         if (rem) {
-          SF.removeFromWishlist(rem.dataset.removeWish);
+          try{await SF.removeFromWishlist(rem.dataset.removeWish);}catch(err){showNotice('error',SF.esc(err.message));return;}
           showNotice('success', 'Đã xóa sản phẩm khỏi danh sách yêu thích.');
           render();
           return;
@@ -107,7 +108,7 @@
         const add = e.target.closest('[data-wish-add-cart]');
         if (add) {
           try {
-            const res = SF.addToCart(add.dataset.wishAddCart, 1);
+            const res = await SF.addToCart(add.dataset.wishAddCart, 1);
             showNotice('success', `Đã thêm <strong>${SF.esc(res.product.name)}</strong> vào giỏ hàng. <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Mở giỏ hàng →</a>`);
           } catch (err) {
             showNotice('error', SF.esc(err.message));

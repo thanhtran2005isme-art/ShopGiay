@@ -17,6 +17,13 @@ public static class Orders{
  static async Task<IResult> Create(Db db,ClaimsPrincipal u,OrderInput x,bool customer){
   if(x.Items is null||x.Items.Count==0||x.Items.Count>100||x.Items.Any(i=>i is null||i.ProductId<1||i.Quantity<1||i.Quantity>10000)||x.Items.Select(i=>(i.ProductId,i.VariantId)).Distinct().Count()!=x.Items.Count)throw new ApiError(400,"Danh sách sản phẩm hoặc số lượng không hợp lệ.");
   await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  var requestKey=string.IsNullOrWhiteSpace(x.IdempotencyKey)?null:Db.Clean(x.IdempotencyKey,80,"Mã yêu cầu");
+  var requestHash=requestKey is null?null:Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(x)));
+  if(requestKey is not null){
+   await Db.One(c,tx,"SELECT id FROM users WHERE id=@u FOR UPDATE",("u",Db.Actor(u)));
+   var prior=await Db.Rows(c,tx,"SELECT id,code,status,total,request_hash FROM orders WHERE created_by=@u AND idempotency_key=@k FOR UPDATE",("u",Db.Actor(u)),("k",requestKey));
+   if(prior.Count>0){var prev=prior[0];if(Db.Text(prev,"request_hash")!=requestHash)throw new ApiError(409,"Mã yêu cầu đã dùng cho đơn khác.");await tx.CommitAsync();var oldId=Db.Id(prev);return Results.Created((customer?"/api/orders/":"/api/admin/orders/")+oldId,new{id=oldId,code=Db.Text(prev,"code"),status=Db.Text(prev,"status"),total=Db.Money(prev,"total")});}
+  }
   var person=customer?await Db.One(c,tx,"SELECT id,name,phone,email,address FROM customers WHERE user_id=@u",("u",Db.Actor(u))):await Db.One(c,tx,"SELECT id,name,phone,email,address FROM customers WHERE id=@id",("id",x.CustomerId));
   var name=Db.Clean(x.Name??Db.Text(person,"name"),100,"Họ tên");var phone=Db.Phone(x.Phone??Db.Text(person,"phone"));var email=Db.Email(x.Email??Db.Text(person,"email"));var address=Db.Clean(x.Address??Db.Text(person,"address"),300,"Địa chỉ",customer);
   var note=Db.Clean(x.Note,500,"Ghi chú",false);var items=new List<(long Id,string Code,string Name,decimal Price,int Quantity,long? VariantId,string? Sku,string? Size,string? Color)>();decimal total=0;
@@ -28,9 +35,10 @@ public static class Orders{
    var price=Db.Money(p,"price");if(item.ExpectedPrice.HasValue&&item.ExpectedPrice!=price)throw new ApiError(409,"Giá sản phẩm đã thay đổi.");
    total+=price*item.Quantity;if(total>999999999999999999m)throw new ApiError(400,"Tổng tiền vượt giới hạn.");items.Add((item.ProductId,Db.Text(p,"code"),Db.Text(p,"name"),price,item.Quantity,item.VariantId,v is null?null:Db.Text(v,"sku"),v is null?null:Db.Text(v,"size"),v is null?null:Db.Text(v,"color")));
   }
-  var code="DH"+Guid.NewGuid().ToString("N").ToUpperInvariant();var id=await Db.Insert(c,tx,"INSERT INTO orders(code,customer_id,created_by,total,source,shipping_name,shipping_phone,shipping_email,shipping_address,note) VALUES(@code,@cid,@uid,@total,@source,@name,@phone,@email,@address,@note)",("code",code),("cid",Db.Id(person)),("uid",Db.Actor(u)),("total",total),("source",customer?"storefront":"admin"),("name",name),("phone",phone),("email",email),("address",address),("note",note));
+  var code="DH"+Guid.NewGuid().ToString("N").ToUpperInvariant();var id=await Db.Insert(c,tx,"INSERT INTO orders(code,customer_id,created_by,total,source,shipping_name,shipping_phone,shipping_email,shipping_address,note,idempotency_key,request_hash) VALUES(@code,@cid,@uid,@total,@source,@name,@phone,@email,@address,@note,@key,@hash)",("code",code),("cid",Db.Id(person)),("uid",Db.Actor(u)),("total",total),("source",customer?"storefront":"admin"),("name",name),("phone",phone),("email",email),("address",address),("note",note),("key",requestKey),("hash",requestHash));
   foreach(var g in items.GroupBy(i=>i.Id)){var i=g.First();await Db.Exec(c,tx,"INSERT INTO order_items(order_id,product_id,code,name,price,quantity) VALUES(@o,@p,@c,@n,@price,@q)",("o",id),("p",i.Id),("c",i.Code),("n",i.Name),("price",i.Price),("q",g.Sum(x=>x.Quantity)));}
   foreach(var i in items.Where(i=>i.VariantId.HasValue))await Db.Exec(c,tx,"INSERT INTO order_item_variants(order_id,product_id,variant_id,sku,size,color,quantity) VALUES(@o,@p,@v,@s,@z,@c,@q)",("o",id),("p",i.Id),("v",i.VariantId),("s",i.Sku),("z",i.Size),("c",i.Color),("q",i.Quantity));
+  if(customer&&x.ClearCart==true)foreach(var i in items)await Db.Exec(c,tx,"DELETE FROM cart_items WHERE user_id=@u AND product_id=@p AND variant_id <=> @v AND quantity=@q",("u",Db.Actor(u)),("p",i.Id),("v",i.VariantId),("q",i.Quantity));
   await tx.CommitAsync();return Results.Created((customer?"/api/orders/":"/api/admin/orders/")+id,new{id,code,status="draft",total});
  }
  static async Task<IResult> Change(Db db,ClaimsPrincipal u,long id,string? next){
@@ -50,5 +58,5 @@ public static class Orders{
  }
 }
 public record OrderLine(long ProductId,int Quantity,decimal? ExpectedPrice,long? VariantId=null);
-public record OrderInput(long? CustomerId,List<OrderLine>? Items,string? Name,string? Phone,string? Email,string? Address,string? Note);
+public record OrderInput(long? CustomerId,List<OrderLine>? Items,string? Name,string? Phone,string? Email,string? Address,string? Note,string? IdempotencyKey=null,bool? ClearCart=null);
 public record StatusInput(string? Status);

@@ -5,7 +5,7 @@
   <meta name="description" content="Đặt hàng mô phỏng tại SHOPGIAY — kiểm tra tồn kho và tạo đơn nháp liên thông trang quản lý.">
   <meta name="theme-color" content="#a74420"><title>Đặt hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -28,11 +28,13 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'cart' });
 
       const root = document.getElementById('checkout-root');
+      if(!SF.getCurrentCustomer()){location.replace('login.html?next=checkout.html');return;}
       let idempotencyKey = SF.makeId('idem_');
       let expectedPrices = {};
       let submitting = false;
@@ -131,11 +133,11 @@
                   <p id="err-note" class="field-error" data-error-for="note" role="alert"></p>
                 </div>
                 <div class="notice" style="margin:4px 0">
-                  <strong>Đặt hàng mô phỏng cục bộ:</strong> Website không thu thập số thẻ ngân hàng, ví điện tử hay thực hiện thanh toán thật. Không có phí vận chuyển, thuế hoặc mã giảm giá tự động.
+                  <strong>Thông tin thanh toán:</strong> Website không thu thập số thẻ ngân hàng, ví điện tử hay thực hiện thanh toán thật. Không có phí vận chuyển, thuế hoặc mã giảm giá tự động.
                 </div>
                 <p id="checkout-form-error" class="form-error" role="alert" data-testid="checkout-error"></p>
                 <div>
-                  <button type="submit" class="button" id="place-order-btn" data-testid="place-order-btn">Xác nhận đặt hàng (Mô phỏng)</button>
+                  <button type="submit" class="button" id="place-order-btn" data-testid="place-order-btn">Xác nhận đặt hàng</button>
                 </div>
               </form>
             </section>
@@ -197,7 +199,7 @@
           } catch (err) {
             submitting = false;
             if (err.code === 'PRICE_CHANGED') {
-              SF.syncCartAddedPrices();
+              await SF.syncCartAddedPrices();
               renderCheckout(data, { type: 'warn', message: err.message });
               return;
             }

@@ -11,3 +11,6 @@ Windows: chạy `run.bat` ở thư mục này hoặc thư mục gốc. macOS: `b
 
 ## Kiểm thử độc lập
 Katalon Studio cho UI; Apache JMeter cho chức năng API và hiệu năng sau khi có backend. Không có trang QA hoặc công cụ chạy test tích hợp vào website. Các plan và ma trận cũ của bài mẫu đã loại khỏi nhánh hiện tại. Bộ Node/Playwright trong tests chỉ phục vụ hồi quy phát triển, không thay thế kết quả Katalon/JMeter. Xem docs/TEST-PLAN.md.
+
+## Giai đoạn 04
+Frontend cần Backend C# chạy port 5000 và database MariaDB. Không sử dụng localStorage làm nguồn nghiệp vụ. Chạy init-database.ps1 từ repo gốc trước lần đầu hoặc sau migration.

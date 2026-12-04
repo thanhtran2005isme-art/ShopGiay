@@ -5,7 +5,7 @@
   <meta name="description" content="Hồ sơ tài khoản khách hàng SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Tài khoản khách | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -19,8 +19,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'account' });
 
       const root = document.getElementById('account-root');
@@ -50,7 +51,7 @@
           <div class="page-head">
             <div>
               <h1>Xin chào, ${SF.esc(customer.name)}</h1>
-              <p>Quản lý hồ sơ khách hàng mô phỏng trên trình duyệt này. Thay đổi được giữ qua các lần tải lại trang.</p>
+              <p>Quản lý hồ sơ khách hàng mô phỏng trong hệ thống. Thay đổi được giữ qua các lần tải lại trang.</p>
             </div>
             <button type="button" class="button danger small" id="logout-btn" data-testid="logout-btn">Đăng xuất</button>
           </div>
@@ -112,8 +113,8 @@
           </div>
         `;
 
-        document.getElementById('logout-btn').addEventListener('click', () => {
-          SF.logoutCustomer();
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+          try{await SF.logoutCustomer();}catch(e){alert(e.message);}
           render();
         });
 

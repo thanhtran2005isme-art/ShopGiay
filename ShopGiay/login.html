@@ -5,7 +5,7 @@
   <meta name="description" content="Đăng nhập tài khoản khách hàng tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Đăng nhập khách hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
-  <script defer src="store.js"></script><script defer src="storefront.js"></script>
+  <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
 </head>
 <body>
   <div id="site-header-root"></div>
@@ -43,8 +43,9 @@
   </main>
   <div id="site-footer-root"></div>
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const SF = window.ShoeStorefront;
+      await SF.ready;
       SF.initShell({ activeNav: 'account' });
 
       const nextUrl = SF.safeNextUrl(SF.getParam('next'), 'account.html');
@@ -70,8 +71,8 @@
               <a class="button secondary" href="orders.html">Xem đơn hàng</a>
               <button type="button" class="button danger" id="quick-logout" data-testid="logout-btn">Đăng xuất</button>
             </div>`;
-          document.getElementById('quick-logout').addEventListener('click', () => {
-            SF.logoutCustomer();
+          document.getElementById('quick-logout').addEventListener('click', async () => {
+          try{await SF.logoutCustomer();}catch(e){alert(e.message);}
             renderAuthState();
           });
         } else {
@@ -80,11 +81,11 @@
         }
       }
 
-      form.addEventListener('submit', e => {
+      form.addEventListener('submit', async e => {
         e.preventDefault();
         formErr.textContent = '';
         try {
-          SF.loginCustomer({
+          await SF.loginCustomer({
             email: form.elements.email.value,
             password: form.elements.password.value
           });
