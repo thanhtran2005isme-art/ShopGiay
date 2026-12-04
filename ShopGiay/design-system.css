@@ -1,6 +1,6 @@
 /* ShopGiay Design System · shared tokens · no external dependencies */
 @font-face{font-family:"Be Vietnam Pro";src:url("assets/fonts/be-vietnam-pro.ttf") format("truetype");font-weight:400;font-display:swap}
-:root{--sg-ink:#172822;--sg-muted:#53645d;--sg-primary:#17604a;--sg-primary-hover:#104936;--sg-dark:#132f28;--sg-cta:#a63e16;--sg-cta-hover:#84300f;--sg-lime:#d8ef7e;--sg-canvas:#f5f5ef;--sg-surface:#fff;--sg-tint:#eaf1e9;--sg-line:#dce3d9;--sg-danger:#a52c36;--sg-radius:14px;--sg-radius-lg:24px;--sg-shadow:0 8px 28px rgba(23,40,34,.06);--sg-font:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;--sg-focus:#a63e16;--sg-content:1320px;--sg-transition:180ms ease}
+:root{--sg-ink:#192333;--sg-muted:#526071;--sg-primary:#244f69;--sg-primary-hover:#193c51;--sg-dark:#182638;--sg-cta:#a74323;--sg-cta-hover:#843318;--sg-lime:#e9edf3;--sg-canvas:#f6f6f4;--sg-surface:#fff;--sg-tint:#eaf0f5;--sg-line:#dce2e8;--sg-danger:#a52c36;--sg-radius:12px;--sg-radius-lg:20px;--sg-shadow:0 8px 24px rgba(25,35,51,.07);--sg-font:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;--sg-focus:#a74323;--sg-content:1320px;--sg-transition:180ms ease}
 *{box-sizing:border-box}
 :where(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--sg-focus);outline-offset:3px}
 :where(button:not(:disabled),a[href],summary){cursor:pointer}
