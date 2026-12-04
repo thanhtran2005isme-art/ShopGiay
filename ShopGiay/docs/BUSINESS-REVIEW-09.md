@@ -19,3 +19,5 @@ Không tự động hoàn tiền hoặc nhập kho đổi trả, chưa quản l�
 
 ## Cách ly dữ liệu kiểm thử
 run-test.bat dùng shoeshop_test; chạy lại không xóa lịch sử. run.bat dùng shoeshop_db. Mỗi môi trường có user database và JWT riêng. Kiểm tra /api/health trước khi chạy các bài kiểm thử ghi dữ liệu.
+
+Bộ E2E hiện hành: api-integration, admin-routing, no-qa, ui-tokens, business-09. npm run test:e2e và test:integration trỏ cùng runner, yêu cầu môi trường test. Không chạy tự động bộ legacy localStorage.
