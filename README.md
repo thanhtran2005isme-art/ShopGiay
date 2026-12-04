@@ -17,3 +17,5 @@ Katalon UI, JMeter API và hiệu năng độc lập, chưa nghiệm thu chính 
 09G: album ảnh và khuyến mãi trong trang sản phẩm Admin; sổ địa chỉ tại tài khoản khách, mã giảm giá và COD/chuyển khoản tại checkout. Migration 09g-retail.sql tự chạy khi khởi động lại run.bat/run-test.bat. Dừng phiên cũ trước khi khởi động lại. Kiểm thử riêng: scripts/smoke-retail-09g.cjs (yêu cầu health environment=test), ShopGiay/tests/e2e/retail-09g.spec.js.
 
 09G.7–10: theo dõi vận chuyển tại chi tiết đơn; đánh giá đã mua tại trang sản phẩm và quản trị Sản phẩm; thông báo tại tài khoản/biểu tượng chuông; trao đổi hỗ trợ tại Liên hệ khách. Migration 09g-aftersales.sql chạy khi khởi động lại. Xem Backend/AFTERSALES-09G.md.
+
+09G.11–12: Admin → Tổng quan → Cấu hình cửa hàng; chỉnh banner, thông báo, thông tin hỗ trợ. Admin → Báo cáo → lọc ngày, chi phí vận hành, xuất CSV tổng hợp. Giá vốn là giá nhập tham chiếu tại xác nhận, dữ liệu thiếu không tự suy diễn. Chi tiết: Backend/MANAGEMENT-09G.md. Khởi động lại để áp dụng migration 09g-management.sql.

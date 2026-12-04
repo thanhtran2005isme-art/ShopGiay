@@ -845,6 +845,25 @@
     }, true);
   }
 
+  async function applyStoreSettings(){
+    if(!window.ShopApi)return;
+    try{
+      const s=await window.ShopApi.request('GET','/api/store/settings');
+      const set=(selector,value)=>document.querySelectorAll(selector).forEach(e=>e.textContent=value);
+      document.querySelectorAll('.site-header .brand > span').forEach(el=>{const small=el.querySelector('small');el.textContent=s.storeName;if(small)el.append(small);});
+      set('.footer-brand',s.storeName);set('.copyright > span','© '+s.storeName+' · Footwear & Style');
+      set('.announcement-inner > span:first-child',s.announcement||s.storeName+' · '+s.tagline);
+      set('.hero-foot > span:first-child',s.storeName);
+      const hero=document.querySelector('.hero');if(hero){hero.hidden=!s.bannerEnabled;set('#hero-title',s.bannerTitle);set('.hero-copy > p',s.bannerDescription);const btn=hero.querySelector('.hero-copy > a.button');if(btn){btn.textContent=s.bannerButton;btn.href=s.bannerLink;}
+      if(s.bannerImage){const img=hero.querySelector('.hero-photo img');const image=window.ShopApi.imageUrl(s.bannerImage)||window.ShoeStore.imageSource(s.bannerImage);if(img&&image){img.src=image;img.dataset.fallback='assets/images/shopgiay-hero.svg';img.alt='Banner '+s.storeName;const caption=hero.querySelector('.photo-caption');if(caption)caption.hidden=true;}}}
+      const fields=[['Hotline',s.hotline],['Email',s.email],['Địa chỉ',s.address]].filter(([,v])=>v);
+      const container=document.querySelector('.footer-grid-4 > div:last-child');
+      const makeContact=host=>{host.replaceChildren();for(const [label,value] of fields){const p=document.createElement('p');p.className='store-contact-line';p.textContent=label+': '+value;host.append(p);}host.hidden=!fields.length;};
+      if(container){let block=container.querySelector('.store-public-contact');if(!block){block=document.createElement('div');block.className='store-public-contact';container.append(block);}makeContact(block);}
+      const contact=document.getElementById('store-contact-info');if(contact)makeContact(contact);
+      set('[data-store-contact-heading]','Liên hệ '+s.storeName);
+    }catch(e){/* Keep original storefront copy if configuration is temporarily unavailable. */}
+  }
   function initShell(options = {}) {
     if (typeof document === 'undefined') return;
     const headerHost = document.getElementById('site-header-root');
@@ -866,6 +885,7 @@
 
     syncHeaderCounts();
     bindGlobalImageFallback();
+    applyStoreSettings();
 
     if (!window._shopgiayShellBound) {
       window._shopgiayShellBound = true;
