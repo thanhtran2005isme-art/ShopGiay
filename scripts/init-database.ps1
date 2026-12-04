@@ -13,6 +13,8 @@ Get-Content (Join-Path $root 'Database\03b-operations.sql') -Raw -Encoding UTF8 
 if ($LASTEXITCODE -ne 0) { throw '03B migration failed.' }
 Get-Content (Join-Path $root 'Database\04-integration.sql') -Raw -Encoding UTF8 | & $mysql -u root --default-character-set=utf8mb4
 if ($LASTEXITCODE -ne 0) { throw '04 migration failed.' }
+Get-Content (Join-Path $root 'Database\09-business.sql') -Raw -Encoding UTF8 | & $mysql -u root --default-character-set=utf8mb4
+if ($LASTEXITCODE -ne 0) { throw '09 migration failed.' }
 if (!(Test-Path $local)) {
   $password=RandomHex 24
   $key=RandomHex 48

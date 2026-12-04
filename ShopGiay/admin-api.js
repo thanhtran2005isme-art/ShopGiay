@@ -13,7 +13,7 @@ async function load(){
 function product(d,u,x,id){return call(id?'PUT':'POST','products'+(id?'/'+id:''),{...x,brandId:num(d.brandRows.find(b=>b.name===x.brand)?.id),categoryId:num(d.categoryRows.find(b=>b.name===x.type)?.id),price:num(x.price),stock:num(x.stock??d.products.find(p=>p.id===id)?.stock??0)});}
 function category(d,u,kind,name,remove){const path=kind==='brands'?'brands':'categories';if(remove){const row=(kind==='brands'?d.brandRows:d.categoryRows).find(x=>x.name===name);return call('DELETE',path+'/'+row.id);}return call('POST',path,{name});}
 function renameCategory(d,u,kind,oldName,name){const path=kind==='brands'?'brands':'categories';const row=(kind==='brands'?d.brandRows:d.categoryRows).find(x=>x.name===oldName);return call('PUT',path+'/'+row.id,{name});}
-function operation(k,x,id){const body={...x};for(const key of ['supplierId','productId','orderId','variantId','quantity','unitCost','months'])if(key in body)body[key]=num(body[key]);if(k==='receipts'&&String(x.productId).includes(':'))Object.assign(body,A.line(x.productId,x.quantity));if(k==='deliveries'&&!body.address)delete body.address;return call(id?'PUT':'POST',k+(id?'/'+id:''),body);}
+function operation(k,x,id){const body={...x};for(const key of ['supplierId','productId','orderId','variantId','quantity','unitCost','months'])if(key in body)body[key]=num(body[key]);if(['receipts','warranties','returns'].includes(k)&&String(x.productId).includes(':')){const [p,v]=String(x.productId).split(':');body.productId=Number(p);body.variantId=Number(v);}if(k==='deliveries'&&!body.address)delete body.address;return call(id?'PUT':'POST',k+(id?'/'+id:''),body);}
 function options(d,activeOnly=false){return d.products.filter(p=>!activeOnly||p.active).flatMap(p=>{const v=d.variants[p.id]||[];return v.length?v.filter(x=>!activeOnly||x.active).map(x=>[A.lineKey(p.id,x.id),p.code+' · '+p.name+' · '+x.size+' / '+x.color+' · Còn '+x.stock]):[[p.id,p.code+' · '+p.name+' · Còn '+p.stock]]});}
 root.AdminApi={load,call,product,category,renameCategory,operation,options,
  customer:(d,u,x,id)=>call(id?'PUT':'POST','customers'+(id?'/'+id:''),x),
@@ -22,6 +22,6 @@ root.AdminApi={load,call,product,category,renameCategory,operation,options,
  stock:(d,u,key,quantity,reason)=>call('POST','inventory/import',{...A.line(key,quantity),reason}),
  account:(d,u,x)=>call('POST','users',x),editAccount:(d,u,id,x)=>call('PUT','users/'+id,x),toggleAccount:(d,u,id)=>call('PATCH','users/'+id+'/active',{active:!d.users.find(x=>x.id===id).active}),
  deleteAccount:(d,u,id)=>call('DELETE','users/'+id),
- change:(k,id,status)=>call('PATCH',k+'/'+id+'/status',{status})
+ change:(k,id,status,extra={})=>call('PATCH',k+'/'+id+'/status',{status,...extra})
 };
 })(window);

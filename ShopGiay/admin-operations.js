@@ -8,10 +8,10 @@ function installOperationsUI(){
     receipts:{title:"Phiếu nhập kho",desc:"Lập phiếu, theo dõi giá nhập và xác nhận tăng tồn kho.",add:"Tạo phiếu nhập",icon:"clipboard",cols:[["supplier","Nhà cung cấp"],["product","Sản phẩm"],["quantity","Số lượng"],["unitCost","Giá nhập"],["amount","Tổng tiền"]],hint:"Mỗi phiếu quản lý một dòng sản phẩm. Chỉ khi xác nhận nhập, hệ thống mới cộng tồn kho một lần."},
     payments:{title:"Thanh toán",desc:"Theo dõi phương thức và trạng thái thu tiền của đơn đã xác nhận.",add:"Ghi nhận thanh toán",icon:"wallet",cols:[["orderCode","Đơn hàng"],["customer","Khách hàng"],["method","Phương thức"],["amount","Số tiền"]],hint:"Ghi nhận trạng thái thủ công, không tích hợp ngân hàng hoặc cổng thanh toán."},
     deliveries:{title:"Giao hàng",desc:"Theo dõi đơn vị vận chuyển, mã vận đơn và tiến độ giao nhận.",add:"Tạo phiếu giao hàng",icon:"truck",cols:[["orderCode","Đơn hàng"],["customer","Người nhận"],["carrier","Đơn vị vận chuyển"],["tracking","Mã vận đơn"],["address","Địa chỉ giao"]],hint:"Cập nhật trạng thái thủ công, không kết nối hãng vận chuyển."},
-    warranties:{title:"Bảo hành",desc:"Theo dõi serial, thời hạn và tình trạng bảo hành từng đôi giày.",add:"Tạo phiếu bảo hành",icon:"shield",cols:[["orderCode","Đơn hàng"],["product","Sản phẩm"],["serial","Serial"],["customer","Khách hàng"],["expiry","Hết hạn"]],hint:"Mỗi phiếu tương ứng một đôi đã bán; thời hạn được tính từ ngày xác nhận đơn."},
-    returns:{title:"Đổi trả",desc:"Tiếp nhận yêu cầu đổi trả, duyệt và theo dõi kết quả xử lý.",add:"Tạo yêu cầu đổi trả",icon:"return-arrow",cols:[["orderCode","Đơn hàng"],["product","Sản phẩm"],["quantity","Số lượng"],["amount","Giá trị tham chiếu"],["reason","Lý do"]],hint:"Theo dõi hồ sơ đổi trả; không tự hoàn tiền hoặc cộng kho để tránh trùng với nghiệp vụ hủy đơn hiện tại."}
+    warranties:{title:"Bảo hành",desc:"Theo dõi serial, thời hạn và tình trạng bảo hành từng đôi giày.",add:"Tạo phiếu bảo hành",icon:"shield",cols:[["orderCode","Đơn hàng"],["product","Sản phẩm"],["sku","SKU"],["serial","Serial"],["customer","Khách hàng"],["expiry","Hết hạn"]],hint:"Mỗi phiếu tương ứng một đôi đã bán; thời hạn được tính từ ngày xác nhận đơn."},
+    returns:{title:"Đổi trả",desc:"Tiếp nhận yêu cầu đổi trả, duyệt và theo dõi kết quả xử lý.",add:"Tạo yêu cầu đổi trả",icon:"return-arrow",cols:[["orderCode","Đơn hàng"],["product","Sản phẩm"],["sku","SKU"],["quantity","Số lượng"],["amount","Giá trị tham chiếu"],["refundAmount","Tiền đã hoàn"],["restocked","Nhập lại kho"],["reason","Lý do"]],hint:"Chọn SKU đã mua. Khi hoàn tất, ghi nhận tiền đã hoàn thủ công và chỉ nhập kho nếu hàng còn bán được."}
   };
-  const display=(key,value)=>value==null||value===""?"—":key==="amount"||key==="unitCost"?money(value):key==="expiry"?date(value):key==="method"?method[value]||value:String(value);
+  const display=(key,value)=>value==null||value===""?"—":key==="restocked"?(value?"Có":"Không"):key==="amount"||key==="unitCost"||key==="refundAmount"?money(value):key==="expiry"?date(value):key==="method"?method[value]||value:String(value);
   const label=(k,s)=>k==="payments"&&s==="pending"?"Chờ thanh toán":k==="deliveries"&&s==="pending"?"Chờ giao":k==="warranties"&&s==="active"?"Còn bảo hành":labels[s]||s;
   const badgeFor=(k,s)=>`<span class="badge ${["inactive","cancelled","failed","rejected","expired"].includes(s)?"off":["draft","pending","shipping","processing","approved"].includes(s)?"warn":""}">${esc(label(k,s))}</span>`;
   const button=(action,caption,id="")=>`<button type="button" class="small" data-action="${action}" data-id="${esc(id)}">${esc(caption)}</button>`;
@@ -40,7 +40,7 @@ function installOperationsUI(){
     document.querySelectorAll("#edit-form select").forEach(x=>x.required=true);
     if(["warranties","returns"].includes(k)){
       const form=document.querySelector("#edit-form"),os=form.elements.orderId,ps=form.elements.productId;
-      const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);ps.innerHTML='<option value="">Chọn sản phẩm</option>'+([...new Map((o?.items||[]).map(x=>[x.productId,x])).values()].map(x=>`<option value="${esc(x.productId)}">${esc(x.code+" · "+x.name)}</option>`).join(""));};os.addEventListener("change",refresh);refresh();
+      const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);ps.innerHTML='<option value="">Chọn sản phẩm</option>'+((o?.items||[]).map(x=>`<option value="${esc(ShopApi.lineKey(x.productId,x.variantId))}">${esc(x.code+" · "+x.name+(x.sku?" · "+x.sku:"")+" · SL "+x.quantity)}</option>`).join(""));};os.addEventListener("change",refresh);refresh();
     }
   }
   function detail(k,id){
@@ -52,7 +52,13 @@ function installOperationsUI(){
   return {config,renderPage,handle(k,a,id,b){
     if(a==="ops-new"||a==="ops-edit")return edit(k,a==="ops-edit"?id:null);
     if(a==="ops-detail")return detail(k,id);
-    if(a==="ops-status"&&isAdmin()&&confirm("Xác nhận chuyển trạng thái hồ sơ?"))return mutate(()=>AdminApi.change(k,id,b.dataset.status));
+    if(a==="ops-status"&&isAdmin()){
+      if(k==="returns"&&b.dataset.status==="completed"){
+        const row=O.find(db,k,id);
+        return modal("Hoàn tất đổi trả "+row.code,selectField("Tình trạng hàng","restock",[["false","Không nhập lại kho"],["true","Còn bán được — nhập lại kho"]],"false")+field("Số tiền đã hoàn thủ công (VND)","refundAmount",0,"number",'min="0" max="'+row.amount+'" step="1" required')+'<p class="note">Chỉ ghi nhận tiền thực tế đã hoàn; không chuyển tiền qua ngân hàng.</p>'+formActions("Xác nhận hoàn tất"),data=>mutate(()=>AdminApi.change(k,id,"completed",{restock:data.restock==="true",refundAmount:Number(data.refundAmount)})));
+      }
+      if(confirm("Xác nhận chuyển trạng thái hồ sơ?"))return mutate(()=>AdminApi.change(k,id,b.dataset.status));
+    }
   }};
 }
 const AdminOperations=installOperationsUI();
