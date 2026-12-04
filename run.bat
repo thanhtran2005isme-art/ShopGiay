@@ -1,4 +1,4 @@
 @echo off
 setlocal
-call "%~dp0Watch\run.bat"
+call "%~dp0ShopGiay\run.bat"
 exit /b %ERRORLEVEL%
