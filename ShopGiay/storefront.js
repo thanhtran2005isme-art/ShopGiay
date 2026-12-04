@@ -885,7 +885,7 @@
         <p>Cửa hàng tạm thời không thể tải thông tin. Vui lòng thử lại sau.</p>
         <div class="actions">
           <a class="button" href="home.html">Về trang chủ</a>
-          <a class="button secondary" href="index.html">Mở trang quản lý</a>
+          <a class="button secondary" href="contact.html">Liên hệ hỗ trợ</a>
         </div>
       </div>`;
   }
