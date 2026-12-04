@@ -43,6 +43,7 @@ public static class Operations{
    var o=await Confirmed(c,tx,x.OrderId);var args=( (string,object?)[] ) [..common,("o",x.OrderId)];
    if(k=="payments"){
     if(x.Method is not ("cash" or "transfer" or "cod"))throw new ApiError(400,"Phương thức không hợp lệ.");
+    if(o["payment_method"] is not null&&Db.Text(o,"payment_method")!=x.Method)throw new ApiError(409,"Phương thức không khớp lựa chọn của khách.");
     if((await Db.Rows(c,tx,"SELECT id FROM payments WHERE order_id=@o AND status<>'refunded'",("o",x.OrderId))).Count>0)throw new ApiError(409,"Đơn đã có thanh toán chưa hoàn.");
     id=await Db.Insert(c,tx,"INSERT INTO payments(code,order_id,method,amount,note) VALUES(@code,@o,@m,@a,@note)",[..args,("m",x.Method),("a",Db.Money(o,"total"))]);
    }else if(k=="deliveries"){
@@ -65,7 +66,7 @@ public static class Operations{
     }else{
      if(x.Quantity<1)throw new ApiError(400,"Số lượng không hợp lệ.");var used=Db.Id(await Db.One(c,tx,"SELECT COALESCE(SUM(quantity),0) AS n FROM returns WHERE order_id=@o AND product_id=@p AND status<>'rejected'",("o",x.OrderId),("p",x.ProductId)),"n");if(used+x.Quantity>bought)throw new ApiError(409,"Vượt số lượng đã mua.");
      var skuUsed=Db.Id(await Db.One(c,tx,"SELECT COALESCE(SUM(quantity),0) AS n FROM returns WHERE order_id=@o AND product_id=@p AND status<>'rejected' AND (variant_id <=> @v OR variant_id IS NULL)",("o",x.OrderId),("p",x.ProductId),("v",variantId)),"n");if(skuUsed+x.Quantity>variantBought)throw new ApiError(409,"Vượt số lượng SKU đã mua.");
-     id=await Db.Insert(c,tx,"INSERT INTO returns(code,order_id,product_id,variant_id,quantity,reason,amount,note) VALUES(@code,@o,@p,@v,@q,@r,@a,@note)",[..args,("p",x.ProductId),("v",variantId),("q",x.Quantity),("r",Db.Clean(x.Reason,300,"Lý do")),("a",Db.Money(item,"price")*x.Quantity)]);
+     id=await Db.Insert(c,tx,"INSERT INTO returns(code,order_id,product_id,variant_id,quantity,reason,amount,note) VALUES(@code,@o,@p,@v,@q,@r,@a,@note)",[..args,("p",x.ProductId),("v",variantId),("q",x.Quantity),("r",Db.Clean(x.Reason,300,"Lý do")),("a",decimal.Floor(Db.Money(item,"price")*(Db.Money(o,"total")/(o["subtotal"] is null?Db.Money(o,"total"):Db.Money(o,"subtotal"))))*x.Quantity)]);
     }
    }
   }

@@ -10,7 +10,7 @@ $local=Join-Path $root $(if($isTest){'Backend\ShopGiay.Api\appsettings.Test.Loca
 $OutputEncoding=[System.Text.UTF8Encoding]::new($false)
 function RandomHex([int]$bytes) { $b=New-Object byte[] $bytes; $rng=[Security.Cryptography.RandomNumberGenerator]::Create(); try {$rng.GetBytes($b)} finally {$rng.Dispose()}; return ([BitConverter]::ToString($b)).Replace('-','').ToLowerInvariant() }
 # Local XAMPP root must be available via local authentication. Never reset an existing root password.
-foreach($migration in @('schema.sql','03b-operations.sql','04-integration.sql','09-business.sql')){
+foreach($migration in @('schema.sql','03b-operations.sql','04-integration.sql','09-business.sql','09g-retail.sql')){
   $sql=(Get-Content (Join-Path $root ("Database\"+$migration)) -Raw -Encoding UTF8).Replace('shoeshop_db',$database)
   $sql | & $mysql -u root --default-character-set=utf8mb4
   if($LASTEXITCODE -ne 0){throw "Migration failed: $migration"}
