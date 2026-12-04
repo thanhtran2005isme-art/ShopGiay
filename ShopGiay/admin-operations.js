@@ -40,12 +40,13 @@ function installOperationsUI(){
     document.querySelectorAll("#edit-form select").forEach(x=>x.required=true);
     if(["warranties","returns"].includes(k)){
       const form=document.querySelector("#edit-form"),os=form.elements.orderId,ps=form.elements.productId;
-      const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);ps.innerHTML='<option value="">Chọn sản phẩm</option>'+((o?.items||[]).map(x=>`<option value="${esc(x.productId)}">${esc(x.code+" · "+x.name)}</option>`).join(""));};os.addEventListener("change",refresh);refresh();
+      const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);ps.innerHTML='<option value="">Chọn sản phẩm</option>'+([...new Map((o?.items||[]).map(x=>[x.productId,x])).values()].map(x=>`<option value="${esc(x.productId)}">${esc(x.code+" · "+x.name)}</option>`).join(""));};os.addEventListener("change",refresh);refresh();
     }
   }
   function detail(k,id){
     const c=config[k],row=O.find(db,k,id);if(!row)return;
-    const actions=k==="suppliers"?[row.status==="active"?"inactive":"active"]:O.transitions[k]?.[row.status]||[];
+    let actions=k==="suppliers"?[row.status==="active"?"inactive":"active"]:O.transitions[k]?.[row.status]||[];
+    if(k==="warranties")actions=actions.filter(s=>s==="processing"?Date.parse(row.expiry)>Date.now():s==="expired"?Date.parse(row.expiry)<=Date.now():true);
     modal("Chi tiết "+row.code,`<div class="detail-list">${badgeFor(k,statusOf(k,row))}<p>Ngày tạo: ${esc(date(row.createdAt))}</p></div>${table(["Thông tin","Giá trị"],[...c.cols.map(([key,l])=>`<tr><td>${esc(l)}</td><td>${esc(display(key,row[key]))}</td></tr>`),`<tr><td>Ghi chú</td><td>${esc(row.note||"—")}</td></tr>`])}<div class="form-actions"><button type="button" data-action="close">Đóng</button>${isAdmin()?actions.map(s=>`<button type="button" class="primary" data-action="ops-status" data-id="${esc(id)}" data-status="${esc(s)}">${esc(label(k,s))}</button>`).join(""):""}</div>`);
   }
   return {config,renderPage,handle(k,a,id,b){

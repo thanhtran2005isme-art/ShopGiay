@@ -936,7 +936,7 @@
     getCartCount=()=>cart.reduce((n,x)=>n+x.quantity,0);
     addToCart=async(pid,quantity=1,variantId=null)=>{
       requireCustomer();const p=model.products.find(x=>x.id===String(pid));if(!p)throw Error('Không tìm thấy sản phẩm.');
-      const variants=await A.variants(pid);if(variants.length&&!variantId){location.href='product.html?id='+encodeURIComponent(pid);throw Error('Vui lòng chọn kích cỡ và màu sắc.');}
+      const variants=await A.variants(pid);if(p.hasVariants&&!variantId){location.href='product.html?id='+encodeURIComponent(pid);throw Error('Vui lòng chọn kích cỡ và màu sắc.');}
       const key=lineKey(pid,variantId),old=cart.find(x=>x.productId===key),n=(old?.quantity||0)+Number(quantity);
       await call('PUT','cart',{...A.line(key,n)});await refreshCart();return {product:p,quantity:n,totalCount:getCartCount()};
     };
@@ -945,9 +945,9 @@
     clearCart=async()=>{requireCustomer();await call('DELETE','cart');await refreshCart();};
     syncCartAddedPrices=async()=>{await refreshCart();};
     getResolvedCart=()=>{if(failure)throw failure;const lines=cart.map(x=>{
-      const p=model.products.find(p=>p.id===x.actualProductId);const active=!!x.active&&(x.variantId==null||!!x.variantActive);const status=!active?'inactive':x.stock<=0?'out_of_stock':x.quantity>x.stock?'exceeds_stock':'ok';
+      const p=model.products.find(p=>p.id===x.actualProductId);const needsVariant=!!x.hasVariants&&x.variantId==null;const active=!!x.active&&!needsVariant&&(x.variantId==null||!!x.variantActive);const status=!active?'inactive':x.stock<=0?'out_of_stock':x.quantity>x.stock?'exceeds_stock':'ok';
       const product={...(p||{}),id:x.actualProductId,name:x.name+(x.variantId?' · '+x.size+' / '+x.color:''),price:x.price,stock:x.stock,active};
-      return {productId:x.productId,variantId:x.variantId,quantity:x.quantity,product,livePrice:x.price,addedPrice:x.price,priceChanged:false,exists:true,active,stock:x.stock,lineTotal:status==='ok'?x.price*x.quantity:0,status,errorMessage:status==='ok'?'':'Sản phẩm ngừng bán hoặc số lượng vượt tồn kho.'};
+      return {productId:x.productId,variantId:x.variantId,quantity:x.quantity,product,livePrice:x.price,addedPrice:x.price,priceChanged:false,exists:true,active,stock:x.stock,lineTotal:status==='ok'?x.price*x.quantity:0,status,errorMessage:status==='ok'?'':needsVariant?'Sản phẩm cần chọn lại size/màu sắc. Hãy xóa dòng cũ và thêm SKU.':'Sản phẩm ngừng bán hoặc số lượng vượt tồn kho.'};
     });return {lines,totalCount:lines.reduce((n,l)=>n+l.quantity,0),validTotal:lines.reduce((n,l)=>n+l.lineTotal,0),hasBlockingIssues:lines.some(l=>l.status!=='ok'),hasPriceChanges:false};};
     readWishlist=()=>wishes.map(x=>x.id);
     isWishlisted=pid=>wishes.some(x=>x.id===String(pid));

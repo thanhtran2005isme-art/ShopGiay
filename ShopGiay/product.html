@@ -65,7 +65,7 @@
 
       const img = SF.resolveProductImage(product);
       const variants=await ShopApi.variants(product.id).catch(()=>null);if(variants===null){SF.renderStoreError(root);return;}
-      const canBuy = product.active && product.stock > 0 && (!variants.length||variants.some(v=>v.stock>0));
+      const canBuy = product.active && product.stock > 0 && (!product.hasVariants||variants.some(v=>v.stock>0));
       let wished = SF.isWishlisted(product.id);
 
       const statusBanner = !product.active
@@ -164,7 +164,7 @@
           return;
         }
         try {
-          if(variants.length&&!selectedVariant)throw Error('Vui lòng chọn size và màu sắc.');
+          if(product.hasVariants&&!selectedVariant)throw Error('Vui lòng chọn size và màu sắc.');
           const res = await SF.addToCart(product.id, num, selectedVariant);
           showFeedback('success', `Đã thêm <strong>${num}</strong> chiếc vào giỏ (hiện có ${res.quantity} chiếc mẫu này trong giỏ). <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Xem giỏ hàng →</a>`);
         } catch (err) {

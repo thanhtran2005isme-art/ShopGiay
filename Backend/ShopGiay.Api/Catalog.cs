@@ -2,7 +2,7 @@ using System.Security.Claims;
 using System.Text.RegularExpressions;
 namespace ShopGiay.Api;
 public static class Catalog{
- const string ProductSelect="SELECT p.id,p.code,p.name,p.brand_id AS brandId,b.name AS brand,p.category_id AS categoryId,c.name AS type,p.price,p.stock,p.active,p.description,p.image FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id";
+ const string ProductSelect="SELECT p.id,p.code,p.name,p.brand_id AS brandId,b.name AS brand,p.category_id AS categoryId,c.name AS type,p.price,p.stock,p.active,p.description,p.image,EXISTS(SELECT 1 FROM product_variants v WHERE v.product_id=p.id) AS hasVariants FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id";
  public static void Map(WebApplication app){
   var catalog=app.MapGroup("/api").WithTags("Catalog");
   catalog.MapGet("/products",(Db db,string? q,long? brandId,long? categoryId,int? page,int? pageSize)=>List(db,q,brandId,categoryId,page,pageSize,false));

@@ -35,6 +35,7 @@ builder.Services.AddAuthorization(o=>{o.AddPolicy("Staff",p=>p.RequireRole("admi
 var app=builder.Build();
 app.Use(async(ctx,next)=>{
  try{await next();}
+ catch(BadHttpRequestException e){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:e.StatusCode,title:"Yêu cầu HTTP không hợp lệ.").ExecuteAsync(ctx);}
  catch(ApiError e){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:e.Status,title:e.Message).ExecuteAsync(ctx);}
  catch(MySqlException e) when(e.Number is 1062 or 1451 or 1452 or 1213 or 1205){if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:409,title:"Dữ liệu trùng hoặc đang được tham chiếu.").ExecuteAsync(ctx);}
  catch(Exception e){app.Logger.LogError(e,"Request failed");if(ctx.Response.HasStarted)throw;await Results.Problem(statusCode:500,title:"Lỗi xử lý máy chủ.").ExecuteAsync(ctx);}

@@ -43,11 +43,11 @@
               <h1>Không tìm thấy đơn hàng</h1>
               <p>Đơn hàng không tồn tại hoặc bạn không có quyền xem đơn hàng này trong tài khoản/phiên hiện tại.</p>
               <div class="actions">
-                <a class="button" href="orders.html">Về danh sách / Tra cứu đơn</a>
+                <a class="button" href="orders.html">Về danh sách đơn</a>
                 <a class="button secondary" href="login.html">Đăng nhập tài khoản khách</a>
               </div>
             </div>
-            <p class="field-hint" style="text-align:center;max-width:68ch;margin:16px auto 0">Lưu ý: Kiểm soát ẩn đơn giữa các tài khoản được mô phỏng phía giao diện với <code>localStorage</code>, không thay thế phân quyền máy chủ production.</p>`;
+            <p class="field-hint" style="text-align:center;max-width:68ch;margin:16px auto 0">Lưu ý: Đơn hàng được kiểm tra quyền truy cập tại máy chủ.</p>`;
           return;
         }
 
@@ -97,7 +97,7 @@
                   <tbody>
                     ${order.items.map(i => `
                       <tr>
-                        <td><a href="product.html?id=${encodeURIComponent(i.productId)}" style="font-weight:600;color:var(--jade)">${SF.esc(i.name)}</a></td>
+                        <td><a href="product.html?id=${encodeURIComponent(i.productId)}" style="font-weight:600;color:var(--jade)">${SF.esc(i.name)}</a>${i.sku?`<br><small>${SF.esc(i.sku+' · '+i.size+' / '+i.color)}</small>`:''}</td>
                         <td>${SF.esc(i.code)}</td>
                         <td class="num" data-testid="detail-item-price-${SF.esc(i.productId)}">${SF.money(i.price)}</td>
                         <td class="num">${i.quantity}</td>
@@ -121,15 +121,21 @@
                 ${order.note ? `<div class="spec-item"><small>Ghi chú</small><strong>${SF.esc(order.note)}</strong></div>` : ''}
               </div>
               <div class="form-stack">
+                ${order.status==='draft'?'<button type="button" class="button danger" id="cancel-order-btn">Hủy đơn hàng</button><p id="cancel-error" class="form-error" role="alert"></p>':''}
                 <a class="button secondary" href="orders.html">← Quay lại lịch sử đơn hàng</a>
                 <a class="button secondary" href="home.html#san-pham">Tiếp tục mua sắm</a>
               </div>
-              <p class="field-hint" style="margin-top:16px">Kiểm soát hiển thị đơn hàng theo tài khoản/phiên được thực hiện cục bộ bằng <code>localStorage</code>/<code>sessionStorage</code> phục vụ đồ án kiểm thử.</p>
+              <p class="field-hint" style="margin-top:16px">Quyền truy cập đơn được kiểm tra bằng JWT tại Backend.</p>
             </aside>
           </div>
         `;
       }
 
+      root.addEventListener('click',async e=>{
+        const b=e.target.closest('#cancel-order-btn');if(!b||!confirm('Hủy đơn hàng đang chờ xác nhận?'))return;
+        b.disabled=true;try{await ShopApi.request('POST','/api/orders/'+encodeURIComponent(orderId)+'/cancel',undefined,'customer');location.reload();}
+        catch(err){document.getElementById('cancel-error').textContent=err.message;b.disabled=false;}
+      });
       window.addEventListener('storage', e => {
         if (e.key === SF.KEYS.store || e.key === SF.KEYS.session) render();
       });

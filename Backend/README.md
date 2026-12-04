@@ -39,3 +39,11 @@ Tài khoản admin/staff demo chỉ dành cho local; không public Backend. CSDL
 Frontend dùng api-client.js và admin-api.js, dữ liệu hiển thị trong RAM; JWT trong sessionStorage tách admin/customer. Cần chạy FE 5517 và BE 5000. Tài khoản khách phải đăng nhập trước giỏ hàng/yêu thích/đặt hàng/liên hệ; không hỗ trợ guest checkout. Đơn POST hỗ trợ idempotencyKey (mã theo người tạo, payload khác trả 409) và clearCart để xóa dòng giỏ khớp trong cùng transaction. Migration 04-integration.sql thêm contact_messages. GET/POST /api/customer/contacts theo JWT, GET /api/admin/contacts Staff. Các thao tác nhập đè JSON, xóa user, sửa đơn nháp, tải ảnh file tạm thời không hiển thị; URL HTTPS được hỗ trợ. Không tự chuyển dữ liệu localStorage cũ. Node unit tests cũ mô phỏng độc lập; E2E cần cập nhật sang API.
 
 - Chạy chung trên Windows: run.bat tại gốc, start MySQL trước. Bộ kiểm thử trình duyệt thật: npm run test:integration tại ShopGiay khi FE/BE đã chạy.
+
+## 09A — Rà soát nghiệp vụ và hợp đồng API
+- PUT /api/admin/orders/{id}: Staff, chỉ đơn nguồn admin còn draft; giá lấy hiện hành, thay dòng và snapshot SKU trong transaction, không giữ/trừ kho; 200 thành công, 409 khi nguồn storefront/đã xử lý. Đơn khách tự đặt không cho nhân viên sửa nội dung.
+- POST /api/orders/{id}/cancel: Customer, chỉ đơn của mình còn draft; 200, 404 nếu không thuộc tài khoản, 409 nếu không còn draft. Không hoàn kho vì chưa trừ.
+- DELETE /api/admin/users/{id}: Admin, chỉ staff chưa được tham chiếu bởi FK, 204/404/409; ưu tiên khóa để giữ lịch sử.
+- GET /api/admin/contacts đã có trang tiếp nhận lienhekhach.html (chỉ đọc, chưa gửi phản hồi email).
+- Phiếu nhập kiểm tra lại trạng thái NCC khi xác nhận. Bảo hành chỉ vào xử lý khi chưa hết hạn, chỉ chuyển expired khi đã hết hạn. Hàng có SKU không cho đặt dòng thiếu SKU, kể cả mọi SKU đều bị tắt. API danh mục/giỏ hàng bổ sung hasVariants; FE hiển thị lý do dòng giỏ cũ cần chọn lại SKU.
+- Sửa khách có tài khoản liên kết đồng bộ tên users/customers; không đổi email định danh. Không thay đổi dữ liệu cũ hay tự nhập lại hàng đổi trả. Thanh toán thủ công, nhập kho khi xác nhận, đổi trả theo dõi hồ sơ. Các giới hạn này vẫn là chủ đích của đồ án local.

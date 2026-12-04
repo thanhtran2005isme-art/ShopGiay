@@ -67,7 +67,16 @@ public static class Operations{
   await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
   if(k is not ("suppliers" or "receipts")){var link=await Db.One(c,tx,"SELECT order_id FROM "+k+" WHERE id=@id",("id",id));await Confirmed(c,tx,Db.Id(link,"order_id"));}
   var row=await Db.One(c,tx,"SELECT * FROM "+k+" WHERE id=@id FOR UPDATE",("id",id));if(!Allowed(k,Db.Text(row,"status"),next))throw new ApiError(409,"Không thể chuyển trạng thái.");
-  if(k=="receipts"&&next=="received")await Variants.Adjust(c,tx,Db.Id(row,"product_id"),row["variant_id"] is null?null:Db.Id(row,"variant_id"),Db.Id(row,"quantity"),Db.Actor(u),"Nhập phiếu "+Db.Text(row,"code"));
+  if(k=="receipts"&&next=="received"){
+   var supplier=await Db.One(c,tx,"SELECT status FROM suppliers WHERE id=@id FOR UPDATE",("id",Db.Id(row,"supplier_id")));
+   if(Db.Text(supplier,"status")!="active")throw new ApiError(409,"Nhà cung cấp đã ngừng hợp tác.");
+   await Variants.Adjust(c,tx,Db.Id(row,"product_id"),row["variant_id"] is null?null:Db.Id(row,"variant_id"),Db.Id(row,"quantity"),Db.Actor(u),"Nhập phiếu "+Db.Text(row,"code"));
+  }
+  if(k=="warranties"){
+   var expired=Convert.ToDateTime(row["expiry"])<=DateTime.UtcNow;
+   if(next=="processing"&&expired)throw new ApiError(409,"Đã hết thời hạn bảo hành.");
+   if(next=="expired"&&!expired)throw new ApiError(409,"Phiếu vẫn còn thời hạn bảo hành.");
+  }
   await Db.Exec(c,tx,"UPDATE "+k+" SET status=@s,updated_at=UTC_TIMESTAMP(6) WHERE id=@id",("s",next),("id",id));var result=await Read(c,tx,k,id);await tx.CommitAsync();return Results.Ok(result);
  }
  public static async Task GuardCancel(MySqlConnection c,MySqlTransaction tx,long orderId){
