@@ -3,8 +3,8 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="description" content="SHOPGIAY — Khám phá những chiếc giày cho dấu ấn của riêng bạn.">
- <meta name="theme-color" content="#a74420"><title>SHOPGIAY | Giày &amp; phong cách</title>
- <link rel="preload" href="assets/fonts/cormorant-garamond.ttf" as="font" type="font/ttf" crossorigin>
+ <meta name="theme-color" content="#132f28"><title>SHOPGIAY | Giày &amp; phong cách</title>
+ <link rel="preload" href="assets/fonts/be-vietnam-pro.ttf" as="font" type="font/ttf" crossorigin>
  <link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="home.css">
  <script defer src="store.js"></script><script defer src="storefront.js"></script><script defer src="home.js"></script>
 </head>
@@ -22,7 +22,7 @@
   <div class="wrap header-inner">
    <a class="brand" href="home.html" aria-label="SHOPGIAY — Trang chủ"><svg class="brand-mark" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M6 27l9-16 7 13 12 5 1 7H5v-9z M7 31h27 M14 19l8 3 M11 24l8 3" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="22" r="20" stroke="currentColor" stroke-width=".7"/></svg><span>SHOPGIAY<small>FOOTWEAR & STYLE</small></span></a>
    <nav class="desktop-nav" aria-label="Khám phá cửa hàng"><a href="#san-pham" class="active">Bộ sưu tập</a><a href="about.html">Giới thiệu</a><a href="contact.html">Liên hệ</a></nav>
-   <form class="search" id="search-form" role="search"><label class="sr-only" for="search-products">Tìm giày</label><input id="search-products" placeholder="Tìm chiếc giày của bạn…" autocomplete="off"><button type="submit" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></button></form>
+   <form class="search" id="search-form" role="search"><label class="sr-only" for="search-products">Tìm giày</label><input id="search-products" placeholder="Tìm tên, mã hoặc thương hiệu…" autocomplete="off"><button type="submit" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></button></form>
    <div class="header-actions">
     <a class="header-action" href="wishlist.html" data-testid="header-wishlist-link" aria-label="Yêu thích"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.3-9.3C1.4 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.4 0 5.6 3.3 4.3 6.7-1.8 4.5-9.3 9.3-9.3 9.3z"/></svg><span class="action-label">Yêu thích</span><span class="count-pill" data-testid="header-wishlist-count" hidden>0</span></a>
     <a class="header-action" href="cart.html" data-testid="header-cart-link" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7h12l-1.2 13H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span class="action-label">Giỏ hàng</span><span class="count-pill" data-testid="header-cart-count">0</span></a>
@@ -33,12 +33,12 @@
  </header>
  <main>
   <section class="hero wrap" aria-labelledby="hero-title">
-   <div class="hero-copy"><h1 id="hero-title">Bước đi tự tin.<br><em>Chất riêng mỗi ngày.</em></h1><p>Từ sneaker năng động đến giày công sở tinh tế. Chọn đôi giày phù hợp với nhịp sống và phong cách của bạn.</p><a class="button" href="#san-pham">Khám phá bộ sưu tập</a><div class="hero-foot"><span>SHOPGIAY</span><span>Được chọn theo phong cách của bạn.</span></div></div>
-   <div class="hero-photo"><img src="assets/images/shopgiay-hero.svg" width="1536" height="1024" fetchpriority="high" alt="Minh họa sneaker trên nền studio"><span class="photo-caption">Hình minh họa · Vẻ đẹp trong từng chi tiết.</span></div>
+   <div class="hero-copy"><span class="hero-kicker">FOOTWEAR / EVERYDAY ESSENTIALS</span><h1 id="hero-title">Bước đi tự tin.<br><em>Chất riêng mỗi ngày.</em></h1><p>Từ sneaker năng động đến giày công sở tinh tế. Chọn đôi giày phù hợp với nhịp sống và phong cách của bạn.</p><a class="button" href="#san-pham">Khám phá bộ sưu tập</a><div class="hero-foot"><span>SHOPGIAY</span><span>Được chọn theo phong cách của bạn.</span></div></div>
+   <div class="hero-photo"><img src="assets/images/shopgiay-hero.svg" width="1000" height="740" fetchpriority="high" alt="Minh họa sneaker trên nền studio"><span class="photo-caption">Hình minh họa · Vẻ đẹp trong từng chi tiết.</span></div>
   </section>
   <div class="values wrap"><div><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"/></svg><span>Thiết kế tinh tế<small>Dấu ấn từ những chi tiết nhỏ</small></span></div><div><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Phong cách đa dạng<small>Sneaker, giày công sở và giày thể thao</small></span></div><div><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18v14H3V7zM8 7V5a4 4 0 0 1 8 0v2"/></svg><span>Dễ dàng khám phá<small>Tìm theo tên, mã hoặc thương hiệu</small></span></div></div>
   <section class="products wrap" id="san-pham" aria-labelledby="collection-title">
-   <div class="section-heading"><div><h2 id="collection-title">Đôi giày <em>dành cho bạn.</em></h2><p id="product-count" aria-live="polite">Đang tải bộ sưu tập…</p></div><button id="clear-filters" type="button" hidden>Xóa bộ lọc ×</button></div>
+   <div class="section-heading"><div><span class="section-kicker">KHÁM PHÁ BỘ SƯU TẬP</span><h2 id="collection-title">Đôi giày <em>dành cho bạn.</em></h2><p id="product-count" aria-live="polite">Đang tải bộ sưu tập…</p></div><button id="clear-filters" type="button" hidden>Xóa bộ lọc ×</button></div>
    <div id="category-list" class="category-list" aria-label="Danh mục giày"><button type="button" data-category="" class="selected" aria-pressed="true">Tất cả giày</button></div>
    <div class="product-grid" id="products"><p class="empty-products">Đang tải sản phẩm…</p></div>
    <p class="product-note">Hình giày SVG do dự án tạo để minh họa, không phải ảnh chụp sản phẩm thực tế. Dữ liệu sản phẩm và giỏ hàng lưu trên trình duyệt này (localStorage).</p>

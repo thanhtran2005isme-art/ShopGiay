@@ -1,0 +1,13 @@
+/* ShopGiay Design System · shared tokens · no external dependencies */
+@font-face{font-family:"Be Vietnam Pro";src:url("assets/fonts/be-vietnam-pro.ttf") format("truetype");font-weight:400;font-display:swap}
+:root{--sg-ink:#172822;--sg-muted:#53645d;--sg-primary:#17604a;--sg-primary-hover:#104936;--sg-dark:#132f28;--sg-cta:#a63e16;--sg-cta-hover:#84300f;--sg-lime:#d8ef7e;--sg-canvas:#f5f5ef;--sg-surface:#fff;--sg-tint:#eaf1e9;--sg-line:#dce3d9;--sg-danger:#a52c36;--sg-radius:14px;--sg-radius-lg:24px;--sg-shadow:0 8px 28px rgba(23,40,34,.06);--sg-font:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;--sg-focus:#a63e16;--sg-content:1320px;--sg-transition:180ms ease}
+*{box-sizing:border-box}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--sg-focus);outline-offset:3px}
+:where(button:not(:disabled),a[href],summary){cursor:pointer}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a){transition:background-color var(--sg-transition),border-color var(--sg-transition),color var(--sg-transition),box-shadow var(--sg-transition)}
+:where(img,svg){max-width:100%}
+:where(input,select,textarea){max-width:100%}
+:where(button:disabled){cursor:not-allowed}
+::selection{background:var(--sg-lime);color:var(--sg-ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
