@@ -10,8 +10,10 @@ using MySqlConnector;
 using ShopGiay.Api;
 
 var builder=WebApplication.CreateBuilder(args);
-builder.Configuration.AddJsonFile("appsettings.Local.json",optional:true,reloadOnChange:false).AddEnvironmentVariables();
+var testMode=Environment.GetEnvironmentVariable("SHOPGIAY_TEST_DB")=="1";
+builder.Configuration.AddJsonFile(testMode?"appsettings.Test.Local.json":"appsettings.Local.json",optional:true,reloadOnChange:false).AddEnvironmentVariables();
 var cs=builder.Configuration.GetConnectionString("ShopGiay")??throw new InvalidOperationException("Run scripts/init-database.ps1 or set ConnectionStrings__ShopGiay.");
+if(new MySqlConnectionStringBuilder(cs).Database!=(testMode?"shoeshop_test":"shoeshop_db"))throw new InvalidOperationException("Database does not match selected ShopGiay environment.");
 var key=builder.Configuration["Jwt:Key"]??throw new InvalidOperationException("JWT key is missing.");
 if(Encoding.UTF8.GetByteCount(key)<32)throw new InvalidOperationException("JWT key must be at least 32 bytes.");
 var issuer=builder.Configuration["Jwt:Issuer"]??"ShopGiay";var audience=builder.Configuration["Jwt:Audience"]??"ShopGiay.Client";
@@ -57,7 +59,7 @@ app.Use(async(ctx,next)=>{
 app.UseCors();app.UseRateLimiter();app.UseAuthentication();app.UseAuthorization();
 app.MapOpenApi();
 app.UseSwaggerUI(o=>{o.SwaggerEndpoint("/openapi/v1.json","ShopGiay API v1");o.DocumentTitle="ShopGiay API";});
-app.MapGet("/api/health",async(Db db)=>{await using var c=await db.Open();await Db.Rows(c,null,"SELECT 1 AS ok");return Results.Ok(new{status="ok",database="connected"});}).WithTags("Health");
+app.MapGet("/api/health",async(Db db)=>{await using var c=await db.Open();await Db.Rows(c,null,"SELECT 1 AS ok");return Results.Ok(new{status="ok",database="connected",environment=testMode?"test":"local"});}).WithTags("Health");
 var auth=app.MapGroup("/api/auth").WithTags("Auth");
 auth.MapPost("/login",async(LoginInput input,Db db,PasswordHasher<string> hasher)=>{
  var username=Db.Clean(input.Username,150,"Tên đăng nhập").ToLowerInvariant();var password=Db.Password(input.Password);

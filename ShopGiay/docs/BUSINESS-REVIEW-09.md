@@ -16,3 +16,6 @@ Không tự động hoàn tiền hoặc nhập kho đổi trả, chưa quản l�
 
 ## 09B–09F
 Đã cập nhật mã nguồn: đổi trả/bảo hành theo SKU; xác nhận tình trạng hàng để hoàn kho; ghi nhận hoàn tiền thủ công có kiểm soát; ảnh PNG/JPEG/WebP lưu MySQL; Swagger UI; thêm dữ liệu mẫu idempotent; bổ sung hồi quy API/UI. Kết quả thực thi phải được ghi riêng sau khi chạy. Không coi bài kiểm thử legacy là bằng chứng nghiệm thu; không xóa dữ liệu QA hiện hữu. Giới hạn còn lại: thanh toán/vận chuyển không tích hợp bên ngoài, không guest checkout, không nhập đè JSON, không dọn ảnh cũ tự động.
+
+## Cách ly dữ liệu kiểm thử
+run-test.bat dùng shoeshop_test; chạy lại không xóa lịch sử. run.bat dùng shoeshop_db. Mỗi môi trường có user database và JWT riêng. Kiểm tra /api/health trước khi chạy các bài kiểm thử ghi dữ liệu.

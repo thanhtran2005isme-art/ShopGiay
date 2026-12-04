@@ -32,7 +32,7 @@ public static class Operations{
  }
  static async Task<IResult> Create(Db db,string k,OperationInput x){
   if(k=="suppliers")return await Supplier(db,x,null);
-  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
   var common=new (string,object?)[]{("code",Code(k)),("note",Db.Clean(x.Note,300,"Ghi chú",false))};long id;
   if(k=="receipts"){
    if(x.SupplierId<1||x.ProductId<1||x.Quantity<1||x.UnitCost<1||x.UnitCost>999999999999999m||decimal.Truncate(x.UnitCost)!=x.UnitCost||x.UnitCost*x.Quantity>999999999999999999m)throw new ApiError(400,"Phiếu nhập không hợp lệ.");
@@ -76,7 +76,7 @@ public static class Operations{
  static async Task<IResult> Change(Db db,ClaimsPrincipal u,string k,long id,OperationStatusInput x){
   var next=x.Status;
   if((x.Restock.HasValue||x.RefundAmount.HasValue)&&(k!="returns"||next!="completed"))throw new ApiError(400,"Chỉ dùng thông tin hoàn trả khi hoàn tất đổi trả.");
-  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync();
+  await using var c=await db.Open();await using var tx=await c.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
   if(k is not ("suppliers" or "receipts")){var link=await Db.One(c,tx,"SELECT order_id FROM "+k+" WHERE id=@id",("id",id));await Confirmed(c,tx,Db.Id(link,"order_id"));}
   var row=await Db.One(c,tx,"SELECT * FROM "+k+" WHERE id=@id FOR UPDATE",("id",id));if(!Allowed(k,Db.Text(row,"status"),next))throw new ApiError(409,"Không thể chuyển trạng thái.");
   if(k=="receipts"&&next=="received"){

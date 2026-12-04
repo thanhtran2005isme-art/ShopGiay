@@ -8,3 +8,8 @@ Frontend HTML/CSS/JavaScript, Backend C# ASP.NET Core .NET 10, MySQL/MariaDB XAM
 Tài khoản local demo admin / Admin@123, staff / Staff@123. Không dùng production. Không commit appsettings.Local.json.
 ## Kiểm thử
 Katalon UI, JMeter API và hiệu năng độc lập, chưa nghiệm thu chính thức. Sau khi chạy FE/BE: tại ShopGiay chạy `npm run test:integration`. Node unit tests mô phỏng legacy, không phải bằng chứng API. Xem Backend/README.md.
+
+## Môi trường kiểm thử độc lập (09D)
+- `run.bat`: dữ liệu cửa hàng `shoeshop_db`.
+- `run-test.bat`: dữ liệu riêng `shoeshop_test`, user MySQL và khóa JWT riêng. Dừng launcher cũ trước khi chuyển môi trường; vẫn dùng port 5000/5517. API health trả environment=local hoặc test. Không tái sử dụng Backend đang chạy khác môi trường. Đăng nhập lại sau chuyển.
+- Dữ liệu mẫu được tạo idempotent; không reset hay xóa dữ liệu cũ. Chỉ chạy test ghi dữ liệu trên môi trường test. Các bộ QA tạo bản ghi riêng, có thể vẫn giữ lịch sử trong shoeshop_test.
