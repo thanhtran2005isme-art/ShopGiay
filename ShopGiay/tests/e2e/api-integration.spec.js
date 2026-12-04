@@ -1,0 +1,46 @@
+const {test,expect}=require('@playwright/test');
+test('API integrated store: catalog, admin, account, checkout and persistence',async({page,request})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const api='http://127.0.0.1:5000';
+ expect((await request.get(api+'/api/health')).status()).toBe(200);
+ await page.goto('/home.html');await expect(page.locator('.product-card').first()).toBeVisible();
+ const catalog=await (await request.get(api+'/api/products')).json();
+ expect(await page.locator('.product-card').count()).toBe(catalog.total);
+ await page.goto('/index.html');
+ await page.locator('#login-form input[name=username]').fill('admin');
+ await page.locator('#login-form input[name=password]').fill(process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123');
+ await page.locator('#login-form button[type=submit]').click();
+ await expect(page.locator('.sidebar')).toBeVisible();
+ for(const file of ['sanpham','donhang','khachhang','khohang','danhmuc','baocao','nhacungcap','phieunhapkho','thanhtoan','giaohang','baohanh','doitra','taikhoan']){
+  await page.goto('/'+file+'.html');await expect(page.locator('#content h1')).toBeVisible();
+ }
+ await page.goto('/register.html');
+ const email='qa-ui-'+Date.now()+'@example.com',password='QaPass@123';
+ const f=page.locator('#register-form');
+ for(const [k,v] of Object.entries({name:'QA UI',email,phone:'0900000088',password,confirmPassword:password}))await f.locator('[name='+k+']').fill(v);
+ await f.locator('button[type=submit]').click();await expect(page).toHaveURL(/account\.html/);await expect(page.getByTestId('account-email')).toHaveText(email);
+ await page.goto('/home.html');await page.locator('.product-link').first().click();
+ await expect(page.locator('#add-to-cart-btn')).toBeEnabled();await page.locator('#add-to-cart-btn').click();
+ await expect(page.getByTestId('product-feedback')).toContainText('Đã thêm');
+ await page.locator('#wishlist-btn').click();await expect(page.locator('#wishlist-btn')).toHaveAttribute('aria-pressed','true');
+ await page.goto('/cart.html');await expect(page.getByTestId('cart-total-count')).toContainText('1');
+ await page.getByTestId('proceed-checkout-btn').click();await expect(page.locator('#checkout-form')).toBeVisible();
+ await page.locator('#co-address').fill('QA test address 123');await page.locator('#place-order-btn').click();
+ await expect(page).toHaveURL(/order-success\.html\?id=/);await expect(page.getByTestId('success-order-code')).toBeVisible();
+ const id=new URL(page.url()).searchParams.get('id');
+ const customerToken=await page.evaluate(()=>sessionStorage.getItem('shopgiay-api-customer-v1'));
+ const customerHeaders={Authorization:'Bearer '+customerToken};
+ const response=await request.get(api+'/api/orders/'+id,{headers:customerHeaders});expect(response.status()).toBe(200);
+ const order=await response.json();expect(order.status).toBe('draft');expect(order.email).toBe(email);
+ expect(await (await request.get(api+'/api/customer/cart',{headers:customerHeaders})).json()).toHaveLength(0);
+ await page.goto('/orders.html');await expect(page.getByTestId('order-row-'+order.code)).toBeVisible();
+ await page.goto('/donhang.html');await expect(page.locator('#content h1')).toBeVisible();
+ const row=page.locator('tr').filter({hasText:order.code});await expect(row).toBeVisible();await row.locator('button[data-action=order-detail]').click();
+ await page.locator('[data-action=order-confirm]').click();await expect(page.locator('#modal')).not.toBeVisible();
+ const updated=await (await request.get(api+'/api/orders/'+id,{headers:customerHeaders})).json();expect(updated.status).toBe('confirmed');
+ const adminToken=await page.evaluate(()=>sessionStorage.getItem('shopgiay-api-admin-v1'));
+ expect((await request.patch(api+'/api/admin/orders/'+id+'/status',{headers:{Authorization:'Bearer '+adminToken},data:{status:'cancelled'}})).status()).toBe(200);
+ await page.goto('/orders.html');await expect(page.getByTestId('order-status-'+order.code)).toContainText('Đã hủy');
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>['shoeqa-shop-v1','shoeqa-cart-v1','shoeqa-wishlist-v1','shoeqa-customer-accounts-v1'].includes(k)))).toEqual([]);
+ expect(errors).toEqual([]);
+});
