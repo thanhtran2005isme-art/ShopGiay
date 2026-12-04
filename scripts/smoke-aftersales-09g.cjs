@@ -1,0 +1,74 @@
+// Real API regression; only the isolated QA database.
+const base=process.env.SHOPGIAY_API_URL||'http://127.0.0.1:5000';
+if(!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base))throw Error('Local only');
+const tag=Date.now().toString(36),email='qa-after-'+tag+'@example.com',password='QaPass@123';let passed=0;
+const check=(v,l)=>{if(!v)throw Error(l);passed++;console.log('PASS '+l)};
+async function req(m,p,status,data,t){
+ const r=await fetch(base+p,{method:m,headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(t?{Authorization:'Bearer '+t}:{})},body:data===undefined?undefined:JSON.stringify(data)});
+ const raw=await r.text();let b;try{b=JSON.parse(raw)}catch{b=raw}check(r.status===status,m+' '+p+' expected '+status+' got '+r.status+(r.status===status?'':' '+raw));return b;
+}
+(async()=>{
+ check((await req('GET','/api/health',200)).environment==='test','Isolated database');
+ let a,p;
+ try{
+ a=(await req('POST','/api/auth/login',200,{username:'admin',password:process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123'})).token;
+ const staff=(await req('POST','/api/auth/login',200,{username:'staff',password:process.env.SHOPGIAY_STAFF_PASSWORD||'Staff@123'})).token;
+ const person={name:'QA After Sales',email,phone:'0900000088',address:'QA address',password};
+ await req('POST','/api/auth/register',201,person);const u=(await req('POST','/api/auth/login',200,{username:email,password})).token;
+ await req('POST','/api/auth/register',201,{...person,email:'qa-after-other-'+tag+'@example.com'});const other=(await req('POST','/api/auth/login',200,{username:'qa-after-other-'+tag+'@example.com',password})).token;
+ const brands=await req('GET','/api/brands',200),cats=await req('GET','/api/categories',200);
+ p=await req('POST','/api/admin/products',201,{code:'AFTER-'+tag.toUpperCase(),name:'QA after '+tag,brandId:brands[0].id,categoryId:cats[0].id,price:100000,stock:5},a);
+ const review='/api/customer/reviews/'+p.id,pub='/api/products/'+p.id+'/reviews',notes='/api/customer/notifications';
+ const order=await req('POST','/api/orders',201,{items:[{productId:p.id,quantity:1}],paymentMethod:'cod',idempotencyKey:'after-'+tag},u);
+ const track='/api/orders/'+order.id+'/tracking',adminOrder='/api/admin/orders/'+order.id+'/status';
+ check((await req('GET',track,200,undefined,u)).length===0,'Not shipped yet');
+ await req('GET',track,404,undefined,other);
+ await req('GET',track,401);
+ await req('PUT',review,409,{rating:5,comment:'Before delivery'},u);
+ check((await req('POST','/api/orders',201,{items:[{productId:p.id,quantity:1}],paymentMethod:'cod',idempotencyKey:'after-'+tag},u)).id===order.id,'Idempotent order');
+ check((await req('GET',notes,200,undefined,u)).unread===1,'Single order notification');
+ await req('PATCH',adminOrder,200,{status:'confirmed'},a);
+ const delivery=await req('POST','/api/admin/deliveries',201,{orderId:order.id,carrier:'QA carrier',tracking:'QA-'+tag},a);
+ const dpath='/api/admin/deliveries/'+delivery.id+'/status';
+ await req('PATCH',dpath,409,{status:'delivered'},a);
+ await req('PATCH',dpath,200,{status:'shipping'},a);
+ await req('PATCH',dpath,200,{status:'failed'},a);
+ await req('PATCH',dpath,200,{status:'shipping'},a);
+ await req('PATCH',dpath,200,{status:'delivered'},a);
+ const tracking=(await req('GET',track,200,undefined,u))[0];
+ check(tracking.tracking==='QA-'+tag&&tracking.status==='delivered','Current tracking');
+ check(tracking.events.map(x=>x.status).join(',')==='pending,shipping,failed,shipping,delivered','Tracking event order');
+ check((await req('GET',review,200,undefined,u)).eligible===true,'Delivered review eligibility');
+ await req('PUT',review,409,{rating:5,comment:'Other customer'},other);
+ await req('PUT',review,400,{rating:6},u);
+ const rv=await req('PUT',review,200,{rating:5,comment:'Good shoes'},u);
+ check((await req('GET',pub,200)).average===5,'Public review average');
+ const rv2=await req('PUT',review,200,{rating:3,comment:'Edited'},u);check(rv.id===rv2.id,'One review per customer/product');
+ const publicRows=await req('GET',pub,200);check(publicRows.total===1&&publicRows.average===3&&!('userId' in publicRows.items[0])&&!('orderId' in publicRows.items[0]),'Review privacy');
+ const visibility='/api/admin/reviews/'+rv.id+'/visibility';
+ await req('PATCH',visibility,403,{visible:false},staff);await req('PATCH',visibility,204,{visible:false},a);
+ check((await req('GET',pub,200)).total===0,'Hidden review excluded');
+ await req('PUT',review,200,{rating:4,comment:'Updated while hidden'},u);check((await req('GET',pub,200)).total===0,'Edit cannot bypass moderation');
+ await req('PATCH',visibility,204,{visible:true},a);check((await req('GET',pub,200)).average===4,'Restore review');
+ const contact=await req('POST','/api/customer/contacts',201,{name:person.name,email,subject:'QA support',message:'Please help my order'},u);
+ const c='/api/customer/contacts/'+contact.id,ac='/api/admin/contacts/'+contact.id;
+ await req('GET',c,404,undefined,other);await req('POST',c+'/replies',404,{message:'Not mine'},other);
+ await req('GET',ac,403,undefined,u);await req('POST',ac+'/replies',201,{message:'Support response'},staff);
+ let thread=await req('GET',c,200,undefined,u);check(thread.status==='answered'&&thread.replies[0].authorType==='staff','Staff response visible');
+ await req('POST',c+'/replies',201,{message:'Thank you, one more question'},u);
+ thread=await req('GET',ac,200,undefined,staff);check(thread.status==='open'&&thread.replies.length===2,'Customer follow-up reopens');
+ await req('PATCH',ac+'/close',204,undefined,staff);
+ await req('POST',c+'/replies',409,{message:'After close'},u);await req('PATCH',ac+'/close',409,undefined,staff);
+ check((await req('GET',c,200,undefined,u)).status==='closed','Closed terminal');
+ const n=await req('GET',notes,200,undefined,u);
+ check(n.unread===9&&n.items.length===9,'Transactional order, delivery and support notifications');
+ check((await req('GET',notes+'/count',200,undefined,u)).unread===9,'Unread count');
+ check((await req('GET',notes,200,undefined,other)).unread===0,'Notification isolation');
+ await req('PATCH',notes+'/'+n.items[0].id+'/read',404,undefined,other);
+ await req('PATCH',notes+'/'+n.items[0].id+'/read',204,undefined,u);
+ await req('PATCH',notes+'/'+n.items[0].id+'/read',204,undefined,u);
+ check((await req('GET',notes+'/count',200,undefined,u)).unread===8,'Idempotent mark read');
+ await req('POST',notes+'/read-all',204,undefined,u);check((await req('GET',notes+'/count',200,undefined,u)).unread===0,'Read all');
+ }finally{if(a&&p)await req('DELETE','/api/admin/products/'+p.id,204,undefined,a);}
+ console.log('SMOKE_AFTERSALES_PASS='+passed);
+})().catch(e=>{console.error(e.message);process.exitCode=1});

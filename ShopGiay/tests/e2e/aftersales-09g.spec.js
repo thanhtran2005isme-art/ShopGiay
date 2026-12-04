@@ -1,0 +1,43 @@
+const {test,expect}=require('@playwright/test');
+test('After-sales UI: tracking, verified review, customer support and notification center',async({page,request})=>{
+ test.setTimeout(90000);
+ const api=process.env.SHOPGIAY_API_URL||'http://127.0.0.1:5000';
+ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(api))throw Error('Local only');
+ expect((await (await request.get(api+'/api/health')).json()).environment).toBe('test');
+ if(api!=='http://127.0.0.1:5000')await page.route('http://127.0.0.1:5000/**',r=>r.continue({url:r.request().url().replace('http://127.0.0.1:5000',api)}));
+ const tag=Date.now().toString(36),email='qa-afterui-'+tag+'@example.com',password='QaPass@123',code='AFUI-'+tag.toUpperCase();
+ const req=async(method,path,status,data,headers)=>{const res=await request.fetch(api+path,{method,data,headers});expect(res.status(),method+' '+path).toBe(status);return status===204?null:res.json();};
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));let p,ah;
+ try{
+ const a=await req('POST','/api/auth/login',200,{username:'admin',password:process.env.SHOPGIAY_ADMIN_PASSWORD||'Admin@123'});ah={Authorization:'Bearer '+a.token};
+ const brands=await req('GET','/api/brands',200),cats=await req('GET','/api/categories',200);
+ p=await req('POST','/api/admin/products',201,{code,name:'QA After UI '+tag,brandId:brands[0].id,categoryId:cats[0].id,price:100000,stock:3},ah);
+ await req('POST','/api/auth/register',201,{name:'QA Customer',email,phone:'0900000088',password,address:'QA address'});
+ const u=await req('POST','/api/auth/login',200,{username:email,password}),ch={Authorization:'Bearer '+u.token};
+ const order=await req('POST','/api/orders',201,{items:[{productId:p.id,quantity:1}]},ch);
+ await req('PATCH','/api/admin/orders/'+order.id+'/status',200,{status:'confirmed'},ah);
+ const d=await req('POST','/api/admin/deliveries',201,{orderId:order.id,carrier:'QA Carrier',tracking:code},ah);
+ await req('PATCH','/api/admin/deliveries/'+d.id+'/status',200,{status:'shipping'},ah);
+ await req('PATCH','/api/admin/deliveries/'+d.id+'/status',200,{status:'delivered'},ah);
+ await page.goto('/home.html');await page.evaluate(({a,u})=>{sessionStorage.setItem('shopgiay-api-admin-v1',a);sessionStorage.setItem('shopgiay-api-customer-v1',u)},{a:a.token,u:u.token});
+ await page.goto('/order-detail.html?id='+order.id);await expect(page.locator('#order-tracking')).toContainText(code);await expect(page.locator('#order-tracking .tracking-events li')).toHaveCount(3);
+ await page.goto('/product.html?id='+p.id);await expect(page.locator('#review-form')).toBeVisible();
+ await page.locator('#review-form [name=rating]').selectOption('4');await page.locator('#review-form [name=comment]').fill('Giày tốt '+tag);
+ await page.locator('#review-form button[type=submit]').click();await expect(page.locator('.review-list')).toContainText('Giày tốt '+tag);
+ await page.goto('/contact.html');await expect(page.locator('#contact-form')).toHaveAttribute('aria-busy','false');
+ await page.locator('#ct-subject').selectOption({index:1});await page.locator('#ct-message').fill('Hỗ trợ sản phẩm '+tag);await page.getByTestId('contact-submit-btn').click();
+ await expect(page.getByTestId('contact-success-notice')).toBeVisible();await expect(page.locator('#support-thread')).toContainText('Hỗ trợ sản phẩm '+tag);
+ const c=(await req('GET','/api/customer/contacts',200,undefined,ch))[0];
+ await page.goto('/lienhekhach.html');await expect(page.locator('#content h1')).toHaveText('Liên hệ khách hàng');
+ await page.locator('[data-action=contact-detail][data-id="'+c.id+'"]').click();await page.locator('#edit-form [name=message]').fill('Cửa hàng phản hồi '+tag);await page.locator('#edit-form button[type=submit]').click();await expect(page.locator('#modal')).not.toBeVisible();
+ await page.goto('/account.html#notifications');await expect(page.locator('#notifications')).toContainText('Cửa hàng đã phản hồi');
+ await expect(page.getByTestId('header-notifications-link')).toBeVisible();await page.locator('#notice-read-all').click();await expect(page.locator('#notifications h2')).toContainText('0 chưa đọc');
+ await page.goto('/contact.html?id='+c.id);await expect(page.locator('#support-thread')).toContainText('Cửa hàng phản hồi '+tag);
+ await page.locator('#support-reply [name=message]').fill('Cảm ơn cửa hàng');await page.locator('#support-reply button').click();await expect(page.locator('#support-thread')).toContainText('Cảm ơn cửa hàng');
+ await page.goto('/sanpham.html');await page.locator('[data-action=reviews-manage]').click();await expect(page.locator('#modal')).toContainText('Giày tốt '+tag);
+ const review=(await req('GET','/api/admin/reviews',200,undefined,ah)).find(x=>x.productId===p.id);
+ await page.locator('[data-action=review-visibility][data-id="'+review.id+'"]').click();await expect(page.locator('#modal')).not.toBeVisible();
+ await page.goto('/product.html?id='+p.id);await expect(page.locator('.review-summary')).toContainText('Chưa có đánh giá');
+ expect(errors).toEqual([]);
+ }finally{if(ah&&p)await request.delete(api+'/api/admin/products/'+p.id,{headers:ah});}
+});
