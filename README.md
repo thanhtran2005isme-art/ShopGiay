@@ -13,3 +13,5 @@ Katalon UI, JMeter API và hiệu năng độc lập, chưa nghiệm thu chính 
 - `run.bat`: dữ liệu cửa hàng `shoeshop_db`.
 - `run-test.bat`: dữ liệu riêng `shoeshop_test`, user MySQL và khóa JWT riêng. Dừng launcher cũ trước khi chuyển môi trường; vẫn dùng port 5000/5517. API health trả environment=local hoặc test. Không tái sử dụng Backend đang chạy khác môi trường. Đăng nhập lại sau chuyển.
 - Dữ liệu mẫu được tạo idempotent; không reset hay xóa dữ liệu cũ. Chỉ chạy test ghi dữ liệu trên môi trường test. Các bộ QA tạo bản ghi riêng, có thể vẫn giữ lịch sử trong shoeshop_test.
+
+09G: album ảnh và khuyến mãi trong trang sản phẩm Admin; sổ địa chỉ tại tài khoản khách, mã giảm giá và COD/chuyển khoản tại checkout. Migration 09g-retail.sql tự chạy khi khởi động lại run.bat/run-test.bat. Dừng phiên cũ trước khi khởi động lại. Kiểm thử riêng: scripts/smoke-retail-09g.cjs (yêu cầu health environment=test), ShopGiay/tests/e2e/retail-09g.spec.js.

@@ -38,6 +38,11 @@ function installOperationsUI(){
     else body=orders()+products()+f("Số lượng *","quantity","number",'required min="1" step="1"')+f("Lý do đổi trả *","reason","text",'required maxlength="300"');
     modal(id?"Sửa nhà cung cấp":c.add,`<p class="note ops-note">${esc(c.hint)}</p><div class="form-grid">${body}<label class="field full">Ghi chú<textarea name="note" rows="3" maxlength="300">${esc(row?.note||"")}</textarea></label></div>${formActions(id?"Lưu thay đổi":"Tạo hồ sơ")}`,data=>mutate(()=>AdminApi.operation(k,data,id)));
     document.querySelectorAll("#edit-form select").forEach(x=>x.required=true);
+    if(k==="payments"){
+      const form=document.querySelector("#edit-form"),os=form.elements.orderId,method=form.elements.method;
+      const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);[...method.options].forEach(opt=>opt.disabled=!!o?.paymentMethod&&opt.value!==o.paymentMethod);if(o?.paymentMethod)method.value=o.paymentMethod;};
+      os.addEventListener("change",refresh);refresh();
+    }
     if(["warranties","returns"].includes(k)){
       const form=document.querySelector("#edit-form"),os=form.elements.orderId,ps=form.elements.productId;
       const refresh=()=>{const o=db.orders.find(x=>x.id===os.value);ps.innerHTML='<option value="">Chọn sản phẩm</option>'+((o?.items||[]).map(x=>`<option value="${esc(ShopApi.lineKey(x.productId,x.variantId))}">${esc(x.code+" · "+x.name+(x.sku?" · "+x.sku:"")+" · SL "+x.quantity)}</option>`).join(""));};os.addEventListener("change",refresh);refresh();
