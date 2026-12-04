@@ -8,7 +8,7 @@ test('QA-01 Tải đủ 90 ca và lọc trạng thái/ưu tiên',async({page})=>
   await expect(page.locator('#case-list tr')).toHaveCount(90);await expect(page.locator('#metrics')).toContainText('N/A');
   await page.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('Fail');await expect(page.locator('#case-list')).toContainText('Không có ca phù hợp');
   await page.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('');await page.getByLabel('Tìm test case',{exact:true}).fill('TC-001');await expect(page.locator('#case-list tr')).toHaveCount(1);await expect(page.locator('#case-list')).toContainText('Đăng nhập admin');
-  expect(await page.evaluate(()=>localStorage.getItem('chrono-watch-v1'))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('shoeqa-shop-v1'))).toBeNull();
 });
 test('QA-02 Pass cần bằng chứng, lưu và tải lại giữ kết quả',async({page})=>{
   await page.getByRole('button',{name:'Ghi kết quả TC-001',exact:true}).click();await page.getByRole('combobox',{name:'Kết quả thực thi',exact:true}).selectOption('Pass');await page.getByRole('button',{name:'Lưu kết quả',exact:true}).click();await expect(page.locator('#case-error')).toContainText('kết quả thực tế');
@@ -46,9 +46,9 @@ test('QA-06 Xuất và nhập thành đợt mới, chặn file sai',async({page}
 });
 test('QA-07 Chuyển dữ liệu cũ sang nhiều đợt không xóa bản cũ',async({page})=>{
   const legacy={meta:{runName:'Đợt cũ'},results:{'TC-001':{status:'Blocked',actual:'Dữ liệu test migration',evidence:'',bugId:''}}};
-  await page.evaluate(value=>{localStorage.removeItem('chrono-qa-runs-v2');localStorage.setItem('chrono-qa-results-v1',JSON.stringify(value));},legacy);await page.reload();
+  await page.evaluate(value=>{localStorage.removeItem('shoeqa-qa-runs-v2');localStorage.setItem('shoeqa-qa-results-v1',JSON.stringify(value));},legacy);await page.reload();
   await openRunSettings(page);
-  await expect(page.getByLabel('Tên đợt kiểm thử',{exact:true})).toHaveValue('Đợt cũ');await expect(page.locator('#case-list tr').filter({hasText:'TC-001'})).toContainText('Blocked');expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('chrono-qa-results-v1')))).toEqual(legacy);
+  await expect(page.getByLabel('Tên đợt kiểm thử',{exact:true})).toHaveValue('Đợt cũ');await expect(page.locator('#case-list tr').filter({hasText:'TC-001'})).toContainText('Blocked');expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('shoeqa-qa-results-v1')))).toEqual(legacy);
 });
 test('QA-08 CSV giữ đủ 90 ca, tiếng Việt và vô hiệu công thức Excel',async({page})=>{
   const fs=require('node:fs');await page.getByRole('button',{name:'Ghi kết quả TC-001',exact:true}).click();
@@ -123,8 +123,8 @@ test('QA-15 Thực hành tìm kiếm, lưu kết quả và mở ca tiếp theo',
   const openingHome=page.waitForEvent('popup');
   await homeLink.click();
   const home=await openingHome;
-  await home.getByLabel('Tìm đồng hồ').fill('chrono-khong-ton-tai');
-  await home.getByLabel('Tìm đồng hồ').press('Enter');
+  await home.getByLabel('Tìm giày').fill('shoeqa-khong-ton-tai');
+  await home.getByLabel('Tìm giày').press('Enter');
   await expect(home.locator('#products')).toContainText('Không tìm thấy');
   await home.close();
   await expect(dialog.getByRole('heading',{name:/TC-064/})).toBeVisible();

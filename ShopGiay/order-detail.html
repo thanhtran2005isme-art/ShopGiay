@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Chi tiết đơn hàng khách hàng tại AUREL.">
-  <meta name="theme-color" content="#087b6a"><title>Chi tiết đơn hàng | AUREL</title>
+  <meta name="description" content="Chi tiết đơn hàng khách hàng tại SHOPGIAY.">
+  <meta name="theme-color" content="#a74420"><title>Chi tiết đơn hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -22,7 +22,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'orders' });
 
       const root = document.getElementById('detail-root');
@@ -35,7 +35,7 @@
         const order = db?.orders?.find(o => o.id === orderId) || null;
 
         if (!order || !SF.canViewOrder(order)) {
-          document.title = 'Không tìm thấy đơn hàng | AUREL';
+          document.title = 'Không tìm thấy đơn hàng | SHOPGIAY';
           crumb.textContent = 'Không tìm thấy';
           root.innerHTML = `
             <div class="empty-state" data-testid="order-detail-denied">
@@ -50,7 +50,7 @@
           return;
         }
 
-        document.title = `Đơn hàng ${order.code} | AUREL`;
+        document.title = `Đơn hàng ${order.code} | SHOPGIAY`;
         crumb.textContent = order.code;
         const st = SF.statusMeta(order.status);
         const customer = db.customers.find(c => c.id === order.customerId);

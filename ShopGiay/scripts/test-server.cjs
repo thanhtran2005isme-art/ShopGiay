@@ -31,5 +31,5 @@ const server=http.createServer((req,res)=>{
   });
 });
 const port=Number(process.env.PORT||5517);
-server.listen(port,'127.0.0.1',()=>console.log(`AUREL local: http://127.0.0.1:${port}/qa.html`));
+server.listen(port,'127.0.0.1',()=>console.log(`SHOPGIAY local: http://127.0.0.1:${port}/qa.html`));
 server.on('error',err=>{console.error(err.message);process.exitCode=1;});

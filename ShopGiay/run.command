@@ -19,7 +19,7 @@ fi
 
 export PORT=5517
 echo "=========================================="
-echo "AUREL - Local web server"
+echo "SHOPGIAY - Local web server"
 echo "Admin: http://127.0.0.1:5517/index.html"
 echo "Store: http://127.0.0.1:5517/home.html"
 echo "Press Ctrl+C to stop the server."

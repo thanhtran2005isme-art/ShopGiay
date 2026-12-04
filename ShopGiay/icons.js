@@ -1,6 +1,6 @@
-/* Biểu tượng hình học SVG do AI hỗ trợ tạo cho CHRONO; không tải CDN/font. */
-window.ChronoIcons={
-  watch:'<circle cx="12" cy="12" r="7"/><path d="M8 5l1-4h6l1 4M8 19l1 4h6l1-4M12 8v4l3 2"/>',
+/* Biểu tượng hình học SVG do AI hỗ trợ tạo cho SHOPGIAY; không tải CDN/font. */
+window.ShoeIcons={
+  watch:'<path d="M3 15l5-9 5 7 7 3 1 4H3zM3 17h17M8 10l5 2M6 13l5 2"/>',
   apps:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   'shopping-bag':'<path d="M5 7h14l2 14H3L5 7zM8 8V6a4 4 0 0 1 8 0v2"/>',
   users:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v3"/>',

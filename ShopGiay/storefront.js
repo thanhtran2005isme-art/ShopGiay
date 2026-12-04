@@ -1,19 +1,19 @@
-/* Lớp dữ liệu và giao diện dùng chung cho toàn bộ trang khách AUREL.
- * Lưu trữ trong localStorage/sessionStorage với namespace chrono-*.
+/* Lớp dữ liệu và giao diện dùng chung cho toàn bộ trang khách SHOPGIAY.
+ * Lưu trữ trong localStorage/sessionStorage với namespace shoeqa-*.
  * Xác thực khách hàng và kiểm soát hiển thị đơn hàng ở đây chỉ là mô phỏng cục bộ phục vụ đồ án. */
 (function (root) {
   'use strict';
 
-  const S = typeof module !== 'undefined' ? require('./store.js') : root.WatchStore;
+  const S = typeof module !== 'undefined' ? require('./store.js') : root.ShoeStore;
   const KEYS = {
-    store: S ? S.KEY : 'chrono-watch-v1',
-    accounts: 'chrono-customer-accounts-v1',
-    session: 'chrono-customer-session-v1',
-    cart: 'chrono-cart-v1',
-    wishlist: 'chrono-wishlist-v1',
-    contacts: 'chrono-contact-messages-v1',
-    guestOrders: 'chrono-guest-orders-v1',
-    lastOrder: 'chrono-last-order-v1'
+    store: S ? S.KEY : 'shoeqa-shop-v1',
+    accounts: 'shoeqa-customer-accounts-v1',
+    session: 'shoeqa-customer-session-v1',
+    cart: 'shoeqa-cart-v1',
+    wishlist: 'shoeqa-wishlist-v1',
+    contacts: 'shoeqa-contact-messages-v1',
+    guestOrders: 'shoeqa-guest-orders-v1',
+    lastOrder: 'shoeqa-last-order-v1'
   };
 
   const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -51,7 +51,7 @@
 
   function hashLocal(input) {
     // Hàm băm mô phỏng đồng bộ cho đồ án local; KHÔNG thay thế mã hóa mật khẩu phía server (bcrypt/Argon2).
-    const str = 'aurel-local-v1:' + String(input || '');
+    const str = 'shoeqa-local-v1:' + String(input || '');
     let h1 = 0xdeadbeef ^ str.length;
     let h2 = 0x41c6ce57 ^ str.length;
     for (let i = 0; i < str.length; i++) {
@@ -65,10 +65,10 @@
   }
 
   function productFallbackImage(p) {
-    if (!p) return 'assets/images/aurel-steel.png';
-    if (p.type === 'Đồng hồ điện tử') return 'assets/images/aurel-digital.png';
-    if (p.brand === 'Orient' || p.brand === 'Citizen') return 'assets/images/aurel-leather.png';
-    return 'assets/images/aurel-steel.png';
+    if (!p) return 'assets/images/shopgiay-sneaker.svg';
+    if (p.type === 'Giày thể thao') return 'assets/images/shopgiay-sport.svg';
+    if (p.type === 'Giày công sở') return 'assets/images/shopgiay-office.svg';
+    return 'assets/images/shopgiay-sneaker.svg';
   }
 
   function resolveProductImage(p) {
@@ -79,7 +79,7 @@
       src: source || fallback,
       fallback,
       isAI: !source,
-      alt: source ? (p?.name || 'Ảnh sản phẩm') : `Ảnh minh họa AI — ${p?.type || 'đồng hồ AUREL'}`
+      alt: source ? (p?.name || 'Ảnh sản phẩm') : `Hình minh họa — ${p?.type || 'giày SHOPGIAY'}`
     };
   }
 
@@ -117,14 +117,14 @@
       return result;
     };
     if (typeof navigator !== 'undefined' && navigator.locks) {
-      return navigator.locks.request('chrono-write', run);
+      return navigator.locks.request('shoeqa-write', run);
     }
     return run();
   }
 
   function emitStateChange(scope) {
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('aurel:state-change', { detail: { scope } }));
+      window.dispatchEvent(new CustomEvent('shopgiay:state-change', { detail: { scope } }));
     }
   }
 
@@ -321,7 +321,7 @@
     target.updatedAt = new Date().toISOString();
     writeAccounts(data);
 
-    // Đồng bộ hồ sơ khách hàng trong chrono-watch-v1 nếu tài khoản đã từng liên kết bản ghi customer.
+    // Đồng bộ hồ sơ khách hàng trong shoeqa-shop-v1 nếu tài khoản đã từng liên kết bản ghi customer.
     try {
       const rawStore = getLocal().getItem(KEYS.store);
       if (rawStore) {
@@ -715,7 +715,7 @@
     return `
       <div class="announcement">
         <div class="wrap announcement-inner">
-          <span>AUREL · Dành thời gian cho những điều xứng đáng · Đồ án thực hành local</span>
+          <span>SHOPGIAY · Tự tin trên từng bước chân · Đồ án thực hành local</span>
           <span class="announcement-links">
             <a href="index.html" data-testid="admin-portal-link">Quản lý cửa hàng</a>
             <a href="qa.html">Không gian QA</a>
@@ -724,12 +724,12 @@
       </div>
       <header class="site-header">
         <div class="wrap header-inner">
-          <a class="brand" href="home.html" aria-label="AUREL — Trang chủ">
+          <a class="brand" href="home.html" aria-label="SHOPGIAY — Trang chủ">
             <svg class="brand-mark" viewBox="0 0 40 44" fill="none" aria-hidden="true">
-              <path d="M5 39L20 5l15 34M11 26h18M8 33h24" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M6 27l9-16 7 13 12 5 1 7H5v-9z M7 31h27 M14 19l8 3 M11 24l8 3" stroke="currentColor" stroke-width="1.4"/>
               <circle cx="20" cy="22" r="20" stroke="currentColor" stroke-width=".7"/>
             </svg>
-            <span>AUREL<small>THE WATCH EDIT</small></span>
+            <span>SHOPGIAY<small>FOOTWEAR & STYLE</small></span>
           </a>
           <nav class="desktop-nav" aria-label="Điều hướng khách hàng">
             ${navLink('home.html#san-pham', 'Bộ sưu tập', 'collection')}
@@ -738,8 +738,8 @@
           </nav>
           ${showSearch ? `
           <form class="search" id="search-form" role="search" action="home.html#san-pham">
-            <label class="sr-only" for="search-products">Tìm đồng hồ</label>
-            <input id="search-products" name="q" placeholder="Tìm chiếc đồng hồ của bạn…" autocomplete="off">
+            <label class="sr-only" for="search-products">Tìm giày</label>
+            <input id="search-products" name="q" placeholder="Tìm chiếc giày của bạn…" autocomplete="off">
             <button type="submit" aria-label="Tìm kiếm">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg>
             </button>
@@ -776,14 +776,14 @@
       <footer>
         <div class="wrap footer-inner footer-grid-4">
           <div>
-            <a class="footer-brand" href="home.html">AUREL</a>
-            <p>Đồng hành cùng từng khoảnh khắc. Website cửa hàng mô phỏng phục vụ đồ án kiểm thử phần mềm (HTML/CSS/JS thuần, dữ liệu localStorage).</p>
+            <a class="footer-brand" href="home.html">SHOPGIAY</a>
+            <p>Đồng hành trên từng bước chân. Website cửa hàng mô phỏng phục vụ đồ án kiểm thử phần mềm (HTML/CSS/JS thuần, dữ liệu localStorage).</p>
           </div>
           <div>
             <strong>Khám phá</strong>
             <a href="home.html">Trang chủ</a>
-            <a href="home.html#san-pham">Bộ sưu tập đồng hồ</a>
-            <a href="about.html">Giới thiệu AUREL</a>
+            <a href="home.html#san-pham">Bộ sưu tập giày</a>
+            <a href="about.html">Giới thiệu SHOPGIAY</a>
             <a href="contact.html">Liên hệ mô phỏng</a>
           </div>
           <div>
@@ -802,7 +802,7 @@
           </div>
         </div>
         <div class="wrap copyright">
-          <span>© AUREL · Website đồ án thực hành kiểm thử · Ảnh đồng hồ do AI minh họa</span>
+          <span>© SHOPGIAY · Website đồ án thực hành kiểm thử · Hình giày SVG minh họa</span>
           <a href="about.html">Thông tin đồ án &amp; giới hạn local</a>
         </div>
       </footer>
@@ -839,7 +839,7 @@
         const fb = img.dataset.fallback;
         delete img.dataset.fallback;
         img.src = fb;
-        img.alt = 'Ảnh minh họa AI thay thế (ảnh gốc không tải được)';
+        img.alt = 'Hình minh họa thay thế (ảnh gốc không tải được)';
       }
     }, true);
   }
@@ -868,7 +868,7 @@
 
     if (!window._aurelShellBound) {
       window._aurelShellBound = true;
-      window.addEventListener('aurel:state-change', syncHeaderCounts);
+      window.addEventListener('shopgiay:state-change', syncHeaderCounts);
       window.addEventListener('storage', e => {
         if ([KEYS.cart, KEYS.wishlist, KEYS.session, KEYS.accounts].includes(e.key)) {
           syncHeaderCounts();
@@ -960,5 +960,5 @@
   };
 
   if (typeof module !== 'undefined') module.exports = api;
-  else root.AurelStorefront = api;
+  else root.ShoeStorefront = api;
 })(typeof window !== 'undefined' ? window : globalThis);

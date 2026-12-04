@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Giỏ hàng AUREL — đối chiếu giá và tồn kho theo dữ liệu cửa hàng.">
-  <meta name="theme-color" content="#087b6a"><title>Giỏ hàng | AUREL</title>
+  <meta name="description" content="Giỏ hàng SHOPGIAY — đối chiếu giá và tồn kho theo dữ liệu cửa hàng.">
+  <meta name="theme-color" content="#a74420"><title>Giỏ hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -28,7 +28,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'cart' });
 
       const root = document.getElementById('cart-root');
@@ -45,7 +45,7 @@
           root.innerHTML = `
             <div class="empty-state" data-testid="cart-empty">
               <h2>Giỏ hàng đang trống</h2>
-              <p>Bạn chưa chọn chiếc đồng hồ nào. Hãy khám phá bộ sưu tập AUREL để thêm sản phẩm yêu thích.</p>
+              <p>Bạn chưa chọn chiếc giày nào. Hãy khám phá bộ sưu tập SHOPGIAY để thêm sản phẩm yêu thích.</p>
               <div class="actions">
                 <a class="button" href="home.html#san-pham">Khám phá bộ sưu tập</a>
                 <a class="button secondary" href="wishlist.html">Xem danh sách yêu thích</a>
@@ -64,7 +64,7 @@
 
         const itemsHtml = resolved.lines.map(line => {
           const p = line.product;
-          const img = p ? SF.resolveProductImage(p) : { src: 'assets/images/aurel-steel.png', fallback: 'assets/images/aurel-steel.png', alt: 'Sản phẩm không còn tồn tại' };
+          const img = p ? SF.resolveProductImage(p) : { src: 'assets/images/shopgiay-sneaker.svg', fallback: 'assets/images/shopgiay-sneaker.svg', alt: 'Sản phẩm không còn tồn tại' };
           const url = p ? `product.html?id=${encodeURIComponent(p.id)}` : 'home.html#san-pham';
           const priceDiffHtml = line.priceChanged && line.exists
             ? `<div class="field-hint" style="color:var(--warn)" data-testid="price-changed-${SF.esc(line.productId)}">Giá khi thêm: ${SF.money(line.addedPrice)} → Giá hiện tại: <strong>${SF.money(line.livePrice)}</strong></div>`

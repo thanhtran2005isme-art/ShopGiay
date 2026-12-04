@@ -1,9 +1,9 @@
 'use strict';
 (() => {
-  const KEY='chrono-qa-results-v1';
-  const RUNS_KEY='chrono-qa-runs-v2',SELECTION_KEY='chrono-qa-selected-run';
-  const SMOKE_KEY='chrono-smoke-latest-v1';
-  const SMOKE_HISTORY_KEY='chrono-smoke-history-v1';
+  const KEY='shoeqa-qa-results-v1';
+  const RUNS_KEY='shoeqa-qa-runs-v2',SELECTION_KEY='shoeqa-qa-selected-run';
+  const SMOKE_KEY='shoeqa-smoke-latest-v1';
+  const SMOKE_HISTORY_KEY='shoeqa-smoke-history-v1';
   let runId='',metaDirty=false;
   const statuses=['Not Run','Pass','Fail','Blocked'];
   const $=s=>document.querySelector(s);
@@ -13,7 +13,7 @@
   const blank=()=>({status:'Not Run',actual:'',bugId:'',evidence:''});
   const result=id=>state.results[id]||blank();
   function validateState(value){
-    if(!value||!value.meta||!value.results||typeof value.results!=='object'||Array.isArray(value.results)||Object.values(value.results).some(r=>!r||!statuses.includes(r.status)))throw Error('Dữ liệu QA không hợp lệ. Sao lưu khóa chrono-qa-results-v1 trước khi khôi phục; dữ liệu chưa bị ghi đè.');
+    if(!value||!value.meta||!value.results||typeof value.results!=='object'||Array.isArray(value.results)||Object.values(value.results).some(r=>!r||!statuses.includes(r.status)))throw Error('Dữ liệu QA không hợp lệ. Sao lưu khóa shoeqa-qa-results-v1 trước khi khôi phục; dữ liệu chưa bị ghi đè.');
     return value;
   }
   function collection(){
@@ -29,7 +29,7 @@
   function selectRun(id){runId=id;sessionStorage.setItem(SELECTION_KEY,id);state=read();fillMeta();$('#case-search').value='';$('#status-filter').value='';$('#priority-filter').value='';$('#feature-filter').value='';render();}
   function addRun(data){const all=collection(),id=crypto.randomUUID();all.runs.push({id,createdAt:new Date().toISOString(),data});localStorage.setItem(RUNS_KEY,JSON.stringify(all));selectRun(id);}
   function message(value){$('#qa-message').textContent=value;}
-  const smokeGroup=id=>window.ChronoSmoke?.groups.find(group=>group.id===id);
+  const smokeGroup=id=>window.ShoeSmoke?.groups.find(group=>group.id===id);
   const reportGroup=report=>smokeGroup(report.group??'basic');
   function updateSmokeButton(){
     const count=smokeGroup($('#smoke-group').value)?.caseIds.length;
@@ -80,7 +80,7 @@
     const controls=[$('#run-smoke'),$('#demo-smoke-fail'),groupPicker];controls.forEach(control=>control.disabled=true);
     $('#smoke-summary').textContent=demo?'Đang chạy tình huống Fail mô phỏng…':`Đang chạy ${group.caseIds.length} ca trên dữ liệu mẫu…`;
     await new Promise(resolve=>requestAnimationFrame(resolve));
-    try{smokeResult=demo?ChronoSmoke.demoFailure():ChronoSmoke.run(group.id);smokeHistory.unshift(smokeResult);smokeHistory=smokeHistory.slice(0,10);smokeIndex=0;renderSmoke();try{localStorage.setItem(SMOKE_HISTORY_KEY,JSON.stringify(smokeHistory));localStorage.setItem(SMOKE_KEY,JSON.stringify(smokeResult));}catch{$('#smoke-summary').textContent+=' Không lưu được lần chạy vào trình duyệt. Hãy xuất JSON nếu cần giữ kết quả.';}}
+    try{smokeResult=demo?ShoeSmoke.demoFailure():ShoeSmoke.run(group.id);smokeHistory.unshift(smokeResult);smokeHistory=smokeHistory.slice(0,10);smokeIndex=0;renderSmoke();try{localStorage.setItem(SMOKE_HISTORY_KEY,JSON.stringify(smokeHistory));localStorage.setItem(SMOKE_KEY,JSON.stringify(smokeResult));}catch{$('#smoke-summary').textContent+=' Không lưu được lần chạy vào trình duyệt. Hãy xuất JSON nếu cần giữ kết quả.';}}
     catch(error){$('#smoke-summary').textContent=`Không chạy được bộ kiểm thử: ${error.message}`;}
     finally{controls.forEach(control=>control.disabled=false);}
   }
@@ -89,7 +89,7 @@
   $('#smoke-group').onchange=updateSmokeButton;
   $('#smoke-status-filter').onchange=renderSmokeRows;
   $('#smoke-run-picker').onchange=e=>{smokeIndex=Number(e.target.value);smokeResult=smokeHistory[smokeIndex];renderSmoke();};
-  $('#export-smoke').onclick=()=>{if(smokeResult)download('chrono-functional-smoke.json',JSON.stringify(smokeResult,null,2),'application/json');};
+  $('#export-smoke').onclick=()=>{if(smokeResult)download('shoeqa-functional-smoke.json',JSON.stringify(smokeResult,null,2),'application/json');};
   function save(next){const all=collection(),run=all.runs.find(r=>r.id===runId);if(!run)throw Error('Đợt kiểm thử không còn tồn tại.');run.data=next;localStorage.setItem(RUNS_KEY,JSON.stringify(all));state=next;renderRuns();}
   function failure(error){return error.name==='QuotaExceededError'?'Bộ nhớ đầy. Kết quả chưa được lưu; hãy xuất dữ liệu hiện có trước khi dọn bộ nhớ.':error.message;}
   function parseCSV(raw){
@@ -219,7 +219,7 @@
   $('#run-picker').onchange=e=>{const id=e.target.value;if(!canLeave()){e.target.value=runId;return;}try{selectRun(id);}catch(err){message(failure(err));}};
   $('#new-run').onclick=()=>{const name=$('#new-run-name').value.trim();if(!name){message('Hãy nhập tên đợt mới.');return;}if(!canLeave())return;try{addRun({meta:{runName:name},results:{}});$('#new-run-name').value='';message('Đã tạo đợt mới với 90 ca Not Run; đợt cũ được giữ nguyên.');}catch(err){message(failure(err));}};
   function importData(input){
-    if(input?.format!=='chrono-qa-v1'||!Array.isArray(input.cases)||![60,cases.length].includes(input.cases.length))throw Error('File cần chứa đủ 60 ca cũ hoặc toàn bộ ca hiện tại.');
+    if(input?.format!=='shoeqa-qa-v1'||!Array.isArray(input.cases)||![60,cases.length].includes(input.cases.length))throw Error('File cần chứa đủ 60 ca cũ hoặc toàn bộ ca hiện tại.');
     const known=new Map(cases.map(c=>[c['Test Case ID'],c['Requirement ID']])),seen=new Set(),results=Object.create(null);
     for(const c of input.cases){
       const id=c?.['Test Case ID'],r=c?.result;if(!known.has(id)||seen.has(id)||c['Requirement ID']!==known.get(id))throw Error('Mã test case/yêu cầu bị sai hoặc trùng.');seen.add(id);
@@ -244,17 +244,17 @@
   };
   for(const id of ['case-search','status-filter','priority-filter','feature-filter'])$('#'+id).addEventListener('input',render);
   $('#clear-case-filters').onclick=()=>{for(const id of ['case-search','status-filter','priority-filter','feature-filter'])$('#'+id).value='';render();$('#case-search').focus();};
-  function snapshot(){state=read();return {format:'chrono-qa-v1',exportedAt:new Date().toISOString(),method:'Manual — kết quả do người thực thi ghi nhận',meta:state.meta,summary:{total:cases.length,...counts(cases)},cases:cases.map(c=>({...c,result:result(c['Test Case ID'])}))};}
+  function snapshot(){state=read();return {format:'shoeqa-qa-v1',exportedAt:new Date().toISOString(),method:'Manual — kết quả do người thực thi ghi nhận',meta:state.meta,summary:{total:cases.length,...counts(cases)},cases:cases.map(c=>({...c,result:result(c['Test Case ID'])}))};}
   function download(name,body,type){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   // Giữ nguyên văn bản nhưng vô hiệu hóa công thức khi mở CSV bằng Excel.
   const csvCell=value=>{let v=String(value??'');if(/^[\s\uFEFF]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   const csvBody=rows=>'\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
-  $('#export-results').onclick=()=>{try{download('chrono-qa-results.json',JSON.stringify(snapshot(),null,2),'application/json');message('Đã xuất JSON. Lưu file cùng ảnh/log bằng chứng.');}catch(e){message(failure(e));}};
+  $('#export-results').onclick=()=>{try{download('shoeqa-qa-results.json',JSON.stringify(snapshot(),null,2),'application/json');message('Đã xuất JSON. Lưu file cùng ảnh/log bằng chứng.');}catch(e){message(failure(e));}};
   $('#export-csv').onclick=()=>{
     try{
       const s=snapshot(),headers=['Test Case ID','Requirement ID','Chức năng','Mục tiêu','Tiền điều kiện','Dữ liệu','Các bước','Kết quả mong đợi','Ưu tiên','Loại','Kết quả thực tế','Trạng thái','Bug ID','Bằng chứng','Thời điểm cập nhật'];
       const lines=[headers,...s.cases.map(c=>[c['Test Case ID'],c['Requirement ID'],c['Chức năng'],c['Mục tiêu'],c['Tiền điều kiện'],c['Dữ liệu'],c['Các bước'],c['Kết quả mong đợi'],c['Ưu tiên'],c['Loại'],c.result.actual,c.result.status,c.result.bugId,c.result.evidence,c.result.updatedAt||''])];
-      download('chrono-qa-test-cases.csv',csvBody(lines),'text/csv;charset=utf-8');message('Đã xuất CSV của đợt đang xem. Mở bằng Excel và lưu cùng bằng chứng.');
+      download('shoeqa-qa-test-cases.csv',csvBody(lines),'text/csv;charset=utf-8');message('Đã xuất CSV của đợt đang xem. Mở bằng Excel và lưu cùng bằng chứng.');
     }catch(e){message(failure(e));}
   };
   $('#export-bugs').onclick=()=>{
@@ -263,16 +263,16 @@
       if(!failed.length){render();message('Đợt hiện tại không có ca Fail để xuất.');return;}
       const headers=['Bug ID','Test Case ID','Requirement ID','Chức năng','Mục tiêu','Ưu tiên test case','Tiền điều kiện','Dữ liệu kiểm thử','Các bước tái hiện','Kết quả mong đợi','Kết quả thực tế','Bằng chứng','Cập nhật lúc','Đợt kiểm thử','Người thực thi','Phiên bản nguồn','Môi trường'];
       const rows=[headers,...failed.map(c=>[c.result.bugId,c['Test Case ID'],c['Requirement ID'],c['Chức năng'],c['Mục tiêu'],c['Ưu tiên'],c['Tiền điều kiện'],c['Dữ liệu'],c['Các bước'],c['Kết quả mong đợi'],c.result.actual,c.result.evidence,c.result.updatedAt||'',s.meta.runName||'',s.meta.tester||'',s.meta.version||'',s.meta.environment||''])];
-      download('chrono-qa-bugs.csv',csvBody(rows),'text/csv;charset=utf-8');message(`Đã xuất ${failed.length} ca Fail của đợt hiện tại. Kiểm tra và đính kèm file bằng chứng trước khi gửi lỗi.`);
+      download('shoeqa-qa-bugs.csv',csvBody(rows),'text/csv;charset=utf-8');message(`Đã xuất ${failed.length} ca Fail của đợt hiện tại. Kiểm tra và đính kèm file bằng chứng trước khi gửi lỗi.`);
     }catch(e){message(failure(e));}
   };
   $('#export-report').onclick=()=>{
     try{const s=snapshot(),clean=v=>String(v||'—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\r\n]+/g,' ').replace(/\|/g,'\\|');
-      let md=`# Báo cáo kiểm thử thủ công CHRONO\n\nXuất lúc: ${s.exportedAt}\n\nNguồn: kết quả do người thực thi ghi nhận; chưa xác minh độc lập.\n\n`;
+      let md=`# Báo cáo kiểm thử thủ công SHOPGIAY\n\nXuất lúc: ${s.exportedAt}\n\nNguồn: kết quả do người thực thi ghi nhận; chưa xác minh độc lập.\n\n`;
       for(const [key,label]of [['tester','Người thực thi'],['version','Phiên bản'],['environment','Môi trường'],['runName','Đợt kiểm thử']])md+=`${label}: ${clean(s.meta[key])}\n\n`;
       const n=s.summary;md+=`Tổng: ${n.total}; Pass: ${n.Pass}; Fail: ${n.Fail}; Blocked: ${n.Blocked}; Not Run: ${n['Not Run']}.\n\nTỷ lệ đạt trong ca đã thực thi: ${n.Pass+n.Fail?(100*n.Pass/(n.Pass+n.Fail)).toFixed(1)+'%':'N/A'}. Blocked không tính là đã thực thi.\n\n| Ca | Yêu cầu | Trạng thái | Thực tế | Bug ID | Bằng chứng |\n|---|---|---|---|---|---|\n`;
       for(const c of s.cases)md+=`| ${[c['Test Case ID'],c['Requirement ID'],c.result.status,c.result.actual,c.result.bugId,c.result.evidence].map(clean).join(' | ')} |\n`;
-      download('chrono-qa-summary.md',md,'text/markdown;charset=utf-8');message('Đã xuất báo cáo Markdown. Kiểm tra dữ liệu và bằng chứng trước khi nộp.');
+      download('shoeqa-qa-summary.md',md,'text/markdown;charset=utf-8');message('Đã xuất báo cáo Markdown. Kiểm tra dữ liệu và bằng chứng trước khi nộp.');
     }catch(e){message(failure(e));}
   };
   window.addEventListener('beforeunload',e=>{if(dirty||metaDirty){e.preventDefault();e.returnValue='';}});
@@ -281,7 +281,7 @@
     const loadStatus=document.querySelector('.qa-load-status');
     loadStatus.dataset.state='loading';$('#retry-load').hidden=true;$('#jump-cases').hidden=true;$('#next-case').hidden=true;message('Đang tải danh sách test case…');
     try{
-      state=read();let csv;if(location.protocol==='file:'){if(!window.CHRONO_CASES_CSV)throw Error('Thiếu dữ liệu test case. Hãy mở trang bằng Go Live.');csv=window.CHRONO_CASES_CSV;}else{const response=await fetch('docs/TEST-CASES.csv');if(!response.ok)throw Error('Không tải được test case. Hãy mở qa.html bằng Go Live.');csv=await response.text();}cases=parseCSV(csv);
+      state=read();let csv;if(location.protocol==='file:'){if(!window.SHOEGIAY_CASES_CSV)throw Error('Thiếu dữ liệu test case. Hãy mở trang bằng Go Live.');csv=window.SHOEGIAY_CASES_CSV;}else{const response=await fetch('docs/TEST-CASES.csv');if(!response.ok)throw Error('Không tải được test case. Hãy mở qa.html bằng Go Live.');csv=await response.text();}cases=parseCSV(csv);
       if(cases.length===0||new Set(cases.map(c=>c['Test Case ID'])).size!==cases.length)throw Error('Danh sách test case rỗng hoặc mã bị trùng.');
       const filter=$('#feature-filter'),previous=filter.value;filter.replaceChildren(new Option('Tất cả chức năng',''),...[...new Set(cases.map(c=>c['Chức năng']).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi')).map(name=>new Option(name,name)));filter.value=previous;
       fillMeta();
@@ -292,15 +292,15 @@
     }catch(e){loadStatus.dataset.state='error';message(`Không thể mở sổ kiểm thử: ${failure(e)}`);$('#retry-load').hidden=false;$('#run-form').querySelector('button').disabled=true;}
   }
   $('#retry-load').onclick=start;
-  if(window.ChronoSmoke){
-    $('#smoke-group').replaceChildren(...ChronoSmoke.groups.map(group=>new Option(`${group.label} · ${group.caseIds.length} ca`,group.id)));
+  if(window.ShoeSmoke){
+    $('#smoke-group').replaceChildren(...ShoeSmoke.groups.map(group=>new Option(`${group.label} · ${group.caseIds.length} ca`,group.id)));
     updateSmokeButton();
     $('#run-smoke').disabled=false;
     $('#demo-smoke-fail').disabled=false;
   }else $('#smoke-summary').textContent='Không tải được bộ kiểm thử tự động.';
   try{
     const valid=r=>{
-      if(r?.format!=='chrono-functional-smoke-v1'||!Number.isFinite(Date.parse(r.executedAt))||!Array.isArray(r.results))return false;
+      if(r?.format!=='shoeqa-functional-smoke-v1'||!Number.isFinite(Date.parse(r.executedAt))||!Array.isArray(r.results))return false;
       const group=reportGroup(r);
       return group&&r.results.length===group.caseIds.length&&r.results.every((row,i)=>row?.id===group.caseIds[i]&&['Pass','Fail'].includes(row.status));
     };

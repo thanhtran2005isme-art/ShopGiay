@@ -1,15 +1,15 @@
 const {test,expect}=require('@playwright/test');
-test('HOME-01 Tìm kiếm và lọc danh mục trang chủ',async({page})=>{await page.goto('/home.html');await expect(page.locator('.product-card')).toHaveCount(6);await page.getByLabel('Tìm đồng hồ').fill('Seiko');await expect(page.locator('.product-card')).toHaveCount(1);await page.getByRole('button',{name:'Xóa bộ lọc ×'}).click();await page.getByRole('button',{name:'Đồng hồ điện tử'}).click();await expect(page.locator('.product-card')).toHaveCount(2);await page.getByLabel('Tìm đồng hồ').fill('không tồn tại');await expect(page.locator('#products')).toContainText('Không tìm thấy');});
+test('HOME-01 Tìm kiếm và lọc danh mục trang chủ',async({page})=>{await page.goto('/home.html');await expect(page.locator('.product-card')).toHaveCount(6);await page.getByLabel('Tìm giày').fill('Stride');await expect(page.locator('.product-card')).toHaveCount(1);await page.getByRole('button',{name:'Xóa bộ lọc ×'}).click();await page.getByRole('button',{name:'Giày thể thao'}).click();await expect(page.locator('.product-card')).toHaveCount(2);await page.getByLabel('Tìm giày').fill('không tồn tại');await expect(page.locator('#products')).toContainText('Không tìm thấy');});
 test('HOME-02 Điều hướng và màn hình nhỏ',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/home.html');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByTestId('header-account-link').click();await expect(page).toHaveURL(/login\.html/);await page.goto('/home.html');await page.getByTestId('admin-portal-link').click();await expect(page).toHaveURL(/index\.html/);await page.getByRole('link',{name:'Trang chủ cửa hàng'}).click();await page.getByRole('link',{name:'Theo dõi kiểm thử'}).click();await expect(page.locator('#qa-message')).toContainText('Đã tải 90');});
 test('ACC-01 Sửa và xóa nhân viên chưa có lịch sử',async({page})=>{await page.goto('/index.html');await page.getByLabel('Tên đăng nhập',{exact:true}).fill('admin');await page.getByLabel('Mật khẩu',{exact:true}).fill('Admin@123');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await page.getByRole('button',{name:'Tài khoản',exact:true}).click();const row=page.getByRole('row').filter({has:page.getByRole('cell',{name:'staff',exact:true})});await row.getByRole('button',{name:'Sửa'}).click();await page.getByLabel('Họ tên *').fill('Nhân viên QA');await page.getByRole('button',{name:'Lưu thay đổi'}).click();await expect(row).toContainText('Nhân viên QA');page.once('dialog',d=>d.accept());await row.getByRole('button',{name:'Xóa'}).click();await expect(row).toHaveCount(0);});
 
 test('HOME-03 | TC-064 Tìm bằng Enter và phục hồi danh sách sau khi không có kết quả', async ({page})=>{
   await page.goto('/home.html');
-  const search=page.getByLabel('Tìm đồng hồ');
+  const search=page.getByLabel('Tìm giày');
   const productCount=page.locator('#product-count');
   await expect(productCount).toHaveText('6 sản phẩm');
 
-  await search.fill('chrono-khong-ton-tai');
+  await search.fill('shoeqa-khong-ton-tai');
   await search.press('Enter');
   await expect(productCount).toHaveText('0 sản phẩm');
   await expect(page.getByText('Không tìm thấy sản phẩm phù hợp. Hãy thử từ khóa khác.')).toBeVisible();

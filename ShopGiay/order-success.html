@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Xác nhận đặt hàng thành công tại AUREL.">
-  <meta name="theme-color" content="#087b6a"><title>Đặt hàng thành công | AUREL</title>
+  <meta name="description" content="Xác nhận đặt hàng thành công tại SHOPGIAY.">
+  <meta name="theme-color" content="#a74420"><title>Đặt hàng thành công | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -20,14 +20,14 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({});
 
       const root = document.getElementById('success-root');
       const orderId = SF.getParam('id');
 
       if (!orderId) {
-        document.title = 'Không tìm thấy đơn hàng | AUREL';
+        document.title = 'Không tìm thấy đơn hàng | SHOPGIAY';
         root.innerHTML = `
           <div class="empty-state" data-testid="order-success-invalid">
             <h1>Chưa có đơn hàng hợp lệ</h1>
@@ -47,7 +47,7 @@
       const allowed = order && (SF.canViewOrder(order) || (last && last.orderId === order.id && (!order.customerAccountId || order.customerAccountId === SF.getCurrentCustomer()?.id)));
 
       if (!order || !allowed) {
-        document.title = 'Đơn hàng không khả dụng | AUREL';
+        document.title = 'Đơn hàng không khả dụng | SHOPGIAY';
         root.innerHTML = `
           <div class="empty-state" data-testid="order-success-invalid">
             <h1>Không tìm thấy đơn hàng hợp lệ</h1>

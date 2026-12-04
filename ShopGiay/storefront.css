@@ -1,6 +1,6 @@
-/* AUREL Storefront — kiểu dáng đồng bộ cho toàn bộ trang khách (trắng & xanh ngọc #087b6a). */
+/* SHOPGIAY Storefront — kiểu dáng đồng bộ cho toàn bộ trang khách (trắng & xanh ngọc #a74420). */
 @font-face {
-  font-family: Aurel Display;
+  font-family: ShopGiay Display;
   src: url('assets/fonts/cormorant-garamond.ttf') format('truetype');
   font-weight: 300 700;
   font-display: swap;
@@ -13,14 +13,14 @@
 }
 
 :root {
-  --jade: #087b6a;
-  --jade-hover: #075e52;
-  --deep: #153e36;
-  --mint: #e5f3ed;
+  --jade: #a74420;
+  --jade-hover: #843516;
+  --deep: #182537;
+  --mint: #f9ebe2;
   --paper: #ffffff;
-  --soft: #f3f9f7;
-  --muted: #567168;
-  --line: #dbe9e3;
+  --soft: #f7f4ef;
+  --muted: #596474;
+  --line: #e5e0d9;
   --danger: #b42318;
   --danger-bg: #fef3f2;
   --danger-line: #fecdca;
@@ -29,7 +29,7 @@
   --warn-line: #f3d7a4;
   --ok-bg: #e7f6ef;
   --ok-line: #b7e2ce;
-  --display: 'Aurel Display', Georgia, serif;
+  --display: 'ShopGiay Display', Georgia, serif;
   --body: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
   color-scheme: light;
 }
@@ -71,7 +71,7 @@ img { display: block; max-width: 100%; }
 /* Announcement / Utility bar tách rõ Quản lý cửa hàng với Tài khoản khách */
 .announcement {
   background: var(--mint);
-  color: #215749;
+  color: #344256;
   font-size: 12px;
   letter-spacing: 0.03em;
   padding: 8px 0;
@@ -791,3 +791,6 @@ footer { background: #edf5f0; border-top: 1px solid var(--line); margin-top: aut
 h1, h2, h3, .summary-row.total strong { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .order-code-link { color: var(--jade); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .order-code-link:focus-visible { outline: 2px solid var(--jade); outline-offset: 3px; border-radius: 4px; }
+
+/* ShopGiay: nhận diện thời trang giày, chữ hiện đại và màu đất nung. */
+:root{--display:'Be Vietnam Pro','Segoe UI',sans-serif;--jade:#a74420;--jade-hover:#843516;--deep:#182537;--mint:#f9ebe2;--soft:#f7f4ef;--muted:#596474;--line:#e5e0d9}h1,h2{font-weight:700}.brand span{letter-spacing:.05em}.brand-mark{color:var(--jade)}.announcement{color:#344256}.product-card{border-color:var(--line)}.site-header{background:#fff}

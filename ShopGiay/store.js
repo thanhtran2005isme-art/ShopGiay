@@ -1,21 +1,21 @@
 /* Lớp nghiệp vụ dùng chung cho giao diện và kiểm thử Node.js. */
 (function (root) {
-  const KEY = 'chrono-watch-v1';
+  const KEY = 'shoeqa-shop-v1';
   const clone = value => JSON.parse(JSON.stringify(value));
   const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
   const integer = (value, minimum, label) => { const n = Number(value); requireThat(String(value).trim() !== '' && Number.isSafeInteger(n) && n >= minimum, `${label} phải là số nguyên từ ${minimum}.`); return n; };
   const seed = () => ({
     version: 1,
     users: [{id:'u1',name:'Quản trị viên',username:'admin',password:'Admin@123',role:'admin',active:true},{id:'u2',name:'Trần Hoàng Nam',username:'staff',password:'Staff@123',role:'staff',active:true}],
-    brands:['Seiko','Citizen','Casio','Orient','Tissot'], types:['Đồng hồ cơ','Đồng hồ quartz','Đồng hồ điện tử'],
+    brands:['Stride','UrbanStep','PeakRun','Forma','Courtline'], types:['Sneaker','Giày công sở','Giày thể thao'],
     products:[
-      {id:'p1',code:'SE001',name:'Seiko Presage Cocktail Time',brand:'Seiko',type:'Đồng hồ cơ',price:12500000,stock:8,active:true,description:'Mặt xanh, dây thép không gỉ.'},
-      {id:'p2',code:'CI001',name:'Citizen Eco-Drive Classic',brand:'Citizen',type:'Đồng hồ quartz',price:6800000,stock:12,active:true,description:'Thiết kế thanh lịch, năng lượng ánh sáng.'},
-      {id:'p3',code:'CA001',name:'Casio G-Shock GA-2100',brand:'Casio',type:'Đồng hồ điện tử',price:3250000,stock:3,active:true,description:'Phong cách thể thao.'},
-      {id:'p4',code:'OR001',name:'Orient Bambino Open Heart',brand:'Orient',type:'Đồng hồ cơ',price:7900000,stock:5,active:true,description:'Mặt số lộ cơ, dây da.'},
-      {id:'p5',code:'TI001',name:'Tissot PRX Powermatic 80',brand:'Tissot',type:'Đồng hồ cơ',price:21800000,stock:2,active:true,description:'Bộ máy tự động.'},
-      {id:'p6',code:'CA002',name:'Casio Vintage A168',brand:'Casio',type:'Đồng hồ điện tử',price:1250000,stock:20,active:true,description:'Dòng đồng hồ điện tử cổ điển.'},
-      {id:'p7',code:'SE002',name:'Seiko 5 Sports',brand:'Seiko',type:'Đồng hồ cơ',price:8900000,stock:0,active:false,description:'Tạm ngừng kinh doanh.'}
+      {id:'p1',code:'ST001',name:'Stride Urban Classic',brand:'Stride',type:'Sneaker',price:1250000,stock:8,active:true,description:'Thân giày vải dệt màu kem, đế cao su êm.'},
+      {id:'p2',code:'US001',name:'UrbanStep Oxford',brand:'UrbanStep',type:'Giày công sở',price:680000,stock:12,active:true,description:'Kiểu dáng công sở thanh lịch, mũi tròn, đế chống trượt.'},
+      {id:'p3',code:'PR001',name:'PeakRun Aero Runner',brand:'PeakRun',type:'Giày thể thao',price:325000,stock:3,active:true,description:'Thân lưới thoáng khí, đế nhẹ cho vận động.'},
+      {id:'p4',code:'FM001',name:'Forma Canvas Low',brand:'Forma',type:'Sneaker',price:790000,stock:5,active:true,description:'Thân canvas phối màu, dây buộc linh hoạt.'},
+      {id:'p5',code:'CL001',name:'Courtline Premium',brand:'Courtline',type:'Sneaker',price:2180000,stock:2,active:true,description:'Chất liệu tổng hợp cao cấp, đế đệm êm.'},
+      {id:'p6',code:'PR002',name:'PeakRun Everyday Lite',brand:'PeakRun',type:'Giày thể thao',price:125000,stock:20,active:true,description:'Giày thể thao nhẹ, phù hợp đi hằng ngày.'},
+      {id:'p7',code:'ST002',name:'Stride Street High',brand:'Stride',type:'Sneaker',price:890000,stock:0,active:false,description:'Tạm ngừng kinh doanh.'}
     ],
     customers:[{id:'c1',name:'Khách hàng mẫu An',phone:'0900000001',email:'an@example.com',address:'Địa chỉ giả lập 01, TP. Hồ Chí Minh'},{id:'c2',name:'Khách hàng mẫu Bình',phone:'0900000002',email:'binh@example.com',address:'Địa chỉ giả lập 02, Hà Nội'}],
     orders:[], movements:[]
@@ -234,5 +234,5 @@
     return {...clone(current),...(input.operations!==undefined||current.operations!==undefined?{operations}:{}),brands:clone(input.brands),types:clone(input.types),products:clone(input.products),customers:clone(input.customers),orders:clone(input.orders),movements:clone(input.movements)};
   }
   const api={KEY,seed,clone,migrate,nextOrderCode,product,customer,order,checkoutOrder,transition,stock,category,renameCategory,account,toggleAccount,editAccount,deleteAccount,user,imageSource,filterProducts,restoreBusiness};
-  if(typeof module!=='undefined')module.exports=api;else root.WatchStore=api;
+  if(typeof module!=='undefined')module.exports=api;else root.ShoeStore=api;
 })(typeof window!=='undefined'?window:globalThis);

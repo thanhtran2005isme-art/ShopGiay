@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Đặt hàng mô phỏng tại AUREL — kiểm tra tồn kho và tạo đơn nháp liên thông trang quản lý.">
-  <meta name="theme-color" content="#087b6a"><title>Đặt hàng | AUREL</title>
+  <meta name="description" content="Đặt hàng mô phỏng tại SHOPGIAY — kiểm tra tồn kho và tạo đơn nháp liên thông trang quản lý.">
+  <meta name="theme-color" content="#a74420"><title>Đặt hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -29,7 +29,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'cart' });
 
       const root = document.getElementById('checkout-root');
@@ -44,7 +44,7 @@
           root.innerHTML = `
             <div class="empty-state" data-testid="checkout-empty">
               <h2>Không có sản phẩm để đặt hàng</h2>
-              <p>Giỏ hàng của bạn hiện đang trống. Hãy chọn đồng hồ trước khi thanh toán mô phỏng.</p>
+              <p>Giỏ hàng của bạn hiện đang trống. Hãy chọn giày trước khi thanh toán mô phỏng.</p>
               <div class="actions">
                 <a class="button" href="home.html#san-pham">Khám phá bộ sưu tập</a>
                 <a class="button secondary" href="orders.html">Xem đơn hàng</a>

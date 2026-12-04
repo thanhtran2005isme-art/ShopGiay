@@ -12,18 +12,18 @@ const uid = () => crypto.randomUUID();
 
 const q = id => `css=[data-testid="${id}"]`;
 /* Xóa riêng các khóa giỏ/phiên khách/yêu thích để mỗi test độc lập; KHÔNG xóa dữ liệu cửa hàng, sổ QA hay tài khoản. */
-const RESET = "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();";
+const RESET = "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();";
 const reset = [['open', '/about.html'], ['executeScript', RESET, 'daXoa']];
 const addToCart = (id, qty) => [['open', `/product.html?id=${id}`], ['type', q('qty-input'), String(qty)], ['click', q('add-to-cart-btn')], ['waitForElementVisible', q('product-feedback'), '5000']];
 
 const TESTS = [
-  ['AUREL-01 Thêm SE001 vào giỏ, badge giỏ hàng hiện 2', [
+  ['SHOPGIAY-01 Thêm ST001 vào giỏ, badge giỏ hàng hiện 2', [
     ...reset, ...addToCart('p1', 2),
     ['assertText', q('header-cart-count'), '2'],
     ['open', '/cart.html'],
     ['waitForElementVisible', q('cart-item-p1'), '5000']
   ]],
-  ['AUREL-02 Số lượng 0 và -1 bị từ chối, giỏ vẫn rỗng', [
+  ['SHOPGIAY-02 Số lượng 0 và -1 bị từ chối, giỏ vẫn rỗng', [
     ...reset,
     ['open', '/product.html?id=p1'],
     ['type', q('qty-input'), '0'], ['click', q('add-to-cart-btn')],
@@ -32,7 +32,7 @@ const TESTS = [
     ['assertText', q('product-feedback'), 'Số lượng không hợp lệ. Vui lòng nhập số nguyên từ 1 trở lên.'],
     ['assertText', q('header-cart-count'), '0']
   ]],
-  ['AUREL-03 Thanh toán sai dữ liệu: lỗi hiện dưới từng trường', [
+  ['SHOPGIAY-03 Thanh toán sai dữ liệu: lỗi hiện dưới từng trường', [
     ...reset, ...addToCart('p6', 1),
     ['open', '/checkout.html'], ['waitForElementVisible', q('place-order-btn'), '5000'],
     ['type', 'css=#co-phone', '123'], ['type', 'css=#co-email', 'sai'], ['type', 'css=#co-address', 'ab'],
@@ -42,7 +42,7 @@ const TESTS = [
     ['assertText', 'css=#err-email', 'Email không đúng định dạng.'],
     ['assertText', 'css=#err-address', 'Địa chỉ nhận hàng phải có từ 5 đến 300 ký tự.']
   ]],
-  ['AUREL-04 Khách vãng lai đặt hàng thành công, đơn ở trạng thái Nháp', [
+  ['SHOPGIAY-04 Khách vãng lai đặt hàng thành công, đơn ở trạng thái Nháp', [
     ...reset, ...addToCart('p6', 1),
     ['open', '/checkout.html'], ['waitForElementVisible', q('place-order-btn'), '5000'],
     ['type', 'css=#co-name', 'Khách Selenium'], ['type', 'css=#co-phone', '0901112233'], ['type', 'css=#co-email', 'selenium@example.com'],
@@ -52,20 +52,20 @@ const TESTS = [
     ['assertText', q('success-order-status'), 'Nháp · Chờ xác nhận'],
     ['assertText', q('success-customer-name'), 'Khách Selenium']
   ]],
-  ['AUREL-05 Trang khách từ chối tài khoản admin/staff', [
+  ['SHOPGIAY-05 Trang khách từ chối tài khoản admin/staff', [
     ...reset,
     ['open', '/login.html'],
     ['type', 'css=#login-email', 'admin'], ['type', 'css=#login-password', 'Admin@123'],
     ['click', q('login-submit-btn')],
     ['assertText', 'css=#err-email', 'Tài khoản admin/staff dành cho trang Quản lý cửa hàng (index.html), không dùng để đăng nhập khách hàng.']
   ]],
-  ['AUREL-06 Menu đổi theo kích thước màn hình', [
+  ['SHOPGIAY-06 Menu đổi theo kích thước màn hình', [
     ['setWindowSize', '800x900'], ['open', '/home.html'],
     ['waitForElementVisible', 'css=.mobile-subnav', '5000'],
     ['setWindowSize', '1440x900'], ['open', '/home.html'],
     ['waitForElementVisible', 'css=.desktop-nav', '5000']
   ]],
-  ['AUREL-07 Trang quản lý chưa đăng nhập chỉ hiện form đăng nhập', [
+  ['SHOPGIAY-07 Trang quản lý chưa đăng nhập chỉ hiện form đăng nhập', [
     ['setWindowSize', '1440x900'], ['open', '/index.html'],
     ['waitForElementVisible', 'css=input[name="username"]', '5000'],
     ['assertElementPresent', 'css=input[name="password"]']
@@ -73,11 +73,11 @@ const TESTS = [
 ];
 
 const project = {
-  id: uid(), version: '2.0', name: 'AUREL - kiểm thử giao diện', url: BASE_URL,
+  id: uid(), version: '2.0', name: 'SHOPGIAY - kiểm thử giao diện', url: BASE_URL,
   tests: TESTS.map(([name, cmds]) => ({ id: uid(), name, commands: cmds.map(([command, target, value]) => ({ id: uid(), comment: '', command, target: target || '', targets: [], value: value || '' })) })),
   suites: [], urls: [BASE_URL + '/'], plugins: []
 };
-project.suites.push({ id: uid(), name: 'Tất cả ca AUREL', persistSession: false, parallel: false, timeout: 300, tests: project.tests.map(t => t.id) });
+project.suites.push({ id: uid(), name: 'Tất cả ca SHOPGIAY', persistSession: false, parallel: false, timeout: 300, tests: project.tests.map(t => t.id) });
 
 const out = path.join(ROOT, 'testing/selenium-ide/aurel-ui.side');
 fs.mkdirSync(path.dirname(out), { recursive: true });

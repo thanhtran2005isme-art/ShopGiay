@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Liên hệ mô phỏng cục bộ tại AUREL phục vụ đồ án kiểm thử.">
-  <meta name="theme-color" content="#087b6a"><title>Liên hệ | AUREL</title>
+  <meta name="description" content="Liên hệ mô phỏng cục bộ tại SHOPGIAY phục vụ đồ án kiểm thử.">
+  <meta name="theme-color" content="#a74420"><title>Liên hệ | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -15,13 +15,13 @@
     </nav>
     <div class="page-head">
       <div>
-        <h1>Liên hệ AUREL</h1>
+        <h1>Liên hệ SHOPGIAY</h1>
         <p>Biểu mẫu tiếp nhận yêu cầu mô phỏng cục bộ dành cho thực hành kiểm thử giao diện và xác thực dữ liệu.</p>
       </div>
     </div>
 
     <div class="notice warn" data-testid="contact-simulation-notice">
-      <strong>Lưu ý quan trọng:</strong> AUREL là website đồ án thực hành không có máy chủ gửi thư hay doanh nghiệp vận hành thật. Mọi yêu cầu gửi từ biểu mẫu này <strong>chỉ được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>) và chưa được gửi đến bất kỳ doanh nghiệp thật nào</strong>.
+      <strong>Lưu ý quan trọng:</strong> SHOPGIAY là website đồ án thực hành không có máy chủ gửi thư hay doanh nghiệp vận hành thật. Mọi yêu cầu gửi từ biểu mẫu này <strong>chỉ được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>) và chưa được gửi đến bất kỳ doanh nghiệp thật nào</strong>.
     </div>
 
     <div class="split-layout">
@@ -68,12 +68,12 @@
       <aside class="surface-soft">
         <h2 style="font-size:28px;margin-bottom:10px">Thông tin dự án</h2>
         <p class="field-hint" style="margin-bottom:14px">
-          Website AUREL không sử dụng địa chỉ cửa hàng, số hotline doanh nghiệp hay chính sách bảo hành giả lập.
+          Website SHOPGIAY không sử dụng địa chỉ cửa hàng, số hotline doanh nghiệp hay chính sách bảo hành giả lập.
         </p>
         <div class="spec-list" style="grid-template-columns:1fr;margin-bottom:20px">
-          <div class="spec-item"><small>Tên dự án</small><strong>AUREL Watch Store &amp; QA</strong></div>
+          <div class="spec-item"><small>Tên dự án</small><strong>SHOPGIAY Watch Store &amp; QA</strong></div>
           <div class="spec-item"><small>Môi trường</small><strong>HTML · CSS · JavaScript · localStorage</strong></div>
-          <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>chrono-contact-messages-v1</code></strong></div>
+          <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>shoeqa-contact-messages-v1</code></strong></div>
         </div>
         <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trên trình duyệt này</h3>
         <div id="saved-messages" data-testid="saved-contact-messages"></div>
@@ -83,7 +83,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'contact' });
 
       const form = document.getElementById('contact-form');

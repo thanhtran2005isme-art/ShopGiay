@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 test('VIS-01 Desktop: tiêu đề tiếng Việt và bố cục tổng quan',async({page},info)=>{
   await page.route('https://cdn-uicons.flaticon.com/**',r=>r.abort());await page.goto('/');
   await page.getByLabel('Tên đăng nhập',{exact:true}).fill('admin');await page.getByLabel('Mật khẩu',{exact:true}).fill('Admin@123');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
-  await expect(page.locator('.welcome h2')).toHaveText('Mỗi khoảnh khắc, một bước tiến.');
+  await expect(page.locator('.welcome h2')).toHaveText('Mỗi bước chân, một bước tiến.');
   const title=page.locator('.welcome h2');expect(await title.evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Segoe UI');
   expect(await title.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await info.attach('desktop-dashboard',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});

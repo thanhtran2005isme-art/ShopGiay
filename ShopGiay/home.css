@@ -1,14 +1,14 @@
-/* Kiểu dáng riêng cho các khu vực trên trang chủ AUREL (kế thừa token/header/footer từ storefront.css). */
+/* Kiểu dáng riêng cho các khu vực trên trang chủ SHOPGIAY (kế thừa token/header/footer từ storefront.css). */
 .hero{display:grid;grid-template-columns:46% 54%;background:var(--soft);margin-top:28px;min-height:520px;border-radius:12px;overflow:hidden}
 .hero-copy{padding:60px 40px 36px 52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
 .hero h1{font-size:clamp(52px,5.5vw,78px);line-height:1.04;letter-spacing:-.035em;margin-bottom:24px}
 .hero h1 em{font-weight:500;color:var(--jade)}
 .hero-copy>p{font-size:14px;line-height:1.9;color:var(--muted);max-width:41ch;margin-bottom:30px}
 .hero-foot{margin-top:40px;padding-top:17px;border-top:1px solid #cbded4;width:100%;display:flex;align-items:center;gap:18px;font-size:11px;color:var(--muted)}
-.hero-foot>span:first-child{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:.1em;color:#245746}
+.hero-foot>span:first-child{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:.1em;color:#182537}
 .hero-photo{position:relative;min-width:0;overflow:hidden;min-height:520px}
 .hero-photo>img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:65% center}
-.photo-caption{position:absolute;bottom:25px;right:28px;background:#ffffffea;padding:8px 14px;border:1px solid #e0ebe4;font-size:11px;color:#315e4d;border-radius:4px}
+.photo-caption{position:absolute;bottom:25px;right:28px;background:#ffffffea;padding:8px 14px;border:1px solid #e0ebe4;font-size:11px;color:#344256;border-radius:4px}
 .values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px;padding:29px 36px;border-bottom:1px solid var(--line)}
 .values>div{display:flex;align-items:center;justify-content:center;gap:16px}
 .values svg{width:27px;height:27px;flex:none;color:var(--jade)}
@@ -131,3 +131,5 @@
  .qa-invitation p{font-size:12px}
  .empty-products{padding:24px 18px;font-size:14px}
 }
+
+.hero{border-radius:22px;background:#f7f4ef}.hero h1{font-size:clamp(38px,4.5vw,66px);font-weight:800;line-height:1.12;letter-spacing:-.04em}.hero h1 em,.section-heading h2 em{font-style:normal;font-weight:800}.section-heading h2{font-size:clamp(28px,3.5vw,42px)}.hero-photo>img{object-position:center}.hero-foot>span:first-child{color:#182537}.product-image{background:#f7f4ef}.story-copy h2{font-weight:750}.story-copy h2 em{font-style:normal}

@@ -8,7 +8,7 @@ async function blockExternal(page) {
 }
 
 async function stored(page) {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('chrono-watch-v1')));
+  return page.evaluate(() => JSON.parse(localStorage.getItem('shoeqa-shop-v1')));
 }
 
 test('CUS-E2E-01 Đăng ký, đăng nhập, sửa hồ sơ khách và chặn tài khoản admin/trùng email', async ({ page }) => {
@@ -77,18 +77,18 @@ test('CUS-E2E-02 Chi tiết sản phẩm, số lượng không hợp lệ, ngừ
   await page.route('https://images.example.test/**', route => route.abort());
   await page.goto('/home.html');
   await page.evaluate(() => {
-    const db = WatchStore.seed();
+    const db = ShoeStore.seed();
     db.products[0].image = 'https://images.example.test/broken-watch.png';
-    localStorage.setItem(WatchStore.KEY, JSON.stringify(db));
+    localStorage.setItem(ShoeStore.KEY, JSON.stringify(db));
   });
 
   // Mở chi tiết p1 từ trang chủ
   await page.reload();
   await page.getByTestId('product-detail-link-p1').click();
   await expect(page).toHaveURL(/product\.html\?id=p1$/);
-  await expect(page.getByTestId('product-code')).toHaveText('SE001');
+  await expect(page.getByTestId('product-code')).toHaveText('ST001');
   // Ảnh lỗi phải rơi về ảnh minh họa thay thế
-  await expect(page.locator('#detail-img')).toHaveAttribute('src', 'assets/images/aurel-steel.png');
+  await expect(page.locator('#detail-img')).toHaveAttribute('src', 'assets/images/shopgiay-sneaker.svg');
 
   // Số lượng 0 và vượt tồn bị chặn
   await page.getByTestId('qty-input').fill('0');
@@ -131,31 +131,31 @@ test('CUS-E2E-03 Giỏ hàng đối chiếu giá thật từ cửa hàng, sửa/
 
   // Giả lập sửa giá trong localStorage giỏ hàng và đổi giá p1 trong cửa hàng
   await page.evaluate(() => {
-    const cart = JSON.parse(localStorage.getItem('chrono-cart-v1'));
+    const cart = JSON.parse(localStorage.getItem('shoeqa-cart-v1'));
     cart.items[0].price = 100; // bị sửa giả mạo
-    localStorage.setItem('chrono-cart-v1', JSON.stringify(cart));
+    localStorage.setItem('shoeqa-cart-v1', JSON.stringify(cart));
 
-    const db = JSON.parse(localStorage.getItem('chrono-watch-v1')) || WatchStore.seed();
-    db.products[0].price = 13000000; // cửa hàng tăng giá p1 từ 12.5tr -> 13tr
-    localStorage.setItem('chrono-watch-v1', JSON.stringify(db));
+    const db = JSON.parse(localStorage.getItem('shoeqa-shop-v1')) || ShoeStore.seed();
+    db.products[0].price = 1300000; // cửa hàng tăng giá p1 từ 1,25 triệu -> 1,3 triệu
+    localStorage.setItem('shoeqa-shop-v1', JSON.stringify(db));
   });
 
   await page.goto('/cart.html');
   await expect(page.getByTestId('cart-price-change-notice')).toBeVisible();
-  await expect(page.getByTestId('line-unit-price-p1')).toContainText('13.000.000');
-  await expect(page.getByTestId('cart-subtotal')).toContainText('27.250.000'); // 2*13tr + 1.25tr
+  await expect(page.getByTestId('line-unit-price-p1')).toContainText('1.300.000');
+  await expect(page.getByTestId('cart-subtotal')).toContainText('2.725.000'); // 2*1,3 triệu + 125 nghìn
 
   // Xóa p6 và giảm p1 xuống 1
   await page.getByTestId('remove-item-p6').click();
   await expect(page.getByTestId('cart-item-p6')).toHaveCount(0);
   await page.locator('[data-qty-dec="p1"]').click();
-  await expect(page.getByTestId('cart-subtotal')).toContainText('13.000.000');
+  await expect(page.getByTestId('cart-subtotal')).toContainText('1.300.000');
 
   // Cho p1 hết hàng -> nút đặt hàng bị khóa
   await page.evaluate(() => {
-    const db = JSON.parse(localStorage.getItem('chrono-watch-v1'));
+    const db = JSON.parse(localStorage.getItem('shoeqa-shop-v1'));
     db.products[0].stock = 0;
-    localStorage.setItem('chrono-watch-v1', JSON.stringify(db));
+    localStorage.setItem('shoeqa-shop-v1', JSON.stringify(db));
   });
   await page.reload();
   await expect(page.getByTestId('cart-blocking-notice')).toBeVisible();
@@ -179,7 +179,7 @@ test('CUS-E2E-04 Toàn trình: Khách đặt hàng → Đơn nháp trong quản 
   await page.getByTestId('register-submit-btn').click();
   await expect(page).toHaveURL(/account\.html$/);
 
-  // 2. Thêm 2 chiếc SE001 (p1, giá 12.5tr, tồn 8) vào giỏ và sang checkout
+  // 2. Thêm 2 chiếc ST001 (p1, giá 1,25 triệu, tồn 8) vào giỏ và sang checkout
   await page.goto('/product.html?id=p1');
   await page.getByTestId('qty-input').fill('2');
   await page.getByTestId('add-to-cart-btn').click();
@@ -197,7 +197,7 @@ test('CUS-E2E-04 Toàn trình: Khách đặt hàng → Đơn nháp trong quản 
   await expect(page).toHaveURL(/order-success\.html\?id=/);
   await expect(page.getByTestId('success-order-code')).toContainText('DH0001');
   await expect(page.getByTestId('success-order-status')).toContainText('Nháp');
-  await expect(page.getByTestId('success-order-total')).toContainText('25.000.000');
+  await expect(page.getByTestId('success-order-total')).toContainText('2.500.000');
 
   // Reload order-success KHÔNG tạo thêm đơn; tồn kho p1 vẫn là 8
   await page.reload();
@@ -229,21 +229,21 @@ test('CUS-E2E-04 Toàn trình: Khách đặt hàng → Đơn nháp trong quản 
   expect(db.products[0].stock).toBe(6);
   expect(db.orders[0].status).toBe('confirmed');
 
-  // Admin đổi giá p1 lên 15.000.000 -> giá lịch sử trong đơn DH0001 phải giữ nguyên 12.500.000
+  // Admin đổi giá p1 lên 1.500.000 -> giá lịch sử trong đơn DH0001 phải giữ nguyên 1.250.000
   await page.locator('nav').getByRole('button', { name: 'Sản phẩm', exact: true }).click();
-  await page.getByRole('row').filter({ hasText: 'SE001' }).getByRole('button', { name: 'Chỉnh sửa' }).click();
-  await page.getByLabel('Giá bán (VND) *', { exact: true }).fill('15000000');
+  await page.getByRole('row').filter({ hasText: 'ST001' }).getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await page.getByLabel('Giá bán (VND) *', { exact: true }).fill('1500000');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(page.locator('#modal')).not.toBeVisible();
 
-  // 4. Khách A xem lịch sử & chi tiết đơn: thấy Đã xác nhận & giữ giá lịch sử 12.5tr / tổng 25tr
+  // 4. Khách A xem lịch sử & chi tiết đơn: thấy Đã xác nhận & giữ giá lịch sử 1,25 triệu / tổng 25tr
   await page.goto('/orders.html');
   await expect(page.getByTestId('order-status-DH0001')).toContainText('Đã xác nhận');
   await page.getByTestId('order-detail-link-DH0001').click();
   await expect(page).toHaveURL(new RegExp(`order-detail\\.html\\?id=${orderId}$`));
   await expect(page.getByTestId('detail-order-status')).toContainText('Đã xác nhận');
-  await expect(page.getByTestId('detail-item-price-p1')).toContainText('12.500.000');
-  await expect(page.getByTestId('detail-order-total')).toContainText('25.000.000');
+  await expect(page.getByTestId('detail-item-price-p1')).toContainText('1.250.000');
+  await expect(page.getByTestId('detail-order-total')).toContainText('2.500.000');
 
   // 5. Admin hủy đơn đã xác nhận -> hoàn kho p1 về 8 đúng một lần; khách thấy Đã hủy
   await page.goto('/index.html');
@@ -338,7 +338,7 @@ test('CUS-E2E-06 Yêu thích, Giới thiệu và Liên hệ mô phỏng lưu c�
 
   // Giới thiệu trung thực đồ án
   await page.goto('/about.html');
-  await expect(page.locator('main')).toContainText('AUREL');
+  await expect(page.locator('main')).toContainText('SHOPGIAY');
   await expect(page.locator('main')).toContainText('localStorage');
 
   // Liên hệ validate + lưu cục bộ + giữ sau reload
@@ -391,14 +391,14 @@ test('CUS-E2E-08 Dữ liệu cửa hàng bị hỏng: giỏ, đặt hàng, đơn
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/about.html');
-  await page.evaluate(() => localStorage.setItem('chrono-watch-v1', '{bad json'));
+  await page.evaluate(() => localStorage.setItem('shoeqa-shop-v1', '{bad json'));
   for (const url of ['/cart.html', '/checkout.html', '/orders.html']) {
     await page.goto(url);
     await expect(page.getByTestId('store-data-error'), `${url} phải báo lỗi dữ liệu`).toBeVisible();
   }
   expect(errors, 'không có lỗi JavaScript chưa bắt').toEqual([]);
   // Không tự ghi đè dữ liệu hỏng
-  expect(await page.evaluate(() => localStorage.getItem('chrono-watch-v1'))).toBe('{bad json');
+  expect(await page.evaluate(() => localStorage.getItem('shoeqa-shop-v1'))).toBe('{bad json');
 });
 
 test('CUS-E2E-09 Khách vãng lai trùng SĐT+email với khách của quản lý không ghi đè hồ sơ khách đó', async ({ page }) => {

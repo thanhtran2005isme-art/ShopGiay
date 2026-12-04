@@ -1,12 +1,12 @@
 {
   "id": "18a559f6-28d3-4848-b877-a40a9de80c5e",
   "version": "2.0",
-  "name": "AUREL - kiểm thử giao diện",
+  "name": "SHOPGIAY - kiểm thử giao diện",
   "url": "http://127.0.0.1:5517",
   "tests": [
     {
       "id": "b55db780-0e0b-41d9-9f66-4ea1dc5d09ca",
-      "name": "AUREL-01 Thêm SE001 vào giỏ, badge giỏ hàng hiện 2",
+      "name": "SHOPGIAY-01 Thêm ST001 vào giỏ, badge giỏ hàng hiện 2",
       "commands": [
         {
           "id": "f1ed4f07-c7f5-483f-b30e-690e9800d836",
@@ -20,7 +20,7 @@
           "id": "b9fc7b5f-29fe-42ea-acac-38271e2ff467",
           "comment": "",
           "command": "executeScript",
-          "target": "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
+          "target": "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
           "targets": [],
           "value": "daXoa"
         },
@@ -84,7 +84,7 @@
     },
     {
       "id": "6e4b7582-2441-4b7c-ac51-9001b7f61aa0",
-      "name": "AUREL-02 Số lượng 0 và -1 bị từ chối, giỏ vẫn rỗng",
+      "name": "SHOPGIAY-02 Số lượng 0 và -1 bị từ chối, giỏ vẫn rỗng",
       "commands": [
         {
           "id": "55f8a9aa-fe26-4bba-8738-a717aaaf35a2",
@@ -98,7 +98,7 @@
           "id": "a14496e6-bf1c-4292-9f35-777f63d5100c",
           "comment": "",
           "command": "executeScript",
-          "target": "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
+          "target": "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
           "targets": [],
           "value": "daXoa"
         },
@@ -170,7 +170,7 @@
     },
     {
       "id": "f0a8c5df-7f35-4fea-a489-62a5feac6fed",
-      "name": "AUREL-03 Thanh toán sai dữ liệu: lỗi hiện dưới từng trường",
+      "name": "SHOPGIAY-03 Thanh toán sai dữ liệu: lỗi hiện dưới từng trường",
       "commands": [
         {
           "id": "bc2acda9-9d6e-4c5f-969a-554e5fe8deac",
@@ -184,7 +184,7 @@
           "id": "518d3ddf-4450-40cb-954a-cd468cf90cfe",
           "comment": "",
           "command": "executeScript",
-          "target": "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
+          "target": "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
           "targets": [],
           "value": "daXoa"
         },
@@ -304,7 +304,7 @@
     },
     {
       "id": "316a7f7d-9fa9-42e6-8dc2-7f893914537f",
-      "name": "AUREL-04 Khách vãng lai đặt hàng thành công, đơn ở trạng thái Nháp",
+      "name": "SHOPGIAY-04 Khách vãng lai đặt hàng thành công, đơn ở trạng thái Nháp",
       "commands": [
         {
           "id": "fe42d2c8-76d1-4c73-b944-a5c322086f09",
@@ -318,7 +318,7 @@
           "id": "7b2f5c5c-0114-412d-b9b3-0888f9a72092",
           "comment": "",
           "command": "executeScript",
-          "target": "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
+          "target": "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
           "targets": [],
           "value": "daXoa"
         },
@@ -438,7 +438,7 @@
     },
     {
       "id": "0b09ac37-0ac7-4c40-a0cf-203af6c2c266",
-      "name": "AUREL-05 Trang khách từ chối tài khoản admin/staff",
+      "name": "SHOPGIAY-05 Trang khách từ chối tài khoản admin/staff",
       "commands": [
         {
           "id": "7d23f128-5e9d-44c9-9122-64295513471b",
@@ -452,7 +452,7 @@
           "id": "2499ae7d-ed29-46aa-81b5-eeccfb1b639c",
           "comment": "",
           "command": "executeScript",
-          "target": "['chrono-cart-v1','chrono-customer-session-v1','chrono-wishlist-v1','chrono-guest-orders-v1','chrono-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
+          "target": "['shoeqa-cart-v1','shoeqa-customer-session-v1','shoeqa-wishlist-v1','shoeqa-guest-orders-v1','shoeqa-last-order-v1'].forEach(function(k){localStorage.removeItem(k)}); sessionStorage.clear();",
           "targets": [],
           "value": "daXoa"
         },
@@ -500,7 +500,7 @@
     },
     {
       "id": "eda7caa3-fa51-4786-80b6-39ed139b6ca1",
-      "name": "AUREL-06 Menu đổi theo kích thước màn hình",
+      "name": "SHOPGIAY-06 Menu đổi theo kích thước màn hình",
       "commands": [
         {
           "id": "a0bbd97c-4f6c-474f-8271-fae2f121d82f",
@@ -554,7 +554,7 @@
     },
     {
       "id": "d608a2fa-bad7-42f5-8153-c260887b8c35",
-      "name": "AUREL-07 Trang quản lý chưa đăng nhập chỉ hiện form đăng nhập",
+      "name": "SHOPGIAY-07 Trang quản lý chưa đăng nhập chỉ hiện form đăng nhập",
       "commands": [
         {
           "id": "a0beb297-0213-499e-86de-113b014dbb60",
@@ -594,7 +594,7 @@
   "suites": [
     {
       "id": "b3ced351-fb45-4170-8ab7-881527229687",
-      "name": "Tất cả ca AUREL",
+      "name": "Tất cả ca SHOPGIAY",
       "persistSession": false,
       "parallel": false,
       "timeout": 300,

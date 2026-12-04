@@ -1,7 +1,7 @@
 /* Sinh testing/jmeter/aurel-performance.jmx theo cấu trúc mẫu "MilkShop - Kiểm thử hiệu năng":
  * mỗi chức năng một Thread Group đánh số, request đặt tên PT_<MÃ>_NN, kèm
  * "Phản hồi không quá 3 giây", "HTTP 200", "Báo cáo tổng hợp", "Thống kê hiệu năng", "Kết quả chi tiết".
- * AUREL không có backend/JWT nên chỉ đo HTTP tài nguyên tĩnh (không chạy JavaScript/localStorage).
+ * SHOPGIAY không có backend/JWT nên chỉ đo HTTP tài nguyên tĩnh (không chạy JavaScript/localStorage).
  * Dùng:  node scripts/build-jmeter-performance.cjs            (tạo file .jmx)
  *        node scripts/build-jmeter-performance.cjs --verify   (kèm kiểm tra thật từng request trên máy chủ local) */
 const fs = require('node:fs');
@@ -16,7 +16,7 @@ const xml = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;',
 const GROUPS = [
   ['DC', 'Tài nguyên dùng chung', [
     ['Stylesheet trang khách', '/storefront.css', '--jade'],
-    ['Module giao diện khách', '/storefront.js', 'AurelStorefront'],
+    ['Module giao diện khách', '/storefront.js', 'ShoeStorefront'],
     ['Lớp nghiệp vụ cửa hàng', '/store.js', 'checkoutOrder'],
     ['Bộ icon SVG', '/icons.js', null]
   ]],
@@ -24,11 +24,11 @@ const GROUPS = [
     ['Tải trang chủ', '/home.html', 'san-pham'],
     ['Stylesheet trang chủ', '/home.css', null],
     ['Script trang chủ', '/home.js', 'category-list'],
-    ['Tìm kiếm theo từ khóa (HTML)', '/home.html?q=seiko', 'san-pham']
+    ['Tìm kiếm theo từ khóa (HTML)', '/home.html?q=stride', 'san-pham']
   ]],
   ['SP', 'Chi tiết sản phẩm', [
-    ['Tải trang chi tiết SE001', '/product.html?id=p1', 'product-root'],
-    ['Tải trang chi tiết CA002', '/product.html?id=p6', 'product-root']
+    ['Tải trang chi tiết ST001', '/product.html?id=p1', 'product-root'],
+    ['Tải trang chi tiết PR002', '/product.html?id=p6', 'product-root']
   ]],
   ['GH', 'Giỏ hàng', [['Tải trang giỏ hàng', '/cart.html', 'cart-root']]],
   ['DH', 'Đặt hàng', [
@@ -46,11 +46,11 @@ const GROUPS = [
   ]],
   ['YT', 'Yêu thích', [['Tải trang yêu thích', '/wishlist.html', null]]],
   ['GT', 'Giới thiệu và liên hệ', [
-    ['Tải trang giới thiệu', '/about.html', 'AUREL'],
+    ['Tải trang giới thiệu', '/about.html', 'SHOPGIAY'],
     ['Tải trang liên hệ', '/contact.html', null]
   ]],
   ['QL', 'Quản lý cửa hàng', [
-    ['Tải trang quản lý', '/index.html', 'AUREL'],
+    ['Tải trang quản lý', '/index.html', 'SHOPGIAY'],
     ['Script quản lý', '/app.js', 'demoDataForm'],
     ['Stylesheet quản lý', '/styles.css', '--accent'],
     ['Dữ liệu demo', '/demo-data.js', null]
@@ -68,9 +68,9 @@ const GROUPS = [
     ['Tải hồ sơ 8 câu hỏi', '/qa-portfolio.html', null]
   ]],
   ['AN', 'Ảnh sản phẩm', [
-    ['Ảnh đồng hồ thép', '/assets/images/aurel-steel.png', null],
-    ['Ảnh đồng hồ dây da', '/assets/images/aurel-leather.png', null],
-    ['Ảnh đồng hồ điện tử', '/assets/images/aurel-digital.png', null]
+    ['Ảnh giày thép', '/assets/images/shopgiay-sneaker.svg', null],
+    ['Ảnh giày dây da', '/assets/images/shopgiay-office.svg', null],
+    ['Ảnh giày thể thao', '/assets/images/shopgiay-sport.svg', null]
   ]]
 ];
 
@@ -102,7 +102,7 @@ ${listener('ViewResultsFullVisualizer', 'Kết quả chi tiết')}
 const total = GROUPS.reduce((n, g) => n + g[2].length, 0);
 const plan = `<?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3"><hashTree>
-<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="AUREL - Kiểm thử hiệu năng" enabled="true"><stringProp name="TestPlan.comments">AUREL không có backend/JWT: chỉ đo HTTP tài nguyên tĩnh (HTML, CSS, JS, CSV, ảnh). Không chạy JavaScript, giỏ hàng, đặt hàng hay localStorage. Các nhóm chạy lần lượt (Run Thread Groups consecutively). Tham số: -Jhost -Jport -Jusers -Jloops -Jramp.</stringProp><boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">true</boolProp><elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables" enabled="true"><collectionProp name="Arguments.arguments"/></elementProp><stringProp name="TestPlan.user_define_classpath"></stringProp></TestPlan><hashTree>
+<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="SHOPGIAY - Kiểm thử hiệu năng" enabled="true"><stringProp name="TestPlan.comments">SHOPGIAY không có backend/JWT: chỉ đo HTTP tài nguyên tĩnh (HTML, CSS, JS, CSV, ảnh). Không chạy JavaScript, giỏ hàng, đặt hàng hay localStorage. Các nhóm chạy lần lượt (Run Thread Groups consecutively). Tham số: -Jhost -Jport -Jusers -Jloops -Jramp.</stringProp><boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">true</boolProp><elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables" enabled="true"><collectionProp name="Arguments.arguments"/></elementProp><stringProp name="TestPlan.user_define_classpath"></stringProp></TestPlan><hashTree>
 ${GROUPS.map(([code, name, reqs], i) => threadGroup(i + 1, code, name, reqs)).join('\n')}
 </hashTree></hashTree></jmeterTestPlan>\n`;
 

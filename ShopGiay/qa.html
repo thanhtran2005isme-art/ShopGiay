@@ -2,12 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AUREL QA · Theo dõi kiểm thử</title>
+  <title>SHOPGIAY QA · Theo dõi kiểm thử</title>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="qa.css">
   <script defer src="store.js"></script><script defer src="qa-runner.js"></script><script defer src="qa-cases.js"></script><script defer src="qa.js"></script>
 </head>
 <body class="qa-page">
-  <header class="qa-header"><div><a class="qa-wordmark" href="lab.html">AUREL / QA WORKSPACE</a><h1>Theo dõi kiểm thử</h1><p class="muted">Thiết kế rõ ràng. Thực thi có bằng chứng. Theo dõi đến khi retest.</p></div><div class="actions"><a class="qa-link" href="lab.html">Phòng thực hành</a><a class="qa-link" href="qa-portfolio.html">Hồ sơ bảo vệ</a><a class="qa-link" href="home.html">Trang chủ</a><a class="qa-link" href="index.html">← Tổng quan</a></div></header>
+<div role="note" style="padding:12px 20px;background:#fff4e6;color:#623816;text-align:center;font:14px/1.5 system-ui">ShopGiay — giai đoạn chuyển đổi giao diện. Test case và báo cáo AUREL kế thừa chỉ để tham khảo; chưa có kết quả kiểm thử mới. Backend C# / MySQL chưa được tích hợp.</div>
+  <header class="qa-header"><div><a class="qa-wordmark" href="lab.html">SHOPGIAY / QA WORKSPACE</a><h1>Theo dõi kiểm thử</h1><p class="muted">Thiết kế rõ ràng. Thực thi có bằng chứng. Theo dõi đến khi retest.</p></div><div class="actions"><a class="qa-link" href="lab.html">Phòng thực hành</a><a class="qa-link" href="qa-portfolio.html">Hồ sơ bảo vệ</a><a class="qa-link" href="home.html">Trang chủ</a><a class="qa-link" href="index.html">← Tổng quan</a></div></header>
   <nav class="qa-section-nav" aria-label="Khu vực kiểm thử"><a href="#manual-section">Đợt kiểm thử</a><a href="#cases-section">90 test case</a><a href="#bugs-section">Sổ lỗi</a><a href="#auto-section">Test tự động</a><a href="lab.html#katalon">Katalon</a><a href="lab.html#jmeter">JMeter</a></nav>
   <main class="qa-main">
     <div class="qa-intro">
@@ -62,7 +63,7 @@
           <h3>Thông tin đợt</h3>
           <div class="form-grid">
             <label class="field">Người thực thi<input name="tester" maxlength="100" placeholder="Họ tên người kiểm thử"></label>
-            <label class="field">Phiên bản nguồn<input name="version" maxlength="100" placeholder="Ví dụ: AUREL 1.2"></label>
+            <label class="field">Phiên bản nguồn<input name="version" maxlength="100" placeholder="Ví dụ: SHOPGIAY 1.2"></label>
             <label class="field">Môi trường<input name="environment" maxlength="300" placeholder="Windows, Chrome, địa chỉ web…"></label>
             <label class="field">Tên đợt kiểm thử<input name="runName" maxlength="150"></label>
           </div>
@@ -101,7 +102,7 @@
         <label class="field smoke-history" hidden>Lần chạy đã lưu<select id="smoke-run-picker" disabled></select></label>
         <p id="smoke-summary" role="status">Chưa chạy. Chọn nhóm kiểm thử rồi nhấn nút chạy.</p>
         <p id="smoke-diff" class="muted" hidden></p>
-        <p class="note">Dùng bộ này để kiểm tra quy tắc nghiệp vụ. Các bài Playwright kiểm tra thao tác trên giao diện và có báo cáo riêng. <a href="docs/evidence/local-2026-11-26/playwright-report/index.html" target="_blank" rel="noopener" id="playwright-report-link">Xem báo cáo Playwright</a>.</p>
+        <p class="note">Dùng bộ này để kiểm tra quy tắc nghiệp vụ. Các bài Playwright kiểm tra thao tác trên giao diện và có báo cáo riêng. <a href="docs/evidence/local-2026-11-26/playwright-report/index.html" target="_blank" rel="noopener" id="playwright-report-link">Xem báo cáo Playwright lịch sử AUREL (tham khảo)</a>.</p>
       </div>
       <div id="smoke-result-actions" class="qa-auto-result-actions" hidden>
         <label class="field">Lọc kết quả

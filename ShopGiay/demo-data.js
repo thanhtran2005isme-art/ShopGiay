@@ -1,20 +1,20 @@
 /* Dữ liệu giả lập để trình diễn UI. Không tự thay dữ liệu đang sử dụng. */
 (function(root){
-  const S=typeof module!=='undefined'?require('./store.js'):root.WatchStore;
+  const S=typeof module!=='undefined'?require('./store.js'):root.ShoeStore;
   function create(){
     const db=S.seed();
     const extra=[
-      ['SE003','Seiko Prospex Diver','Seiko','Đồng hồ cơ',15600000,14],
-      ['CI002','Citizen Tsuyosa','Citizen','Đồng hồ cơ',11200000,9],
-      ['CA003','Casio Edifice Sapphire','Casio','Đồng hồ quartz',4500000,18],
-      ['OR002','Orient Sun & Moon','Orient','Đồng hồ cơ',9800000,11],
-      ['TI002','Tissot Gentleman','Tissot','Đồng hồ quartz',10900000,7],
-      ['SE004','Seiko SUR Classic','Seiko','Đồng hồ quartz',5200000,16],
-      ['CI003','Citizen Promaster','Citizen','Đồng hồ quartz',8700000,6],
-      ['CA004','Casio Baby-G Pastel','Casio','Đồng hồ điện tử',2800000,22],
-      ['OR003','Orient Mako III','Orient','Đồng hồ cơ',7200000,10],
-      ['TI003','Tissot Le Locle','Tissot','Đồng hồ cơ',18900000,4],
-      ['CA005','Casio F-91W','Casio','Đồng hồ điện tử',650000,0]
+      ['ST003','Stride Trail Explorer','Stride','Sneaker',1560000,14],
+      ['US002','UrbanStep Derby','UrbanStep','Sneaker',1120000,9],
+      ['PR003','PeakRun City Walk','PeakRun','Giày công sở',450000,18],
+      ['FM002','Forma Vintage Canvas','Forma','Sneaker',980000,11],
+      ['CL002','Courtline Office','Courtline','Giày công sở',1090000,7],
+      ['ST004','Stride Smart Casual','Stride','Giày công sở',520000,16],
+      ['US003','UrbanStep Loafer','UrbanStep','Giày công sở',870000,6],
+      ['PR004','PeakRun Pastel','PeakRun','Giày thể thao',280000,22],
+      ['FM003','Forma Street Mid','Forma','Sneaker',720000,10],
+      ['CL003','Courtline Signature','Courtline','Sneaker',1890000,4],
+      ['PR005','PeakRun Basic','PeakRun','Giày thể thao',65000,0]
     ];
     extra.forEach(([code,name,brand,type,price,stock],i)=>db.products.push({id:'p'+(i+8),code,name,brand,type,price,stock,active:true,description:'Sản phẩm mẫu phục vụ kiểm thử và bảo vệ đồ án.'}));
     ['Chi','Dũng','Hà','Linh','Minh','Ngọc','Phúc','Trang'].forEach((name,i)=>db.customers.push({id:'c'+(i+3),name:'Khách hàng mẫu '+name,phone:'09000000'+String(i+3).padStart(2,'0'),email:'demo'+(i+3)+'@example.com',address:'Địa chỉ giả lập '+(i+3)}));
@@ -34,5 +34,5 @@
     return business;
   }
   const api={create};
-  if(typeof module!=='undefined')module.exports=api;else root.ChronoDemo=api;
+  if(typeof module!=='undefined')module.exports=api;else root.ShoeDemo=api;
 })(typeof window!=='undefined'?window:globalThis);

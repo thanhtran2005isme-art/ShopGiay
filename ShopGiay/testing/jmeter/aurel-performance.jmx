@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="AUREL - Kiểm thử hiệu năng">
-      <stringProp name="TestPlan.comments">AUREL không có backend/JWT: chỉ đo HTTP tài nguyên tĩnh (HTML, CSS, JS, CSV, ảnh). Không chạy JavaScript, giỏ hàng, đặt hàng hay localStorage. Các nhóm chạy lần lượt (Run Thread Groups consecutively). Tham số: -Jhost -Jport -Jusers -Jloops -Jramp.</stringProp>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="SHOPGIAY - Kiểm thử hiệu năng">
+      <stringProp name="TestPlan.comments">SHOPGIAY không có backend/JWT: chỉ đo HTTP tài nguyên tĩnh (HTML, CSS, JS, CSV, ảnh). Không chạy JavaScript, giỏ hàng, đặt hàng hay localStorage. Các nhóm chạy lần lượt (Run Thread Groups consecutively). Tham số: -Jhost -Jport -Jusers -Jloops -Jramp.</stringProp>
       <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables">
         <collectionProp name="Arguments.arguments"/>
@@ -67,7 +67,7 @@
         <hashTree>
           <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Nội dung đúng tài nguyên" enabled="true">
             <collectionProp name="Asserion.test_strings">
-              <stringProp name="-920333427">AurelStorefront</stringProp>
+              <stringProp name="-920333427">ShoeStorefront</stringProp>
             </collectionProp>
             <stringProp name="Assertion.custom_message"></stringProp>
             <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
@@ -331,7 +331,7 @@
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
           <stringProp name="HTTPSampler.port">${__P(port,5517)}</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
-          <stringProp name="HTTPSampler.path">/home.html?q=seiko</stringProp>
+          <stringProp name="HTTPSampler.path">/home.html?q=stride</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
@@ -492,7 +492,7 @@
           <stringProp name="ConstantTimer.delay">100</stringProp>
         </ConstantTimer>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_SP_01 - Tải trang chi tiết SE001">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_SP_01 - Tải trang chi tiết ST001">
           <intProp name="HTTPSampler.connect_timeout">10000</intProp>
           <intProp name="HTTPSampler.response_timeout">10000</intProp>
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
@@ -518,7 +518,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_SP_02 - Tải trang chi tiết CA002" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_SP_02 - Tải trang chi tiết PR002" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">10000</intProp>
           <intProp name="HTTPSampler.response_timeout">10000</intProp>
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
@@ -1619,7 +1619,7 @@
         <hashTree>
           <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Nội dung đúng tài nguyên" enabled="true">
             <collectionProp name="Asserion.test_strings">
-              <stringProp name="62642117">AUREL</stringProp>
+              <stringProp name="62642117">SHOPGIAY</stringProp>
             </collectionProp>
             <stringProp name="Assertion.custom_message"></stringProp>
             <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
@@ -1801,7 +1801,7 @@
         <hashTree>
           <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Nội dung đúng tài nguyên" enabled="true">
             <collectionProp name="Asserion.test_strings">
-              <stringProp name="62642117">AUREL</stringProp>
+              <stringProp name="62642117">SHOPGIAY</stringProp>
             </collectionProp>
             <stringProp name="Assertion.custom_message"></stringProp>
             <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
@@ -2464,13 +2464,13 @@
           <stringProp name="ConstantTimer.delay">100</stringProp>
         </ConstantTimer>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_01 - Ảnh đồng hồ thép" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_01 - Ảnh giày thép" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">10000</intProp>
           <intProp name="HTTPSampler.response_timeout">10000</intProp>
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
           <stringProp name="HTTPSampler.port">${__P(port,5517)}</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
-          <stringProp name="HTTPSampler.path">/assets/images/aurel-steel.png</stringProp>
+          <stringProp name="HTTPSampler.path">/assets/images/shopgiay-sneaker.svg</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
@@ -2479,13 +2479,13 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_02 - Ảnh đồng hồ dây da" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_02 - Ảnh giày dây da" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">10000</intProp>
           <intProp name="HTTPSampler.response_timeout">10000</intProp>
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
           <stringProp name="HTTPSampler.port">${__P(port,5517)}</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
-          <stringProp name="HTTPSampler.path">/assets/images/aurel-leather.png</stringProp>
+          <stringProp name="HTTPSampler.path">/assets/images/shopgiay-office.svg</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
@@ -2494,13 +2494,13 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_03 - Ảnh đồng hồ điện tử" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PT_AN_03 - Ảnh giày thể thao" enabled="true">
           <intProp name="HTTPSampler.connect_timeout">10000</intProp>
           <intProp name="HTTPSampler.response_timeout">10000</intProp>
           <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
           <stringProp name="HTTPSampler.port">${__P(port,5517)}</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
-          <stringProp name="HTTPSampler.path">/assets/images/aurel-digital.png</stringProp>
+          <stringProp name="HTTPSampler.path">/assets/images/shopgiay-sport.svg</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>

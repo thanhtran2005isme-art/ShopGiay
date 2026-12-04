@@ -1,7 +1,7 @@
 const {defineConfig}=require('@playwright/test');
 const fs=require('node:fs'),path=require('node:path');
 const installedChrome=process.platform==='win32'&&fs.existsSync(path.join(process.env.ProgramFiles||'C:/Program Files','Google/Chrome/Application/chrome.exe'));
-const channel=process.env.CHRONO_BROWSER_CHANNEL||(installedChrome?'chrome':undefined);
+const channel=process.env.SHOPGIAY_BROWSER_CHANNEL||(installedChrome?'chrome':undefined);
 module.exports=defineConfig({
   testDir:'./tests/e2e',fullyParallel:true,workers:2,forbidOnly:!!process.env.CI,
   retries:0,timeout:30000,globalTimeout:180000,

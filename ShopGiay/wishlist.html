@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Danh sách đồng hồ yêu thích tại AUREL.">
-  <meta name="theme-color" content="#087b6a"><title>Sản phẩm yêu thích | AUREL</title>
+  <meta name="description" content="Danh sách giày yêu thích tại SHOPGIAY.">
+  <meta name="theme-color" content="#a74420"><title>Sản phẩm yêu thích | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -16,7 +16,7 @@
     <div class="page-head">
       <div>
         <h1>Danh sách yêu thích</h1>
-        <p>Lưu các thiết kế đồng hồ bạn quan tâm để dễ dàng xem lại hoặc thêm vào giỏ hàng khi còn bán.</p>
+        <p>Lưu các thiết kế giày bạn quan tâm để dễ dàng xem lại hoặc thêm vào giỏ hàng khi còn bán.</p>
       </div>
       <a class="button secondary small" href="home.html#san-pham">← Khám phá thêm</a>
     </div>
@@ -28,7 +28,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'wishlist' });
 
       const root = document.getElementById('wishlist-root');
@@ -44,7 +44,7 @@
           root.innerHTML = `
             <div class="empty-state" data-testid="wishlist-empty">
               <h2>Chưa có sản phẩm yêu thích</h2>
-              <p>Nhấn biểu tượng trái tim trên bất kỳ chiếc đồng hồ nào để lưu vào danh sách yêu thích của bạn.</p>
+              <p>Nhấn biểu tượng trái tim trên bất kỳ chiếc giày nào để lưu vào danh sách yêu thích của bạn.</p>
               <div class="actions">
                 <a class="button" href="home.html#san-pham">Khám phá bộ sưu tập</a>
               </div>

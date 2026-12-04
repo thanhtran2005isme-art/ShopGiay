@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Lịch sử đơn hàng tài khoản khách và tra cứu đơn vãng lai tại AUREL.">
-  <meta name="theme-color" content="#087b6a"><title>Đơn hàng của tôi | AUREL</title>
+  <meta name="description" content="Lịch sử đơn hàng tài khoản khách và tra cứu đơn vãng lai tại SHOPGIAY.">
+  <meta name="theme-color" content="#a74420"><title>Đơn hàng của tôi | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -30,7 +30,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'orders' });
 
       const root = document.getElementById('orders-root');
@@ -80,7 +80,7 @@
                 <h2>Bạn chưa có đơn hàng nào</h2>
                 <p>Tài khoản <strong>${SF.esc(customer.email)}</strong> chưa phát sinh đơn hàng nào trên trình duyệt này.</p>
                 <div class="actions">
-                  <a class="button" href="home.html#san-pham">Khám phá đồng hồ</a>
+                  <a class="button" href="home.html#san-pham">Khám phá giày</a>
                   <a class="button secondary" href="account.html">Về hồ sơ tài khoản</a>
                 </div>
               </div>`;

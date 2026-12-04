@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const SF = window.AurelStorefront;
+  const SF = window.ShoeStorefront;
   const root = document.getElementById('products');
   const input = document.getElementById('search-products');
   const list = document.getElementById('category-list');

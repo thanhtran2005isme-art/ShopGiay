@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Chi tiết đồng hồ tại AUREL — xem thông số, tồn kho, thêm vào giỏ hàng và yêu thích.">
-  <meta name="theme-color" content="#087b6a"><title>Chi tiết sản phẩm | AUREL</title>
+  <meta name="description" content="Chi tiết giày tại SHOPGIAY — xem thông số, tồn kho, thêm vào giỏ hàng và yêu thích.">
+  <meta name="theme-color" content="#a74420"><title>Chi tiết sản phẩm | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="storefront.js"></script>
 </head>
@@ -26,7 +26,7 @@
   <div id="site-footer-root"></div>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const SF = window.AurelStorefront;
+      const SF = window.ShoeStorefront;
       SF.initShell({ activeNav: 'collection' });
 
       const root = document.getElementById('product-root');
@@ -45,7 +45,7 @@
 
       const product = db.products.find(p => p.id === productId);
       if (!product) {
-        document.title = 'Không tìm thấy sản phẩm | AUREL';
+        document.title = 'Không tìm thấy sản phẩm | SHOPGIAY';
         crumb.textContent = 'Không tìm thấy';
         root.innerHTML = `
           <div class="empty-state" data-testid="product-not-found">
@@ -59,7 +59,7 @@
         return;
       }
 
-      document.title = `${product.name} | AUREL`;
+      document.title = `${product.name} | SHOPGIAY`;
       crumb.textContent = product.name;
 
       const img = SF.resolveProductImage(product);
@@ -77,7 +77,7 @@
         <div class="product-detail-grid" data-testid="product-detail">
           <div class="product-media">
             <img id="detail-img" src="${SF.esc(img.src)}" data-fallback="${SF.esc(img.fallback)}" alt="${SF.esc(img.alt)}" width="800" height="800">
-            <span class="ai-badge">${img.isAI ? 'Ảnh minh họa AI — không phải ảnh chính thức của hãng' : 'Ảnh sản phẩm do cửa hàng cung cấp'}</span>
+            <span class="ai-badge">${img.isAI ? 'Hình minh họa — không phải ảnh chính thức của hãng' : 'Ảnh sản phẩm do cửa hàng cung cấp'}</span>
           </div>
           <div class="product-detail-info">
             <div class="product-meta-top">
@@ -92,11 +92,11 @@
               ${!product.active ? 'Ngừng kinh doanh' : product.stock > 0 ? `Còn ${product.stock} chiếc trong kho` : 'Hết hàng (0 chiếc)'}
             </p>
             <div class="detail-desc">
-              <p>${SF.esc(product.description || 'Thiết kế đồng hồ nằm trong danh mục thực hành của cửa hàng AUREL.')}</p>
+              <p>${SF.esc(product.description || 'Thiết kế giày nằm trong danh mục thực hành của cửa hàng SHOPGIAY.')}</p>
             </div>
             <div class="spec-list">
               <div class="spec-item"><small>Thương hiệu</small><strong>${SF.esc(product.brand)}</strong></div>
-              <div class="spec-item"><small>Loại đồng hồ</small><strong>${SF.esc(product.type)}</strong></div>
+              <div class="spec-item"><small>Danh mục giày</small><strong>${SF.esc(product.type)}</strong></div>
               <div class="spec-item"><small>Mã sản phẩm</small><strong>${SF.esc(product.code)}</strong></div>
               <div class="spec-item"><small>Trạng thái</small><strong>${product.active ? (product.stock > 0 ? 'Đang bán' : 'Hết hàng') : 'Ngừng bán'}</strong></div>
             </div>
@@ -121,7 +121,7 @@
             </div>
 
             <div id="action-feedback" role="status" aria-live="polite"></div>
-            <p class="field-hint" style="margin-top:16px">Giá và tồn kho đối chiếu trực tiếp từ dữ liệu cửa hàng trên trình duyệt. Đặt hàng trên AUREL là quy trình mô phỏng đồ án.</p>
+            <p class="field-hint" style="margin-top:16px">Giá và tồn kho đối chiếu trực tiếp từ dữ liệu cửa hàng trên trình duyệt. Đặt hàng trên SHOPGIAY là quy trình mô phỏng đồ án.</p>
           </div>
         </div>
       `;

@@ -22,7 +22,7 @@ async function draft(page,quantity=1){
   await nav(page,'Đơn hàng');
   await page.getByRole('button',{name:'Chi tiết',exact:true}).click();
 }
-async function stored(page){return page.evaluate(()=>JSON.parse(localStorage.getItem('chrono-watch-v1')));}
+async function stored(page){return page.evaluate(()=>JSON.parse(localStorage.getItem('shoeqa-shop-v1')));}
 
 test('E2E-01 | FR-01 Đăng nhập admin và đăng xuất',async({page})=>{
   await login(page);await expect(page.getByRole('heading',{name:'Tổng quan cửa hàng'})).toBeVisible();
@@ -50,20 +50,20 @@ test('E2E-03 | FR-02 Nhân viên không có nút quản trị',async({page})=>{
 });
 test('E2E-04 | FR-03 Thêm sản phẩm và giữ dữ liệu sau reload',async({page})=>{
   await login(page);await nav(page,'Sản phẩm');await page.getByRole('button',{name:'Thêm sản phẩm',exact:true}).click();
-  await page.getByLabel('Mã sản phẩm *',{exact:true}).fill(' test01 ');await page.getByLabel('Tên sản phẩm *',{exact:true}).fill('Đồng hồ QA');
+  await page.getByLabel('Mã sản phẩm *',{exact:true}).fill(' test01 ');await page.getByLabel('Tên sản phẩm *',{exact:true}).fill('Giày QA');
   await page.getByLabel('Giá bán (VND) *',{exact:true}).fill('1500000');await page.getByLabel('Tồn kho ban đầu *',{exact:true}).fill('4');
   await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
   await page.reload();await nav(page,'Sản phẩm');await page.getByLabel('Tìm kiếm',{exact:true}).fill('TEST01');
-  await expect(page.locator('tbody tr')).toHaveCount(1);await expect(page.locator('tbody')).toContainText('Đồng hồ QA');
+  await expect(page.locator('tbody tr')).toHaveCount(1);await expect(page.locator('tbody')).toContainText('Giày QA');
 });
 test('E2E-05 | FR-03 Chặn mã sản phẩm trùng sau chuẩn hóa',async({page})=>{
   await login(page);await nav(page,'Sản phẩm');await page.getByRole('button',{name:'Thêm sản phẩm',exact:true}).click();
-  await page.getByLabel('Mã sản phẩm *',{exact:true}).fill(' se001 ');await page.getByLabel('Tên sản phẩm *',{exact:true}).fill('Trùng mã');await page.getByLabel('Giá bán (VND) *',{exact:true}).fill('1000');
+  await page.getByLabel('Mã sản phẩm *',{exact:true}).fill(' st001 ');await page.getByLabel('Tên sản phẩm *',{exact:true}).fill('Trùng mã');await page.getByLabel('Giá bán (VND) *',{exact:true}).fill('1000');
   await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#form-error')).toContainText('đã tồn tại');expect((await stored(page)).products).toHaveLength(7);
 });
 test('E2E-06 | FR-04 Bộ lọc kết hợp và xóa bộ lọc',async({page})=>{
-  await login(page);await nav(page,'Sản phẩm');await page.getByRole('combobox',{name:'Thương hiệu',exact:true}).selectOption('Seiko');await page.getByRole('combobox',{name:'Loại đồng hồ',exact:true}).selectOption('Đồng hồ cơ');await page.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('inactive');
-  await expect(page.locator('tbody tr')).toHaveCount(1);await expect(page.locator('tbody')).toContainText('SE002');
+  await login(page);await nav(page,'Sản phẩm');await page.getByRole('combobox',{name:'Thương hiệu',exact:true}).selectOption('Stride');await page.getByRole('combobox',{name:'Loại giày',exact:true}).selectOption('Sneaker');await page.getByRole('combobox',{name:'Trạng thái',exact:true}).selectOption('inactive');
+  await expect(page.locator('tbody tr')).toHaveCount(1);await expect(page.locator('tbody')).toContainText('ST002');
   await page.getByRole('button',{name:'Xóa bộ lọc',exact:true}).click();await expect(page.locator('.pagination')).toContainText('7 kết quả');
 });
 test('E2E-07 | FR-05 Khách hàng mới xuất hiện trong đơn',async({page})=>{
@@ -71,7 +71,7 @@ test('E2E-07 | FR-05 Khách hàng mới xuất hiện trong đơn',async({page})
   await expect(page.locator('#modal')).not.toBeVisible();await nav(page,'Đơn hàng');await page.getByRole('button',{name:'Tạo đơn hàng',exact:true}).click();await expect(page.getByRole('combobox',{name:'Khách hàng *',exact:true})).toContainText('Khách QA');
 });
 test('E2E-08 | FR-06/07/08 Nháp, xác nhận, hủy và đối chiếu tồn',async({page})=>{
-  await login(page);await draft(page,2);let d=await stored(page);expect(d.products[0].stock).toBe(8);expect(d.orders[0].total).toBe(25000000);
+  await login(page);await draft(page,2);let d=await stored(page);expect(d.products[0].stock).toBe(8);expect(d.orders[0].total).toBe(2500000);
   await page.getByRole('button',{name:'Xác nhận bán',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();d=await stored(page);expect(d.products[0].stock).toBe(6);expect(d.orders[0].status).toBe('confirmed');
   await page.getByRole('button',{name:'Chi tiết',exact:true}).click();page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Hủy đơn',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();d=await stored(page);expect(d.products[0].stock).toBe(8);expect(d.orders[0].status).toBe('cancelled');
   await page.getByRole('button',{name:'Chi tiết',exact:true}).click();await expect(page.getByRole('button',{name:'Hủy đơn',exact:true})).toHaveCount(0);
@@ -84,11 +84,11 @@ test('E2E-10 | FR-09 Nhập kho cập nhật số lượng và lịch sử',asyn
   await expect(page.locator('#modal')).not.toBeVisible();const d=await stored(page);expect(d.products[0].stock).toBe(11);await expect(page.getByText('Nhập QA',{exact:true})).toBeVisible();
 });
 test('E2E-11 | FR-10 Đổi danh mục cập nhật sản phẩm',async({page})=>{
-  await login(page);await nav(page,'Danh mục');await page.getByRole('row').filter({has:page.getByRole('cell',{name:'Seiko',exact:true})}).getByRole('button',{name:'Sửa tên'}).click();await page.getByLabel('Tên danh mục *',{exact:true}).fill('Seiko Japan');await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
-  await nav(page,'Sản phẩm');await page.getByRole('combobox',{name:'Thương hiệu',exact:true}).selectOption('Seiko Japan');await expect(page.locator('.pagination')).toContainText('2 kết quả');
+  await login(page);await nav(page,'Danh mục');await page.getByRole('row').filter({has:page.getByRole('cell',{name:'Stride',exact:true})}).getByRole('button',{name:'Sửa tên'}).click();await page.getByLabel('Tên danh mục *',{exact:true}).fill('Stride Studio');await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
+  await nav(page,'Sản phẩm');await page.getByRole('combobox',{name:'Thương hiệu',exact:true}).selectOption('Stride Studio');await expect(page.locator('.pagination')).toContainText('2 kết quả');
 });
 test('E2E-12 | FR-11 Báo cáo loại đơn đã hủy',async({page})=>{
-  await login(page);await draft(page);await page.getByRole('button',{name:'Xác nhận bán',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await nav(page,'Báo cáo');await expect(page.locator('.stat').first().locator('strong')).toContainText('12.500.000');
+  await login(page);await draft(page);await page.getByRole('button',{name:'Xác nhận bán',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await nav(page,'Báo cáo');await expect(page.locator('.stat').first().locator('strong')).toContainText('1.250.000');
   await nav(page,'Đơn hàng');await page.getByRole('button',{name:'Chi tiết',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Hủy đơn',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await nav(page,'Báo cáo');await expect(page.locator('.stat').first().locator('strong')).toHaveText(/0\s*₫/);
 });
 test('E2E-13 | NFR-03 Chuỗi XSS hiển thị như văn bản',async({page})=>{
@@ -96,10 +96,10 @@ test('E2E-13 | NFR-03 Chuỗi XSS hiển thị như văn bản',async({page})=>{
   await page.getByLabel('Họ tên *',{exact:true}).fill(payload);await page.getByLabel('Số điện thoại *',{exact:true}).fill('0900000009');await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.getByText(payload,{exact:true})).toBeVisible();await expect(page.locator('tbody img')).toHaveCount(0);expect(dialogs).toBe(0);
 });
 test('E2E-14 | FR-03 Ảnh file được lưu và gỡ',async({page})=>{
-  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'SE001'}).getByRole('button',{name:'Chỉnh sửa'}).click();
+  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'ST001'}).getByRole('button',{name:'Chỉnh sửa'}).click();
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=','base64');
   await page.locator('#product-image-file').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});await expect(page.locator('#product-image-preview img')).toBeVisible();await expect(page.getByRole('button',{name:'Lưu thay đổi',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();expect((await stored(page)).products[0].image).toMatch(/^data:image\/png;base64,/);
-  await page.getByRole('row').filter({hasText:'SE001'}).getByRole('button',{name:'Chỉnh sửa'}).click();await page.getByRole('button',{name:'Gỡ ảnh',exact:true}).click();await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();expect((await stored(page)).products[0].image).toBe('');
+  await page.getByRole('row').filter({hasText:'ST001'}).getByRole('button',{name:'Chỉnh sửa'}).click();await page.getByRole('button',{name:'Gỡ ảnh',exact:true}).click();await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();expect((await stored(page)).products[0].image).toBe('');
 });
 test('E2E-15 | NFR-01 Màn hình nhỏ không tràn toàn trang',async({page})=>{
   await page.setViewportSize({width:390,height:844});await login(page);await nav(page,'Sản phẩm');await expect(page.getByLabel('Tìm kiếm',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -127,7 +127,7 @@ test('E2E-17 | FR-01/12 Phiên nhân viên kết thúc khi nhận thay đổi kh
   await updateTab.goto('/');
   await expect(updateTab.locator('.profile small')).toHaveText('Nhân viên bán hàng');
   await updateTab.evaluate(()=>{
-    const store=window.WatchStore;
+    const store=window.ShoeStore;
     const data=JSON.parse(localStorage.getItem(store.KEY));
     store.toggleAccount(data,'u1','u2');
     localStorage.setItem(store.KEY,JSON.stringify(data));
@@ -141,7 +141,7 @@ test('E2E-18 | FR-07 Hai tab xác nhận cạnh tranh chiếc cuối',async({pag
   // Thiết lập dữ liệu riêng; thao tác xác nhận vẫn đi qua nút UI của ứng dụng.
   const S=require('../../store.js'),data=S.seed();data.products[0].stock=1;
   const first=S.order(data,'u1','c1',[{productId:'p1',quantity:1}]);const second=S.order(data,'u2','c1',[{productId:'p1',quantity:1}]);
-  await page.evaluate(d=>localStorage.setItem('chrono-watch-v1',JSON.stringify(d)),data);await page.reload();await login(page);await nav(page,'Đơn hàng');
+  await page.evaluate(d=>localStorage.setItem('shoeqa-shop-v1',JSON.stringify(d)),data);await page.reload();await login(page);await nav(page,'Đơn hàng');
   const other=await context.newPage();
   await other.route('https://cdn-uicons.flaticon.com/**',route=>route.abort());
   await other.goto('/');
@@ -150,10 +150,10 @@ test('E2E-18 | FR-07 Hai tab xác nhận cạnh tranh chiếc cuối',async({pag
   await nav(other,'Đơn hàng');
   await page.locator(`[data-action="order-detail"][data-id="${first.id}"]`).click();await other.locator(`[data-action="order-detail"][data-id="${second.id}"]`).click();
   // Giữ khóa để bảo đảm cả hai thao tác cùng chờ, không chỉ chạy nối tiếp tình cờ.
-  await page.evaluate(()=>new Promise(resolve=>{navigator.locks.request('chrono-write',()=>new Promise(release=>{window.releaseTestLock=release;resolve();}));}));
+  await page.evaluate(()=>new Promise(resolve=>{navigator.locks.request('shoeqa-write',()=>new Promise(release=>{window.releaseTestLock=release;resolve();}));}));
   try{
     await Promise.all([page.getByRole('button',{name:'Xác nhận bán',exact:true}).click(),other.getByRole('button',{name:'Xác nhận bán',exact:true}).click()]);
-    await expect.poll(()=>page.evaluate(async()=>{const locks=await navigator.locks.query();return locks.pending.filter(l=>l.name==='chrono-write').length;})).toBe(2);
+    await expect.poll(()=>page.evaluate(async()=>{const locks=await navigator.locks.query();return locks.pending.filter(l=>l.name==='shoeqa-write').length;})).toBe(2);
   }finally{await page.evaluate(()=>window.releaseTestLock());}
   await expect.poll(async()=>{const d=await stored(page);return d.orders.filter(o=>o.status==='confirmed').length;}).toBe(1);
   await expect.poll(()=>page.evaluate(async()=>(await navigator.locks.query()).pending.length)).toBe(0);
@@ -165,32 +165,32 @@ test('E2E-19 | In phiếu giữ dữ liệu và ẩn thành phần điều khi�
   await page.evaluate(()=>{window.printCalls=0;window.print=()=>{window.printCalls++;};});
   await page.getByRole('button',{name:'In phiếu',exact:true}).click();expect(await page.evaluate(()=>window.printCalls)).toBe(1);
   await page.emulateMedia({media:'print'});await expect(page.locator('#app')).toBeHidden();await expect(page.locator('#modal')).toBeVisible();await expect(page.locator('.form-actions')).toBeHidden();
-  await expect(page.locator('#modal')).toContainText('DH0001');await expect(page.locator('#modal')).toContainText('25.000.000');expect(await stored(page)).toEqual(before);
+  await expect(page.locator('#modal')).toContainText('DH0001');await expect(page.locator('#modal')).toContainText('2.500.000');expect(await stored(page)).toEqual(before);
   await testInfo.attach('print-layout',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
 });
 
 test('E2E-20 | Ảnh URL lỗi có nội dung thay thế',async({page})=>{
   await page.route('https://images.example.test/missing.png',r=>r.fulfill({status:404,body:'Not found'}));
-  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'SE001'}).getByRole('button',{name:'Chỉnh sửa'}).click();
+  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'ST001'}).getByRole('button',{name:'Chỉnh sửa'}).click();
   await page.locator('#product-image-url').fill('https://images.example.test/missing.png');await page.locator('#product-image-url').press('Tab');
   await expect(page.locator('#product-image-preview .image-fallback')).toBeVisible();await expect(page.locator('#product-image-preview img')).toBeHidden();
-  await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await expect(page.getByRole('row').filter({hasText:'SE001'}).locator('.image-fallback')).toBeVisible();
+  await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await expect(page.getByRole('row').filter({hasText:'ST001'}).locator('.image-fallback')).toBeVisible();
 });
 
 test('E2E-21 | FR-01 Phiên hết hạn không được lưu biểu mẫu đang mở',async({page})=>{
   await login(page);await nav(page,'Khách hàng');await page.getByRole('button',{name:'Thêm khách hàng',exact:true}).click();
   await page.getByLabel('Họ tên *',{exact:true}).fill('Khách hết phiên');await page.getByLabel('Số điện thoại *',{exact:true}).fill('0900000009');const before=await stored(page);
-  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('chrono-session'));s.expires=Date.now()-1;localStorage.setItem('chrono-session',JSON.stringify(s));});
+  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('shoeqa-session'));s.expires=Date.now()-1;localStorage.setItem('shoeqa-session',JSON.stringify(s));});
   await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#form-error')).toContainText('hết hạn');expect(await stored(page)).toEqual(before);
   await page.reload();await expect(page.getByRole('heading',{name:'Đăng nhập cửa hàng'})).toBeVisible();
 });
 
 test('E2E-22 | FR-11 Sửa giá sản phẩm không làm đổi đơn nháp cũ',async({page})=>{
   await login(page);await draft(page);await page.locator('#edit-form').getByRole('button',{name:'Đóng',exact:true}).click();await nav(page,'Sản phẩm');
-  await page.getByRole('row').filter({hasText:'SE001'}).getByRole('button',{name:'Chỉnh sửa'}).click();await page.getByLabel('Giá bán (VND) *',{exact:true}).fill('13000000');await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
-  await nav(page,'Đơn hàng');await page.getByRole('button',{name:'Chi tiết',exact:true}).click();await page.getByRole('button',{name:'Sửa đơn',exact:true}).click();await page.getByLabel('Số lượng',{exact:true}).fill('2');await expect(page.locator('#order-total')).toContainText('25.000.000');
+  await page.getByRole('row').filter({hasText:'ST001'}).getByRole('button',{name:'Chỉnh sửa'}).click();await page.getByLabel('Giá bán (VND) *',{exact:true}).fill('1300000');await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
+  await nav(page,'Đơn hàng');await page.getByRole('button',{name:'Chi tiết',exact:true}).click();await page.getByRole('button',{name:'Sửa đơn',exact:true}).click();await page.getByLabel('Số lượng',{exact:true}).fill('2');await expect(page.locator('#order-total')).toContainText('2.500.000');
   await page.getByRole('button',{name:'Lưu đơn nháp',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();await page.getByRole('button',{name:'Chi tiết',exact:true}).click();await page.getByRole('button',{name:'Xác nhận bán',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();
-  const d=await stored(page);expect(d.products[0].price).toBe(13000000);expect(d.orders[0].items[0].price).toBe(12500000);expect(d.orders[0].total).toBe(25000000);
+  const d=await stored(page);expect(d.products[0].price).toBe(1300000);expect(d.orders[0].items[0].price).toBe(1250000);expect(d.orders[0].total).toBe(2500000);
 });
 
 test('E2E-23 | FR-08 Hủy đơn nháp không cộng thêm tồn kho',async({page})=>{
@@ -204,11 +204,11 @@ test('E2E-24 | FR-11 Ngày báo cáo ngược bị chặn, bộ lọc cũ giữ 
   const before=await page.locator('.stat').first().innerText();await page.getByLabel('Từ ngày',{exact:true}).fill('2026-11-24');await page.getByLabel('Đến ngày',{exact:true}).fill('2026-11-01');await page.getByRole('button',{name:'Áp dụng',exact:true}).click();
   await expect(page.locator('#toast')).toContainText('Ngày bắt đầu phải trước');await expect(page.locator('.stat').first()).toHaveText(before,{useInnerText:true});
   await page.getByLabel('Từ ngày',{exact:true}).fill('2000-01-01');await page.getByLabel('Đến ngày',{exact:true}).fill('2000-01-02');await page.getByRole('button',{name:'Áp dụng',exact:true}).click();await expect(page.locator('.stat').first().locator('strong')).toHaveText(/0\s*₫/);
-  await page.getByRole('button',{name:'Toàn bộ',exact:true}).click();await expect(page.locator('.stat').first().locator('strong')).toContainText('12.500.000');
+  await page.getByRole('button',{name:'Toàn bộ',exact:true}).click();await expect(page.locator('.stat').first().locator('strong')).toContainText('1.250.000');
 });
 
 test('E2E-25 | FR-03 Ảnh quá lớn và ảnh giả không được lưu',async({page})=>{
-  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'SE001'}).getByRole('button',{name:'Chỉnh sửa'}).click();const before=await stored(page);
+  await login(page);await nav(page,'Sản phẩm');await page.getByRole('row').filter({hasText:'ST001'}).getByRole('button',{name:'Chỉnh sửa'}).click();const before=await stored(page);
   await page.locator('#product-image-file').setInputFiles({name:'large.png',mimeType:'image/png',buffer:Buffer.alloc(300*1024+1)});await expect(page.locator('#form-error')).toContainText('tối đa 300 KB');
   await page.locator('#product-image-file').setInputFiles({name:'fake.png',mimeType:'image/png',buffer:Buffer.from('not an image')});await expect(page.locator('#form-error')).not.toHaveText('');await expect(page.getByRole('button',{name:'Lưu thay đổi',exact:true})).toBeEnabled();await expect(page.locator('#product-image-preview img')).toHaveCount(0);expect(await stored(page)).toEqual(before);
 });
@@ -216,7 +216,7 @@ test('E2E-25 | FR-03 Ảnh quá lớn và ảnh giả không được lưu',asyn
 test('E2E-26 | NFR-02 Lỗi quota không ghi dở dữ liệu và cho thử lại',async({page})=>{
   await login(page);await nav(page,'Khách hàng');await page.getByRole('button',{name:'Thêm khách hàng',exact:true}).click();await page.getByLabel('Họ tên *',{exact:true}).fill('Khách quota');await page.getByLabel('Số điện thoại *',{exact:true}).fill('0900000009');const before=await stored(page);
   // Mô phỏng lỗi ghi của Storage API, không lấp đầy bộ nhớ trình duyệt thật.
-  await page.evaluate(()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='chrono-watch-v1')throw new DOMException('Test quota','QuotaExceededError');return window.originalSetItem.call(this,key,value);};});
+  await page.evaluate(()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='shoeqa-shop-v1')throw new DOMException('Test quota','QuotaExceededError');return window.originalSetItem.call(this,key,value);};});
   await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#form-error')).toContainText('Bộ nhớ trình duyệt đã đầy');expect(await stored(page)).toEqual(before);await expect(page.getByLabel('Họ tên *',{exact:true})).toHaveValue('Khách quota');
   await page.evaluate(()=>{Storage.prototype.setItem=window.originalSetItem;});await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await expect(page.locator('#modal')).not.toBeVisible();expect((await stored(page)).customers).toHaveLength(3);
 });

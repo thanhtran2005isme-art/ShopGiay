@@ -22,7 +22,7 @@ beforeEach(() => {
   globalThis.localStorage.setItem(S.KEY, JSON.stringify(S.seed()));
 });
 
-test('WatchStore.checkoutOrder tạo đơn nháp chưa trừ tồn kho và chống gửi lặp bằng idempotencyKey', () => {
+test('ShoeStore.checkoutOrder tạo đơn nháp chưa trừ tồn kho và chống gửi lặp bằng idempotencyKey', () => {
   const db = S.seed();
   const payload = {
     customerAccountId: 'ca_1',
@@ -37,7 +37,7 @@ test('WatchStore.checkoutOrder tạo đơn nháp chưa trừ tồn kho và chố
   const first = S.checkoutOrder(db, payload);
   assert.equal(first.duplicate, false);
   assert.equal(first.order.status, 'draft');
-  assert.equal(first.order.total, 25000000);
+  assert.equal(first.order.total, 2500000);
   assert.equal(first.order.customerAccountId, 'ca_1');
   assert.equal(db.products[0].stock, 8);
 
@@ -53,7 +53,7 @@ test('WatchStore.checkoutOrder tạo đơn nháp chưa trừ tồn kho và chố
   assert.equal(restored.orders[0].customerAccountId, 'ca_1');
 });
 
-test('WatchStore.checkoutOrder phát hiện thay đổi giá và chặn sản phẩm hết hàng/ngừng bán', () => {
+test('ShoeStore.checkoutOrder phát hiện thay đổi giá và chặn sản phẩm hết hàng/ngừng bán', () => {
   const db = S.seed();
   assert.throws(
     () => S.checkoutOrder(db, {
@@ -87,18 +87,18 @@ test('Giỏ hàng không tin giá bị sửa trong localStorage và cảnh báo 
   globalThis.localStorage.setItem(SF.KEYS.cart, JSON.stringify(rawCart));
 
   const resolved1 = SF.getResolvedCart();
-  assert.equal(resolved1.lines[0].livePrice, 12500000);
-  assert.equal(resolved1.validTotal, 25000000);
+  assert.equal(resolved1.lines[0].livePrice, 1250000);
+  assert.equal(resolved1.validTotal, 2500000);
 
-  // Admin đổi giá p1 trong chrono-watch-v1
+  // Admin đổi giá p1 trong shoeqa-shop-v1
   const db = JSON.parse(globalThis.localStorage.getItem(S.KEY));
-  db.products[0].price = 13500000;
+  db.products[0].price = 1350000;
   globalThis.localStorage.setItem(S.KEY, JSON.stringify(db));
 
   const resolved2 = SF.getResolvedCart();
   assert.equal(resolved2.hasPriceChanges, true);
-  assert.equal(resolved2.lines[0].livePrice, 13500000);
-  assert.equal(resolved2.validTotal, 27000000);
+  assert.equal(resolved2.lines[0].livePrice, 1350000);
+  assert.equal(resolved2.validTotal, 2700000);
 });
 
 test('Đăng ký, đăng nhập khách tách biệt với admin/staff và cô lập đơn giữa hai tài khoản', async () => {
@@ -120,7 +120,7 @@ test('Đăng ký, đăng nhập khách tách biệt với admin/staff và cô l�
   SF.addToCart('p1', 1);
   const { order: orderA } = await SF.placeOrder({
     name: 'Khách A', phone: '0901111111', email: 'a@example.com', address: 'Địa chỉ mẫu A'
-  }, { p1: 12500000 }, 'idem-a');
+  }, { p1: 1250000 }, 'idem-a');
   assert.equal(SF.canViewOrder(orderA), true);
 
   // Đăng ký tài khoản B: không được thấy đơn của A
@@ -168,8 +168,8 @@ test('Giá và tổng tiền đơn lấy từ dữ liệu cửa hàng, không t�
     name: 'An', phone: '0901234567', email: 'an@example.com', address: 'Địa chỉ mẫu 01',
     lines: [{ productId: 'p1', quantity: 2, price: 1 }, { productId: 'p6', quantity: 1, price: 1 }]
   });
-  assert.equal(res.order.items[0].price, 12500000);
-  assert.equal(res.order.total, 2 * 12500000 + 1250000);
+  assert.equal(res.order.items[0].price, 1250000);
+  assert.equal(res.order.total, 2 * 1250000 + 125000);
 });
 
 test('Số lượng đặt hàng sai (thập phân, âm, 0, chữ, quá lớn) bị từ chối và không tạo đơn', () => {
@@ -220,6 +220,6 @@ test('Giữ giá lịch sử khi quản lý đổi giá sản phẩm', () => {
     lines: [{ productId: 'p1', quantity: 1 }]
   }).order;
   S.product(db, 'u1', { ...db.products[0], price: 99000000 }, 'p1');
-  assert.equal(db.orders.find(x => x.id === o.id).items[0].price, 12500000);
-  assert.equal(db.orders.find(x => x.id === o.id).total, 12500000);
+  assert.equal(db.orders.find(x => x.id === o.id).items[0].price, 1250000);
+  assert.equal(db.orders.find(x => x.id === o.id).total, 1250000);
 });

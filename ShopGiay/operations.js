@@ -1,4 +1,4 @@
-/* Nghiệp vụ mở rộng AUREL - dữ liệu mô phỏng, không có API. */
+/* Nghiệp vụ mở rộng SHOPGIAY - dữ liệu mô phỏng, không có API. */
 function createOperations(S){
   const kinds=["suppliers","receipts","payments","deliveries","warranties","returns"];
   const states={suppliers:["active","inactive"],receipts:["draft","received","cancelled"],payments:["pending","paid","refunded"],deliveries:["pending","shipping","delivered","failed"],warranties:["active","processing","completed","expired"],returns:["pending","approved","rejected","completed"]};
@@ -63,4 +63,4 @@ function createOperations(S){
   }
   return {kinds,states,transitions,rows,find,save,change};
 }
-if(typeof module!=='undefined')module.exports=createOperations;else window.WatchOperations=createOperations(window.WatchStore);
+if(typeof module!=='undefined')module.exports=createOperations;else window.WatchOperations=createOperations(window.ShoeStore);
