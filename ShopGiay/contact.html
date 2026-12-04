@@ -93,18 +93,32 @@
         form.elements.phone.value = current.phone;
       }
 
-      function renderMessages() {
-        const list = SF.readContactMessages();
+      const statusLabel=s=>({open:'Chờ xử lý',answered:'Đã phản hồi',closed:'Đã đóng'})[s]||'Chờ xử lý';
+      let selectedContact=SF.getParam('id');
+      async function showThread(id){
+        selectedContact=String(id);
+        const host=listBox.querySelector('#support-thread');if(!host)return;
+        try{const c=await ShopApi.request('GET','/api/customer/contacts/'+id,undefined,'customer');if(selectedContact!==String(id)||!host.isConnected)return;
+          host.innerHTML=`<h3>${SF.esc(c.subject)}</h3><p class="field-hint">${statusLabel(c.status)}</p><div class="support-thread"><article class="spec-item"><strong>Bạn</strong><p>${SF.esc(c.message)}</p></article>${c.replies.map(r=>`<article class="spec-item"><strong>${r.authorType==='staff'?'SHOPGIAY':'Bạn'}</strong><small>${SF.esc(SF.formatDate(r.createdAt))}</small><p>${SF.esc(r.message)}</p></article>`).join('')}</div>${c.status==='closed'?'<p>Yêu cầu đã đóng. Nếu cần hỗ trợ thêm, hãy gửi yêu cầu mới.</p>':'<form id="support-reply" class="form-stack"><label class="field-group">Phản hồi<textarea name="message" required maxlength="1000" rows="3"></textarea></label><p id="support-error" class="form-error" role="alert"></p><button type="submit" class="button secondary small">Gửi phản hồi</button></form>'}`;
+          const f=host.querySelector('#support-reply');if(f)f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');if(btn.disabled)return;btn.disabled=true;try{await ShopApi.request('POST','/api/customer/contacts/'+id+'/replies',{message:f.elements.message.value},'customer');await renderMessages();}catch(err){f.querySelector('#support-error').textContent=err.message;btn.disabled=false;}};
+        }catch(e){host.textContent=e.message;}
+      }
+      async function renderMessages() {
+        if(!current){listBox.textContent='Đăng nhập để xem yêu cầu hỗ trợ.';return;}
+        let list;try{list=await ShopApi.request('GET','/api/customer/contacts',undefined,'customer');}catch(e){listBox.textContent=e.message;return;}
         if (!list.length) {
           listBox.innerHTML = '<p class="field-hint">Chưa có yêu cầu nào trong tài khoản.</p>';
           return;
         }
-        listBox.innerHTML = list.slice(0, 5).map(m => `
+        listBox.innerHTML = list.map(m => `
           <div class="spec-item" style="margin-bottom:10px;background:#fff">
-            <small>${SF.esc(SF.formatDate(m.createdAt))} · ${SF.esc(m.subject)}</small>
+            <small>${SF.esc(SF.formatDate(m.createdAt))} · ${statusLabel(m.status)}</small><strong>${SF.esc(m.subject)}</strong>
             <strong>${SF.esc(m.name)} (${SF.esc(m.email)})</strong>
             <p style="font-size:13px;color:var(--muted);margin:6px 0 0">${SF.esc(m.message)}</p>
-          </div>`).join('');
+            <button type="button" class="button secondary small" data-support-id="${m.id}">Xem trao đổi</button>
+          </div>`).join('')+'<div class="aftersales-panel" id="support-thread"></div>';
+        listBox.querySelectorAll('[data-support-id]').forEach(b=>b.onclick=()=>showThread(b.dataset.supportId));
+        if(selectedContact&&/^\d+$/.test(selectedContact))await showThread(selectedContact);
       }
 
       form.addEventListener('submit', async e => {
@@ -122,7 +136,7 @@
           form.elements.subject.value = '';
           form.elements.message.value = '';
           successBox.innerHTML = `<div class="notice success" data-testid="contact-success-notice"><strong>Đã gửi yêu cầu thành công (${SF.esc(saved.id)})!</strong> Cảm ơn bạn đã liên hệ SHOPGIAY.</div>`;
-          renderMessages();
+          selectedContact=String(saved.id);await renderMessages();
         } catch (err) {
           SF.setFieldErrors(form, err.fields || {});successBox.textContent=err.message;
         }finally{submit.disabled=false;}

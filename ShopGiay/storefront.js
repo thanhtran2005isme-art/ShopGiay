@@ -745,6 +745,7 @@
             </button>
           </form>` : ''}
           <div class="header-actions">
+            <a class="header-action notification-link" href="account.html#notifications" data-testid="header-notifications-link" aria-label="Thông báo" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0v6l-2 3h16l-2-3V8M10 20h4"/></svg><span class="count-pill" data-unread hidden>0</span></a>
             <a class="header-action${active === 'wishlist' ? ' active' : ''}" href="wishlist.html" data-testid="header-wishlist-link" aria-label="Yêu thích">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.3-9.3C1.4 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.4 0 5.6 3.3 4.3 6.7-1.8 4.5-9.3 9.3-9.3 9.3z"/></svg>
               <span class="action-label">Yêu thích</span>
@@ -824,6 +825,7 @@
     document.querySelectorAll('[data-testid="header-account-link"]').forEach(el => {
       el.setAttribute('href', customer ? 'account.html' : 'login.html');
     });
+    document.querySelectorAll('[data-testid="header-notifications-link"]').forEach(el=>{el.hidden=!customer;const badge=el.querySelector('[data-unread]');if(customer&&window.ShopApi){window.ShopApi.request('GET','/api/customer/notifications/count',undefined,'customer').then(x=>{if(el.isConnected){badge.textContent=x.unread;badge.hidden=!x.unread;}}).catch(()=>{badge.hidden=true;});}else badge.hidden=true;});
     document.querySelectorAll('[data-testid="header-account-label"]').forEach(el => {
       el.textContent = customer ? customer.name.split(/\s+/).slice(-1)[0] : 'Đăng nhập';
     });

@@ -18,6 +18,7 @@
     <div id="product-root" aria-live="polite">
       <p class="notice">Đang tải thông tin sản phẩm…</p>
     </div>
+    <section id="product-reviews" class="surface aftersales-panel" hidden aria-label="Đánh giá sản phẩm"></section>
     <section id="related-section" class="related-section" hidden aria-labelledby="related-heading">
       <h2 id="related-heading">Sản phẩm liên quan</h2>
       <div id="related-grid" class="cards-grid"></div>
@@ -205,6 +206,19 @@
           : 'Đã bỏ sản phẩm khỏi danh sách yêu thích.');
       });
 
+      const reviewHost=document.getElementById('product-reviews');
+      async function showReviews(page=1){
+        reviewHost.hidden=false;
+        try{
+          const data=await ShopApi.request('GET','/api/products/'+product.id+'/reviews?page='+page);
+          const own=SF.getCurrentCustomer()?await ShopApi.request('GET','/api/customer/reviews/'+product.id,undefined,'customer'):null;
+          reviewHost.innerHTML=`<h2>Đánh giá sản phẩm</h2><div class="review-summary"><strong>${data.total?Number(data.average).toFixed(1)+'/5':'Chưa có đánh giá'}</strong><span>${data.total} nhận xét</span></div><div class="review-list">${data.items.map(r=>`<article class="review-card"><strong>Khách đã mua hàng</strong><div class="review-stars" aria-label="${r.rating} trên 5 sao">${'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)}</div><small>${SF.esc(SF.formatDate(r.createdAt))}</small><p>${SF.esc(r.comment)}</p></article>`).join('')}</div>${data.total>20?`<div class="detail-actions"><button class="button secondary small" id="review-prev" ${page===1?'disabled':''}>Trước</button><span>Trang ${page}</span><button class="button secondary small" id="review-next" ${page*20>=data.total?'disabled':''}>Sau</button></div>`:''}${own?.eligible?`<form class="form-stack review-form" id="review-form"><h3>${own.review?'Sửa đánh giá của bạn':'Viết đánh giá'}</h3>${own.review&&!own.review.visible?'<p class="field-hint">Đánh giá của bạn đang được ẩn.</p>':''}<label class="field-group">Chấm điểm<select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}" ${own.review?.rating===n?'selected':''}>${n} sao</option>`).join('')}</select></label><label class="field-group">Nhận xét<textarea name="comment" maxlength="1000" rows="4">${SF.esc(own.review?.comment||'')}</textarea></label><p id="review-error" class="form-error" role="alert"></p><button class="button" type="submit">Lưu đánh giá</button></form>`:own?'<p class="field-hint">Bạn có thể đánh giá sau khi nhận sản phẩm.</p>':'<p class="field-hint"><a href="login.html">Đăng nhập</a> để đánh giá sản phẩm đã nhận.</p>'}`;
+          reviewHost.querySelector('#review-prev')?.addEventListener('click',()=>showReviews(page-1));
+          reviewHost.querySelector('#review-next')?.addEventListener('click',()=>showReviews(page+1));
+          const form=reviewHost.querySelector('#review-form');if(form)form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');if(b.disabled)return;b.disabled=true;try{await ShopApi.request('PUT','/api/customer/reviews/'+product.id,{rating:Number(form.elements.rating.value),comment:form.elements.comment.value},'customer');await showReviews();}catch(err){form.querySelector('#review-error').textContent=err.message;b.disabled=false;}};
+        }catch(err){reviewHost.innerHTML='<h2>Đánh giá sản phẩm</h2><p class="field-hint">Chưa thể tải đánh giá. Vui lòng thử lại sau.</p>';}
+      }
+      showReviews();
       // Sản phẩm liên quan (cùng thương hiệu hoặc cùng loại, đang kinh doanh)
       const related = db.products
         .filter(p => p.active && p.id !== product.id && (p.brand === product.brand || p.type === product.type))
