@@ -717,7 +717,7 @@
         <div class="wrap announcement-inner">
           <span>SHOPGIAY · Tự tin trên từng bước chân</span>
           <span class="announcement-links">
-            <a href="index.html" data-testid="admin-portal-link">Quản lý cửa hàng</a>
+            <a href="orders.html">Theo dõi đơn hàng</a><a href="contact.html">Hỗ trợ</a>
             
           </span>
         </div>
@@ -794,15 +794,14 @@
             <a href="wishlist.html">Danh sách yêu thích</a>
           </div>
           <div>
-            <strong>Quản trị</strong>
-            <a href="index.html">Quản lý cửa hàng</a>
-            
-            
-            <a href="docs/ASSETS.md">Nguồn ảnh &amp; nhận diện</a>
+            <strong>Hỗ trợ khách hàng</strong>
+            <a href="contact.html">Liên hệ tư vấn</a>
+            <a href="orders.html">Theo dõi đơn hàng</a>
+            <a href="contact.html">Đổi trả &amp; bảo hành</a>
           </div>
         </div>
         <div class="wrap copyright">
-          <span>© SHOPGIAY · Cửa hàng giày mô phỏng</span>
+          <span>© SHOPGIAY · Footwear &amp; Style</span>
           <a href="about.html">Giới thiệu cửa hàng</a>
         </div>
       </footer>
@@ -831,8 +830,8 @@
   }
 
   function bindGlobalImageFallback() {
-    if (typeof document === 'undefined' || document._aurelImgFallbackBound) return;
-    document._aurelImgFallbackBound = true;
+    if (typeof document === 'undefined' || document._shopgiayImgFallbackBound) return;
+    document._shopgiayImgFallbackBound = true;
     document.addEventListener('error', e => {
       const img = e.target;
       if (img && img.tagName === 'IMG' && img.dataset && img.dataset.fallback) {
@@ -866,8 +865,8 @@
     syncHeaderCounts();
     bindGlobalImageFallback();
 
-    if (!window._aurelShellBound) {
-      window._aurelShellBound = true;
+    if (!window._shopgiayShellBound) {
+      window._shopgiayShellBound = true;
       window.addEventListener('shopgiay:state-change', syncHeaderCounts);
       window.addEventListener('storage', e => {
         if ([KEYS.cart, KEYS.wishlist, KEYS.session, KEYS.accounts].includes(e.key)) {
@@ -883,7 +882,7 @@
     host.innerHTML = `
       <div class="empty-state" data-testid="store-data-error" role="alert">
         <h2>Không thể đọc dữ liệu cửa hàng</h2>
-        <p>Không thể tải dữ liệu từ Backend C#. Kiểm tra API và cơ sở dữ liệu rồi tải lại trang.</p>
+        <p>Cửa hàng tạm thời không thể tải thông tin. Vui lòng thử lại sau.</p>
         <div class="actions">
           <a class="button" href="home.html">Về trang chủ</a>
           <a class="button secondary" href="index.html">Mở trang quản lý</a>
@@ -929,7 +928,7 @@
     getCurrentCustomer=()=>account;
     getCustomerSession=()=>account?{accountId:account.id,email:account.email}:null;
     loginCustomer=async x=>{await A.login(role,x.email,x.password);await refresh();return account;};
-    registerCustomer=async x=>{if(x.password!==x.confirmPassword)throw Error('Mật khẩu xác nhận không khớp.');if(RESERVED_ADMIN_PASSWORDS.has(x.password))throw Error('Không dùng mật khẩu demo quản trị.');await A.request('POST','/api/auth/register',x);return loginCustomer(x);};
+    registerCustomer=async x=>{if(x.password!==x.confirmPassword)throw Error('Mật khẩu xác nhận không khớp.');if(RESERVED_ADMIN_PASSWORDS.has(x.password))throw Error('Vui lòng chọn mật khẩu khác.');await A.request('POST','/api/auth/register',x);return loginCustomer(x);};
     logoutCustomer=async()=>{try{await A.logout(role);}finally{account=null;cart=[];wishes=[];messages=[];model.orders=[];model.customers=[];emitStateChange('session');}};
     updateCustomerProfile=async x=>{requireCustomer();await call('PUT','profile',x);await refreshAccount();emitStateChange('session');return account;};
     readCart=()=>({version:1,items:cart});

@@ -91,10 +91,10 @@
             <h1 data-testid="product-name">${SF.esc(product.name)}</h1>
             <div class="detail-price" data-testid="product-price">${SF.money(product.price)}</div>
             <p class="detail-stock ${canBuy ? 'in-stock' : 'sold-out'}" data-testid="product-stock">
-              ${!product.active ? 'Ngừng kinh doanh' : product.stock > 0 ? `Còn ${product.stock} chiếc trong kho` : 'Hết hàng (0 chiếc)'}
+              ${!product.active ? 'Ngừng kinh doanh' : product.stock > 0 ? `Còn ${product.stock} đôi trong kho` : 'Hết hàng (0 đôi)'}
             </p>
             <div class="detail-desc">
-              <p>${SF.esc(product.description || 'Thiết kế giày nằm trong danh mục thực hành của cửa hàng SHOPGIAY.')}</p>
+              <p>${SF.esc(product.description || 'Khám phá thiết kế và lựa chọn đôi giày phù hợp với phong cách của bạn.')}</p>
             </div>
             <div class="spec-list">
               <div class="spec-item"><small>Thương hiệu</small><strong>${SF.esc(product.brand)}</strong></div>
@@ -110,7 +110,7 @@
                 <input id="qty-input" data-testid="qty-input" type="number" inputmode="numeric" min="1" max="${Math.max(1, product.stock)}" step="1" value="1" ${canBuy ? '' : 'disabled'}>
                 <button type="button" id="qty-inc" aria-label="Tăng số lượng" ${canBuy ? '' : 'disabled'}>+</button>
               </div>
-              ${canBuy ? `<span class="field-hint">Tối đa ${product.stock} chiếc</span>` : ''}
+              ${canBuy ? `<span class="field-hint">Tối đa ${product.stock} đôi</span>` : ''}
             </div>
 
             <div class="detail-actions">
@@ -123,7 +123,6 @@
             </div>
 
             <div id="action-feedback" role="status" aria-live="polite"></div>
-            <p class="field-hint" style="margin-top:16px">Giá và tồn kho đối chiếu trực tiếp từ dữ liệu cửa hàng từ Backend C# và MySQL.</p>
           </div>
         </div>
       `;
@@ -166,7 +165,7 @@
         try {
           if(product.hasVariants&&!selectedVariant)throw Error('Vui lòng chọn size và màu sắc.');
           const res = await SF.addToCart(product.id, num, selectedVariant);
-          showFeedback('success', `Đã thêm <strong>${num}</strong> chiếc vào giỏ (hiện có ${res.quantity} chiếc mẫu này trong giỏ). <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Xem giỏ hàng →</a>`);
+          showFeedback('success', `Đã thêm <strong>${num}</strong> đôi vào giỏ (hiện có ${res.quantity} đôi mẫu này trong giỏ). <a href="cart.html" style="text-decoration:underline;font-weight:600;margin-left:6px">Xem giỏ hàng →</a>`);
         } catch (err) {
           showFeedback('error', SF.esc(err.message));
         }

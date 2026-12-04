@@ -8,7 +8,7 @@ async function request(method,path,data,role){
  const token=role&&get(role);
  if(role&&!token)throw Object.assign(new Error('Vui lòng đăng nhập.'),{status:401});
  let response;
- try{response=await fetch('http://'+location.hostname+':5000'+path,{method,cache:'no-store',headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)});}catch(e){throw new Error('Không thể kết nối Backend C# (cổng 5000). Kiểm tra server rồi thử lại.');}
+ try{response=await fetch('http://'+location.hostname+':5000'+path,{method,cache:'no-store',headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)});}catch(e){throw new Error('Không thể kết nối cửa hàng. Vui lòng thử lại sau.');}
  const raw=await response.text();let body=null;try{body=raw?JSON.parse(raw):null}catch{body=null}
  if(!response.ok){if(response.status===401&&role)set(role,null);const e=new Error(body?.title||body?.detail||({401:'Phiên đăng nhập không hợp lệ.',403:'Không có quyền.',404:'Không tìm thấy dữ liệu.',409:'Dữ liệu xung đột.',429:'Quá nhiều yêu cầu. Thử lại sau.'}[response.status])||'HTTP '+response.status);e.status=response.status;e.fields=body?.errors;throw e;}
  return body;

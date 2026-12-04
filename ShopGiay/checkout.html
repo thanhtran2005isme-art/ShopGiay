@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Đặt hàng mô phỏng tại SHOPGIAY — kiểm tra tồn kho và tạo đơn nháp liên thông trang quản lý.">
+  <meta name="description" content="Đặt hàng và cung cấp thông tin nhận hàng tại SHOPGIAY.">
   <meta name="theme-color" content="#a74420"><title>Đặt hàng | SHOPGIAY</title>
   <link rel="stylesheet" href="storefront.css">
   <script defer src="store.js"></script><script defer src="api-client.js"></script><script defer src="storefront.js"></script>
@@ -18,7 +18,7 @@
     <div class="page-head">
       <div>
         <h1>Thông tin đặt hàng</h1>
-        <p>Đặt hàng mô phỏng phục vụ đồ án. Đơn mới tạo ở trạng thái <strong>Nháp</strong> (chưa trừ tồn kho) cho đến khi cửa hàng xác nhận.</p>
+        <p>Kiểm tra thông tin người nhận và sản phẩm trước khi đặt hàng. Cửa hàng sẽ tiếp nhận và xác nhận đơn của bạn.</p>
       </div>
       <a class="button secondary small" href="cart.html">← Quay lại giỏ hàng</a>
     </div>
@@ -46,7 +46,7 @@
           root.innerHTML = `
             <div class="empty-state" data-testid="checkout-empty">
               <h2>Không có sản phẩm để đặt hàng</h2>
-              <p>Giỏ hàng của bạn hiện đang trống. Hãy chọn giày trước khi thanh toán mô phỏng.</p>
+              <p>Giỏ hàng của bạn hiện đang trống. Hãy chọn giày trước khi đặt hàng.</p>
               <div class="actions">
                 <a class="button" href="home.html#san-pham">Khám phá bộ sưu tập</a>
                 <a class="button secondary" href="orders.html">Xem đơn hàng</a>
@@ -79,9 +79,7 @@
           note: ''
         };
 
-        const authBar = customer
-          ? `<div class="notice success" data-testid="checkout-customer-mode">Đang đặt hàng bằng tài khoản khách: <strong>${SF.esc(customer.name)}</strong> (${SF.esc(customer.email)}). Đơn hàng sẽ tự động liên kết vào lịch sử tài khoản của bạn.</div>`
-          : `<div class="notice" data-testid="checkout-guest-mode">Bạn đang đặt hàng với tư cách <strong>Khách vãng lai</strong>. <a href="login.html?next=checkout.html" style="text-decoration:underline;font-weight:600;color:var(--jade)">Đăng nhập tài khoản khách</a> để lưu lịch sử đơn hàng lâu dài.</div>`;
+        const authBar = customer ? `<div class="notice success" data-testid="checkout-customer-mode">Đặt hàng bằng tài khoản <strong>${SF.esc(customer.name)}</strong>. Bạn có thể theo dõi đơn trong tài khoản.</div>` : '';
 
         const alertHtml = topAlert
           ? `<div class="notice ${topAlert.type}" role="alert" data-testid="checkout-alert">${SF.esc(topAlert.message)}</div>`
@@ -124,7 +122,7 @@
                 </div>
                 <div class="field-group">
                   <label for="co-address">Địa chỉ nhận hàng *</label>
-                  <input id="co-address" name="address" type="text" required maxlength="300" autocomplete="street-address" value="${SF.esc(vals.address)}" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố (dữ liệu mẫu)" aria-describedby="err-address">
+                  <input id="co-address" name="address" type="text" required maxlength="300" autocomplete="street-address" value="${SF.esc(vals.address)}" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố" aria-describedby="err-address">
                   <p id="err-address" class="field-error" data-error-for="address" role="alert"></p>
                 </div>
                 <div class="field-group">
@@ -133,7 +131,7 @@
                   <p id="err-note" class="field-error" data-error-for="note" role="alert"></p>
                 </div>
                 <div class="notice" style="margin:4px 0">
-                  <strong>Thông tin thanh toán:</strong> Website không thu thập số thẻ ngân hàng, ví điện tử hay thực hiện thanh toán thật. Không có phí vận chuyển, thuế hoặc mã giảm giá tự động.
+                  <strong>Thông tin thanh toán:</strong> Bạn chưa cần thanh toán trực tuyến khi đặt hàng. Cửa hàng sẽ xác nhận thông tin thanh toán và giao hàng.
                 </div>
                 <p id="checkout-form-error" class="form-error" role="alert" data-testid="checkout-error"></p>
                 <div>
@@ -151,7 +149,7 @@
                 <span>${resolved.totalCount} sản phẩm</span>
               </div>
               <div class="summary-row">
-                <span>Phí vận chuyển / thuế / giảm giá</span>
+                <span>Phí và điều chỉnh đơn hàng</span>
                 <span>Không áp dụng</span>
               </div>
               <div class="summary-row total">
@@ -211,7 +209,7 @@
               return;
             }
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Xác nhận đặt hàng (Mô phỏng)';
+            submitBtn.textContent = 'Xác nhận đặt hàng';
             formErr.textContent = err.message || 'Không thể đặt hàng. Vui lòng thử lại.';
           }
         });

@@ -16,12 +16,8 @@
     <div class="page-head">
       <div>
         <h1>Liên hệ SHOPGIAY</h1>
-        <p>Gửi yêu cầu hỗ trợ về sản phẩm, đơn hàng và các thông tin liên quan. Đăng nhập tài khoản khách để gửi yêu cầu.</p>
+        <p>Chúng tôi luôn sẵn sàng tiếp nhận câu hỏi về sản phẩm, đơn hàng và dịch vụ sau mua.</p>
       </div>
-    </div>
-
-    <div class="notice warn" data-testid="contact-simulation-notice">
-      <strong>Lưu ý quan trọng:</strong> SHOPGIAY là website đồ án thực hành không có máy chủ gửi thư hay doanh nghiệp vận hành thật. Mọi yêu cầu được lưu vào cơ sở dữ liệu của hệ thống local; chưa gửi email hoặc kết nối doanh nghiệp thật.
     </div>
 
     <div class="split-layout">
@@ -31,7 +27,7 @@
         <form inert aria-busy="true" id="contact-form" class="form-stack" novalidate data-testid="contact-form">
           <div class="field-group">
             <label for="ct-name">Họ và tên *</label>
-            <input id="ct-name" name="name" type="text" required maxlength="100" placeholder="Nhập họ tên người gửi (dữ liệu thử)" aria-describedby="err-name">
+            <input id="ct-name" name="name" type="text" required maxlength="100" placeholder="Nhập họ tên người gửi" aria-describedby="err-name">
             <p id="err-name" class="field-error" data-error-for="name" role="alert"></p>
           </div>
           <div class="form-row-2">
@@ -67,15 +63,13 @@
 
       <aside class="surface-soft">
         <h2 style="font-size:28px;margin-bottom:10px">Thông tin hỗ trợ</h2>
-        <p class="field-hint" style="margin-bottom:14px">
-          Website SHOPGIAY không sử dụng địa chỉ cửa hàng, số hotline doanh nghiệp hay chính sách bảo hành giả lập.
-        </p>
-        <div class="spec-list" style="grid-template-columns:1fr;margin-bottom:20px">
-          <div class="spec-item"><small>Tên dự án</small><strong>SHOPGIAY — Cửa hàng giày</strong></div>
-          <div class="spec-item"><small>Môi trường</small><strong>HTML · C# Web API · MySQL</strong></div>
-          <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>MySQL · contact_messages</code></strong></div>
+        <p class="field-hint" style="margin-bottom:18px">Bạn cần tư vấn chọn giày, kiểm tra đơn hàng hoặc hỗ trợ sau khi mua? Hãy gửi yêu cầu để cửa hàng tiếp nhận.</p>
+        <div class="spec-list" style="grid-template-columns:1fr;margin-bottom:22px">
+          <div class="spec-item"><small>Tư vấn mua hàng</small><strong>Chọn size và màu sắc phù hợp</strong><p class="field-hint">Tìm hiểu sản phẩm, kích cỡ và tình trạng còn hàng.</p><a class="text-link" href="home.html#san-pham">Xem bộ sưu tập</a></div>
+          <div class="spec-item"><small>Hỗ trợ đơn hàng</small><strong>Theo dõi đơn hàng của bạn</strong><p class="field-hint">Kiểm tra tình trạng xử lý hoặc gửi yêu cầu liên quan đến đơn đã đặt.</p><a class="text-link" href="orders.html">Xem đơn hàng</a></div>
+          <div class="spec-item"><small>Hỗ trợ sau mua</small><strong>Đổi trả và bảo hành</strong><p class="field-hint">Cung cấp mã đơn hàng, sản phẩm và nội dung cần hỗ trợ trong biểu mẫu.</p></div>
         </div>
-        <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trong hệ thống</h3>
+        <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu của bạn</h3>
         <div id="saved-messages" data-testid="saved-contact-messages"></div>
       </aside>
     </div>
@@ -127,7 +121,7 @@
           SF.setFieldErrors(form, {});
           form.elements.subject.value = '';
           form.elements.message.value = '';
-          successBox.innerHTML = `<div class="notice success" data-testid="contact-success-notice"><strong>Đã ghi nhận yêu cầu (${SF.esc(saved.id)})!</strong> Yêu cầu đã lưu vào hệ thống.</div>`;
+          successBox.innerHTML = `<div class="notice success" data-testid="contact-success-notice"><strong>Đã gửi yêu cầu thành công (${SF.esc(saved.id)})!</strong> Cảm ơn bạn đã liên hệ SHOPGIAY.</div>`;
           renderMessages();
         } catch (err) {
           SF.setFieldErrors(form, err.fields || {});successBox.textContent=err.message;

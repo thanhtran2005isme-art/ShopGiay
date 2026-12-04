@@ -16,12 +16,9 @@
     <div class="page-head">
       <div>
         <h1>Đơn hàng của bạn</h1>
-        <p>Theo dõi trạng thái xử lý từ cửa hàng (Nháp → Đã xác nhận / Đã hủy) với đơn giá lịch sử được giữ nguyên.</p>
+        <p>Theo dõi đơn đã đặt, tình trạng xác nhận và xem lại thông tin mua hàng.</p>
       </div>
       <a class="button secondary small" href="home.html#san-pham">Khám phá bộ sưu tập</a>
-    </div>
-    <div class="notice" data-testid="local-access-limit-note">
-      <strong>Quyền truy cập:</strong> Backend chỉ trả đơn thuộc tài khoản đã đăng nhập.
     </div>
     <div id="orders-root" aria-live="polite">
       <p class="notice">Đang tải danh sách đơn hàng…</p>
@@ -58,7 +55,7 @@
                     <tr data-testid="order-row-${SF.esc(o.code)}">
                       <td><a class="order-code-link" href="order-detail.html?id=${encodeURIComponent(o.id)}" aria-label="Xem đơn ${SF.esc(o.code)}"><strong>${SF.esc(o.code)}</strong></a></td>
                       <td>${SF.esc(SF.formatDate(o.createdAt))}</td>
-                      <td>${SF.esc(o.items[0]?.name || '—')}${o.items.length > 1 ? ` và ${o.items.length - 1} mẫu khác` : ''} (${qty} chiếc)</td>
+                      <td>${SF.esc(o.items[0]?.name || '—')}${o.items.length > 1 ? ` và ${o.items.length - 1} mẫu khác` : ''} (${qty} đôi)</td>
                       <td class="num"><strong>${SF.money(o.total)}</strong></td>
                       <td><span class="status-badge ${st.cls}" data-testid="order-status-${SF.esc(o.code)}">${SF.esc(st.label)}</span></td>
                       <td><a class="btn secondary small" href="order-detail.html?id=${encodeURIComponent(o.id)}" data-testid="order-detail-link-${SF.esc(o.code)}">Xem chi tiết</a></td>
