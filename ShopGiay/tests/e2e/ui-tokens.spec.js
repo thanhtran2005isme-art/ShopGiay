@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-test('UI-TOKENS: CSS shared is served and active on storefront, admin, QA and Lab',async({page,request})=>{
+test('UI-TOKENS: CSS shared is served and active on storefront and admin',async({page,request})=>{
   const css=await request.get('/design-system.css');expect(css.status()).toBe(200);expect(css.headers()['content-type']).toContain('text/css');
   for(const width of [375,768,1024,1440]){
     await page.setViewportSize({width,height:900});
@@ -9,7 +9,7 @@ test('UI-TOKENS: CSS shared is served and active on storefront, admin, QA and La
     expect(await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Be Vietnam Pro');
     expect(await page.locator('.hero').evaluate(el=>el.getBoundingClientRect().width<innerWidth)).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    for(const url of ['/qa.html','/lab.html','/qa-portfolio.html']){
+    for(const url of ['/about.html','/contact.html','/cart.html','/login.html']){
       await page.goto(url);await page.evaluate(()=>document.fonts.ready);
       expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--sg-dark').trim())).toBe('#182638');
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' at '+width).toBe(true);

@@ -1,7 +1,5 @@
 # Hướng dẫn sử dụng ShopGiay
 
-Chạy `run.bat` ở thư mục gốc hoặc `npm start` tại ShopGiay. Mở http://127.0.0.1:5517/home.html (khách) hoặc http://127.0.0.1:5517/index.html (quản trị). Tài khoản mô phỏng: admin / Admin@123; staff / Staff@123.
+Chạy run.bat hoặc npm start. Trang khách: /home.html. Trang admin: /index.html. Tài khoản demo: admin / Admin@123, staff / Staff@123. Dữ liệu lưu trong trình duyệt, chưa có C# / MySQL.
 
-Khách có thể tìm/lọc giày, xem chi tiết, giỏ hàng, yêu thích và đặt hàng mô phỏng. Admin quản lý sản phẩm, danh mục, khách hàng, đơn hàng, tồn kho, các phân hệ nhập hàng, giao hàng, thanh toán và báo cáo. Dữ liệu hiện lưu trong trình duyệt; xuất JSON trước khi nạp demo nếu cần giữ dữ liệu. Backend C# và MySQL chưa tích hợp.
-
-Trang QA: `qa.html`; phòng thực hành: `lab.html`. Chỉ ghi kết quả sau khi thực thi trên ShopGiay.
+Khách tìm/lọc giày, xem chi tiết, giỏ hàng, yêu thích, tài khoản và đơn hàng. Admin quản lý sản phẩm, danh mục, kho, nhập hàng, nhà cung cấp, khách hàng, đơn, thanh toán, giao hàng, bảo hành, đổi trả, tài khoản và báo cáo. Xuất JSON trước khi nạp dữ liệu demo nếu cần giữ dữ liệu. Không có trang QA tích hợp; thực hiện kiểm thử bên ngoài.

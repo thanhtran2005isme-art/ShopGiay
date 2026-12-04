@@ -715,10 +715,10 @@
     return `
       <div class="announcement">
         <div class="wrap announcement-inner">
-          <span>SHOPGIAY · Tự tin trên từng bước chân · Đồ án thực hành local</span>
+          <span>SHOPGIAY · Tự tin trên từng bước chân</span>
           <span class="announcement-links">
             <a href="index.html" data-testid="admin-portal-link">Quản lý cửa hàng</a>
-            <a href="qa.html">Không gian QA</a>
+            
           </span>
         </div>
       </div>
@@ -777,7 +777,7 @@
         <div class="wrap footer-inner footer-grid-4">
           <div>
             <a class="footer-brand" href="home.html">SHOPGIAY</a>
-            <p>Đồng hành trên từng bước chân. Website cửa hàng mô phỏng phục vụ đồ án kiểm thử phần mềm (HTML/CSS/JS thuần, dữ liệu localStorage).</p>
+            <p>Đồng hành trên từng bước chân. Khám phá giày phù hợp với phong cách của bạn.</p>
           </div>
           <div>
             <strong>Khám phá</strong>
@@ -794,16 +794,16 @@
             <a href="wishlist.html">Danh sách yêu thích</a>
           </div>
           <div>
-            <strong>Quản trị &amp; QA</strong>
+            <strong>Quản trị</strong>
             <a href="index.html">Quản lý cửa hàng</a>
-            <a href="qa.html">Theo dõi kiểm thử</a>
-            <a href="lab.html">Phòng thực hành QA</a>
+            
+            
             <a href="docs/ASSETS.md">Nguồn ảnh &amp; nhận diện</a>
           </div>
         </div>
         <div class="wrap copyright">
-          <span>© SHOPGIAY · Website đồ án thực hành kiểm thử · Hình giày SVG minh họa</span>
-          <a href="about.html">Thông tin đồ án &amp; giới hạn local</a>
+          <span>© SHOPGIAY · Cửa hàng giày mô phỏng</span>
+          <a href="about.html">Giới thiệu cửa hàng</a>
         </div>
       </footer>
     `;

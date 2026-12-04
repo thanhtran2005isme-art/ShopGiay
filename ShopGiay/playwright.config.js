@@ -8,5 +8,5 @@ module.exports=defineConfig({
   expect:{timeout:5000},
   reporter:[['list'],['html',{open:'never'}]],
   use:{baseURL:'http://127.0.0.1:5517',browserName:'chromium',channel,locale:'vi-VN',timezoneId:'Asia/Ho_Chi_Minh',viewport:{width:1440,height:1000},trace:'retain-on-failure',screenshot:'only-on-failure'},
-  webServer:{command:'node scripts/test-server.cjs',url:'http://127.0.0.1:5517',reuseExistingServer:false,timeout:20000}
+  webServer:{command:'node scripts/test-server.cjs',url:'http://127.0.0.1:5517',reuseExistingServer:process.env.SHOPGIAY_REUSE_SERVER==='1',timeout:20000}
 });

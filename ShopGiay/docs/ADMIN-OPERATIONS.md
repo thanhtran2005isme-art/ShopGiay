@@ -7,7 +7,7 @@
 - Bảo hành: đơn đã xác nhận, sản phẩm thuộc đơn, serial duy nhất, thời hạn 1–60 tháng; theo dõi tình trạng.
 - Đổi trả: đơn đã xác nhận, sản phẩm, số lượng không vượt đã mua, lý do; chờ → duyệt/từ chối → hoàn tất. Không tự hoàn tiền hoặc hoàn kho; chưa thay đổi luồng hủy đơn và báo cáo cũ.
 
-Dữ liệu lưu trong operations của chrono-watch-v1. Xuất JSON hiện có bao gồm dữ liệu này; nhập JSON cũ hoặc nạp demo thay thế và xóa các hồ sơ mở rộng. Các hồ sơ có thông tin lịch sử độc lập; hủy đơn gốc không tự hủy hồ sơ mở rộng. Admin tạo/sửa/chuyển trạng thái; Staff chỉ xem. Không có backend/DB.
+Dữ liệu lưu trong operations của shoeqa-shop-v1. Xuất JSON hiện có bao gồm dữ liệu này; nhập JSON cũ hoặc nạp demo thay thế và xóa các hồ sơ mở rộng. Các hồ sơ có thông tin lịch sử độc lập; hủy đơn gốc không tự hủy hồ sơ mở rộng. Admin tạo/sửa/chuyển trạng thái; Staff chỉ xem. Không có backend/DB.
 
 ## Kiểm tra
 

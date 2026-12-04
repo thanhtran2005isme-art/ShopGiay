@@ -30,10 +30,10 @@ test('E2E-01 | FR-01 Đăng nhập admin và đăng xuất',async({page})=>{
   await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await page.reload();
   await expect(page.getByRole('heading',{name:'Đăng nhập cửa hàng'})).toBeVisible();
 });
-test('FR-01 Giữ đăng nhập khi quay lại từ QA và mở tab mới',async({page,context})=>{
+test('FR-01 Giữ đăng nhập khi quay lại từ cửa hàng và mở tab mới',async({page,context})=>{
   await login(page);
-  await page.getByRole('link',{name:'Theo dõi kiểm thử'}).click();
-  await page.getByRole('link',{name:'Tổng quan'}).click();
+  await page.locator('.sidebar a[href="home.html"]').click();
+  await page.getByTestId('admin-portal-link').click();
   await expect(page.getByRole('heading',{name:'Tổng quan cửa hàng'})).toBeVisible();
   const other=await context.newPage();await other.goto('/index.html');
   await expect(other.getByRole('heading',{name:'Tổng quan cửa hàng'})).toBeVisible();

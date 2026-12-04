@@ -1,12 +1,9 @@
 # Tổng kết kiểm thử ShopGiay
 
-Trạng thái: **Not Run — chưa nghiệm thu** sau chuyển đổi giao diện. Kết quả AUREL không áp dụng cho ShopGiay.
-
 | Phạm vi | Trạng thái |
 |---|---|
-| Kiểm thử UI Katalon | Chưa chạy |
-| Kiểm thử API JMeter | Chưa triển khai Backend |
-| Kiểm thử hiệu năng nghiệp vụ JMeter | Chưa chạy |
-| Node / Playwright kế thừa | Cần rà soát và chạy lại |
+| Katalon UI | Chưa xây dựng bộ nghiệm thu mới |
+| JMeter API | Chưa có backend |
+| JMeter hiệu năng nghiệp vụ | Chưa có backend |
 
-Ghi phiên bản commit, môi trường, thời điểm, số ca thực thi, kết quả, lỗi và bằng chứng sau từng đợt. Không lấy số liệu của dự án mẫu làm kết quả của ShopGiay.
+Node/Playwright là hồi quy kỹ thuật độc lập, không phải báo cáo Katalon/JMeter. Ghi kết quả mới sau khi thực thi thật, có phiên bản nguồn, môi trường, số ca và bằng chứng. Không dùng kết quả bài mẫu.
