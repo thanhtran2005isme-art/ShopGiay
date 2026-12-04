@@ -33,6 +33,7 @@
       SF.initShell({ activeNav: 'cart' });
 
       const root = document.getElementById('cart-root');
+      if(!SF.getCurrentCustomer()){root.innerHTML='<div class="empty-state"><h2>Đăng nhập để xem giỏ hàng</h2><a class="button" href="login.html?next=cart.html">Đăng nhập</a></div>';return;}
       const banner = document.getElementById('cart-banner');
 
       function showBanner(type, text) {

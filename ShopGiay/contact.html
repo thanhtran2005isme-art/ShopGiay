@@ -16,17 +16,17 @@
     <div class="page-head">
       <div>
         <h1>Liên hệ SHOPGIAY</h1>
-        <p>Gửi yêu cầu hỗ trợ về sản phẩm, đơn hàng và các thông tin liên quan. Biểu mẫu hiện lưu cục bộ.</p>
+        <p>Gửi yêu cầu hỗ trợ về sản phẩm, đơn hàng và các thông tin liên quan. Đăng nhập tài khoản khách để gửi yêu cầu.</p>
       </div>
     </div>
 
     <div class="notice warn" data-testid="contact-simulation-notice">
-      <strong>Lưu ý quan trọng:</strong> SHOPGIAY là website đồ án thực hành không có máy chủ gửi thư hay doanh nghiệp vận hành thật. Mọi yêu cầu gửi từ biểu mẫu này <strong>chỉ được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>) và chưa được gửi đến bất kỳ doanh nghiệp thật nào</strong>.
+      <strong>Lưu ý quan trọng:</strong> SHOPGIAY là website đồ án thực hành không có máy chủ gửi thư hay doanh nghiệp vận hành thật. Mọi yêu cầu được lưu vào cơ sở dữ liệu của hệ thống local; chưa gửi email hoặc kết nối doanh nghiệp thật.
     </div>
 
     <div class="split-layout">
       <section class="surface">
-        <h2 style="font-size:30px;margin-bottom:14px">Gửi yêu cầu mô phỏng</h2>
+        <h2 style="font-size:30px;margin-bottom:14px">Gửi yêu cầu liên hệ</h2>
         <div id="contact-success" role="status" aria-live="polite"></div>
         <form id="contact-form" class="form-stack" novalidate data-testid="contact-form">
           <div class="field-group">
@@ -61,7 +61,7 @@
             <textarea id="ct-message" name="message" rows="4" required maxlength="1000" placeholder="Nhập nội dung cần gửi (tối thiểu 10 ký tự)…" aria-describedby="err-message"></textarea>
             <p id="err-message" class="field-error" data-error-for="message" role="alert"></p>
           </div>
-          <button type="submit" class="button" data-testid="contact-submit-btn">Lưu yêu cầu mô phỏng</button>
+          <button type="submit" class="button" data-testid="contact-submit-btn">Gửi yêu cầu</button>
         </form>
       </section>
 
@@ -72,7 +72,7 @@
         </p>
         <div class="spec-list" style="grid-template-columns:1fr;margin-bottom:20px">
           <div class="spec-item"><small>Tên dự án</small><strong>SHOPGIAY Watch Store &amp; QA</strong></div>
-          <div class="spec-item"><small>Môi trường</small><strong>HTML · CSS · JavaScript · localStorage</strong></div>
+          <div class="spec-item"><small>Môi trường</small><strong>HTML · C# Web API · MySQL</strong></div>
           <div class="spec-item"><small>Kho lưu yêu cầu liên hệ</small><strong><code>shoeqa-contact-messages-v1</code></strong></div>
         </div>
         <h3 style="font-size:16px;margin-bottom:10px">Yêu cầu đã lưu trong hệ thống</h3>

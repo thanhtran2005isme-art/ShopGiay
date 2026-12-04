@@ -5,7 +5,7 @@
 1. Start MySQL trong XAMPP (3306), local root phải có quyền tạo schema/user.
 2. Từ repo: `powershell -ExecutionPolicy Bypass -File scripts/init-database.ps1`.
 3. `run-backend.bat` (5000). OpenAPI: http://127.0.0.1:5000/openapi/v1.json; health: /api/health.
-4. Frontend vẫn chạy 5517 và chưa gọi API. Không tự nhập dữ liệu localStorage vào DB.
+4. Frontend chạy 5517, đã gọi API từ giai đoạn 04. Không tự nhập dữ liệu localStorage vào DB.
 
 ## Phạm vi
 | API | Quyền | Nghiệp vụ |
@@ -22,7 +22,7 @@
 | GET/POST /api/admin/users; PATCH /users/{id}/active | Admin | nhân viên |
 | GET /api/customer/profile, GET/POST /api/orders, GET /api/orders/{id} | Customer | hồ sơ và đơn của mình |
 
-JSON camelCase, ID kiểu số, tiền VND nguyên. HTTP 200/201/204, 400 dữ liệu sai, 401 chưa xác thực, 403 sai quyền, 404 không tồn tại/không thuộc khách, 409 xung đột, 429 giới hạn login/register. Lỗi nghiệp vụ ProblemDetails. Tạo đơn nháp chưa trừ kho; xác nhận/hủy dùng transaction InnoDB và khóa sản phẩm theo thứ tự ID; giá lấy từ DB. Khách phải đăng nhập để đặt hàng ở giai đoạn này. Đơn hàng chưa hỗ trợ chỉnh nháp hoặc idempotency; các phân hệ nhà cung cấp, phiếu nhập, thanh toán, giao hàng, bảo hành, đổi trả, biến thể size/màu, giỏ hàng server-side và tích hợp FE là phần tiếp theo. Chưa có Swagger UI, OpenAPI JSON có sẵn.
+JSON camelCase, ID kiểu số, tiền VND nguyên. HTTP 200/201/204, 400 dữ liệu sai, 401 chưa xác thực, 403 sai quyền, 404 không tồn tại/không thuộc khách, 409 xung đột, 429 giới hạn login/register. Lỗi nghiệp vụ ProblemDetails. Tạo đơn nháp chưa trừ kho; xác nhận/hủy dùng transaction InnoDB và khóa sản phẩm theo thứ tự ID; giá lấy từ DB. Khách phải đăng nhập để đặt hàng ở giai đoạn này. Đơn hàng chưa hỗ trợ chỉnh nháp; các phân hệ mở rộng và idempotency xem 03B/04 dưới đây. Chưa có Swagger UI, OpenAPI JSON có sẵn.
 
 Tài khoản admin/staff demo chỉ dành cho local; không public Backend. CSDL mới độc lập, không xóa CSDL khác.
 
@@ -30,10 +30,12 @@ Tài khoản admin/staff demo chỉ dành cho local; không public Backend. CSDL
 - Migration Database/03b-operations.sql, chạy lại init-database.ps1 (không xóa dữ liệu).
 - GET/POST /api/admin/{suppliers|receipts|payments|deliveries|warranties|returns}; GET /{id}; PATCH /{id}/status. Staff đọc, admin ghi. PUT /api/admin/suppliers/{id}. Các trạng thái kế thừa operations.js; chỉ đơn đã xác nhận có hồ sơ thanh toán/giao/bảo hành/đổi trả. Hủy đơn bị chặn nếu có hồ sơ đang liên quan. Đổi trả chỉ theo dõi, không tự hoàn tiền/hoàn kho; thanh toán ghi nhận thủ công.
 - GET /api/products/{id}/variants; GET/POST /api/admin/products/{id}/variants; PATCH /{variantId}/active. SKU duy nhất, size/màu duy nhất trong sản phẩm; stock khi tạo phân bổ từ tồn tổng chưa phân bổ, không cộng thêm. Nhập kho có variantId; đơn hỗ trợ nhiều SKU cùng sản phẩm và lưu snapshot. Giá chung theo sản phẩm. Các hồ sơ bảo hành/đổi trả hiện theo sản phẩm, chưa chi tiết SKU. Sản phẩm có SKU phải chọn SKU khi đặt mới; đơn cũ không SKU vẫn sử dụng tồn chưa phân bổ.
-- GET/PUT /api/customer/cart, DELETE /cart/{id} hoặc /cart; GET /wishlist, PUT/DELETE /wishlist/{productId}. Customer riêng theo JWT, không giữ tồn; đặt đơn vẫn gửi items, chưa tự xóa cart. PUT /profile sửa họ tên/điện thoại/địa chỉ, email đăng nhập giữ nguyên. POST /api/auth/change-password thu hồi phiên. PUT /api/admin/users/{id} sửa nhân viên và thu hồi phiên.
-- Chưa tích hợp frontend, chưa có chỉnh đơn nháp/idempotency, guest checkout, cổng thanh toán thật, tự động hoàn hàng/tiền hoặc Swagger UI. Các giới hạn 03A được cập nhật theo danh sách này.
+- GET/PUT /api/customer/cart, DELETE /cart/{id} hoặc /cart; GET /wishlist, PUT/DELETE /wishlist/{productId}. Customer riêng theo JWT, không giữ tồn; đặt đơn gửi items, từ 04 hỗ trợ clearCart. PUT /profile sửa họ tên/điện thoại/địa chỉ, email đăng nhập giữ nguyên. POST /api/auth/change-password thu hồi phiên. PUT /api/admin/users/{id} sửa nhân viên và thu hồi phiên.
+- Chưa có chỉnh đơn nháp, guest checkout, cổng thanh toán thật, tự động hoàn hàng/tiền hoặc Swagger UI. Các giới hạn 03A được cập nhật theo danh sách này.
 
 - PATCH /api/admin/products/{id}/variants/{variantId}/allocate: chuyển tồn chưa phân bổ vào SKU hoặc ngược lại (quantity có dấu). Không đổi tổng tồn. Kiểm thử: node scripts/smoke-operations.cjs, dữ liệu QA tạo riêng theo timestamp, giữ lịch sử và ngừng bán sản phẩm thử sau chạy.
 
 ## 04 — Kết nối HTML với API
 Frontend dùng api-client.js và admin-api.js, dữ liệu hiển thị trong RAM; JWT trong sessionStorage tách admin/customer. Cần chạy FE 5517 và BE 5000. Tài khoản khách phải đăng nhập trước giỏ hàng/yêu thích/đặt hàng/liên hệ; không hỗ trợ guest checkout. Đơn POST hỗ trợ idempotencyKey (mã theo người tạo, payload khác trả 409) và clearCart để xóa dòng giỏ khớp trong cùng transaction. Migration 04-integration.sql thêm contact_messages. GET/POST /api/customer/contacts theo JWT, GET /api/admin/contacts Staff. Các thao tác nhập đè JSON, xóa user, sửa đơn nháp, tải ảnh file tạm thời không hiển thị; URL HTTPS được hỗ trợ. Không tự chuyển dữ liệu localStorage cũ. Node unit tests cũ mô phỏng độc lập; E2E cần cập nhật sang API.
+
+- Chạy chung trên Windows: run.bat tại gốc, start MySQL trước. Bộ kiểm thử trình duyệt thật: npm run test:integration tại ShopGiay khi FE/BE đã chạy.

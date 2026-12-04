@@ -33,6 +33,7 @@
       SF.initShell({ activeNav: 'wishlist' });
 
       const root = document.getElementById('wishlist-root');
+      if(!SF.getCurrentCustomer()){root.innerHTML='<div class="empty-state"><h2>Đăng nhập để xem danh sách yêu thích</h2><a class="button" href="login.html?next=wishlist.html">Đăng nhập</a></div>';return;}
       const feedback = document.getElementById('wishlist-feedback');
 
       function showNotice(type, html) {

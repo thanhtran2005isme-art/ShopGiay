@@ -1,4 +1,4 @@
 @echo off
 setlocal
-call "%~dp0ShopGiay\run.bat"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\run-local.ps1"
 exit /b %ERRORLEVEL%

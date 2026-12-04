@@ -1,8 +1,10 @@
 # ShopGiay — Website cửa hàng bán giày
-Frontend HTML/CSS/JS thuần. Backend ASP.NET Core Web API .NET 10 + MySQL/MariaDB XAMPP đang triển khai theo giai đoạn; giai đoạn 04 xem [Backend/README.md](Backend/README.md). Frontend đã gọi API C# và lưu nghiệp vụ trong MariaDB; phiên JWT lưu theo tab.
-## Khởi chạy
-- Frontend: run.bat, khách http://127.0.0.1:5517/home.html, quản trị http://127.0.0.1:5517/index.html.
-- Backend: Start MySQL XAMPP, chạy powershell -ExecutionPolicy Bypass -File scripts/init-database.ps1, sau đó run-backend.bat. API http://127.0.0.1:5000.
-- Tài khoản local demo admin / Admin@123, staff / Staff@123. Không dùng cho production.
+Frontend HTML/CSS/JavaScript, Backend C# ASP.NET Core .NET 10, MySQL/MariaDB XAMPP. JWT theo phiên trình duyệt; dữ liệu nghiệp vụ trong shoeshop_db.
+## Chạy trên Windows
+1. Start MySQL trong XAMPP (3306). Cần .NET SDK 10, Node.js và quyền local root của MySQL để khởi tạo/migrate.
+2. Chạy `run.bat` ở thư mục gốc: init/migrate database khi cần khởi động BE, build C#, chạy FE + BE và kiểm tra health. Nếu cả hai đang chạy đúng dịch vụ, không khởi động trùng. Ctrl+C dừng các tiến trình do launcher tạo.
+3. Khách: http://127.0.0.1:5517/home.html; Admin: http://127.0.0.1:5517/index.html; API: http://127.0.0.1:5000/openapi/v1.json.
+4. Chạy riêng: `run-backend.bat` (sau init-database.ps1), `ShopGiay/run.bat` (Frontend).
+Tài khoản local demo admin / Admin@123, staff / Staff@123. Không dùng production. Không commit appsettings.Local.json.
 ## Kiểm thử
-Katalon UI, JMeter API và hiệu năng độc lập; Node/Playwright phục vụ hồi quy. Không có trang QA tích hợp.
+Katalon UI, JMeter API và hiệu năng độc lập, chưa nghiệm thu chính thức. Sau khi chạy FE/BE: tại ShopGiay chạy `npm run test:integration`. Node unit tests mô phỏng legacy, không phải bằng chứng API. Xem Backend/README.md.

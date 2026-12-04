@@ -36,7 +36,7 @@
               <div class="actions">
                 <a class="button" href="login.html">Đăng nhập</a>
                 <a class="button secondary" href="register.html">Đăng ký tài khoản</a>
-                <a class="button secondary" href="orders.html">Tra cứu đơn vãng lai</a>
+                
               </div>
             </div>`;
           return;
@@ -51,7 +51,7 @@
           <div class="page-head">
             <div>
               <h1>Xin chào, ${SF.esc(customer.name)}</h1>
-              <p>Quản lý hồ sơ khách hàng mô phỏng trong hệ thống. Thay đổi được giữ qua các lần tải lại trang.</p>
+              <p>Quản lý hồ sơ khách hàng trong hệ thống. Thay đổi được giữ qua các lần tải lại trang.</p>
             </div>
             <button type="button" class="button danger small" id="logout-btn" data-testid="logout-btn">Đăng xuất</button>
           </div>
@@ -76,7 +76,7 @@
                 </a>
               </div>
               <div class="notice warn" style="margin-top:18px;margin-bottom:0">
-                Xác thực lưu cục bộ trong <code>localStorage</code> cho mục đích thực hành kiểm thử, không phải bảo mật production.
+                Phiên đăng nhập được xác thực bằng JWT từ máy chủ. Hệ thống đang chạy trong môi trường local.
               </div>
             </aside>
             <section class="surface">
@@ -91,7 +91,7 @@
                   <div class="field-group">
                     <label for="prof-email">Email tài khoản</label>
                     <input id="prof-email" type="email" value="${SF.esc(customer.email)}" disabled>
-                    <span class="field-hint">Email dùng để định danh đăng nhập cục bộ.</span>
+                    <span class="field-hint">Email dùng để định danh đăng nhập.</span>
                   </div>
                   <div class="field-group">
                     <label for="prof-phone">Số điện thoại *</label>
@@ -109,6 +109,9 @@
                   <button type="submit" class="button" data-testid="profile-save-btn">Lưu thay đổi</button>
                 </div>
               </form>
+              <hr style="margin:24px 0;border:0;border-top:1px solid var(--line)">
+              <h2>Đổi mật khẩu</h2>
+              <form id="password-form" class="form-stack" style="margin-top:14px"><div class="field-group"><label for="pw-old">Mật khẩu hiện tại</label><input id="pw-old" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="field-group"><label for="pw-new">Mật khẩu mới</label><input id="pw-new" name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></div><div class="field-group"><label for="pw-confirm">Nhập lại mật khẩu mới</label><input id="pw-confirm" name="confirmPassword" type="password" autocomplete="new-password" required></div><p id="password-error" class="form-error" role="alert"></p><button type="submit" class="button secondary">Đổi mật khẩu</button></form>
             </section>
           </div>
         `;
@@ -118,6 +121,10 @@
           render();
         });
 
+        document.getElementById('password-form').addEventListener('submit',async e=>{
+          e.preventDefault();const f=e.target,err=document.getElementById('password-error'),submit=f.querySelector('button');err.textContent='';submit.disabled=true;
+          try{if(f.elements.newPassword.value!==f.elements.confirmPassword.value)throw Error('Mật khẩu xác nhận không khớp.');await ShopApi.request('POST','/api/auth/change-password',{currentPassword:f.elements.currentPassword.value,newPassword:f.elements.newPassword.value},'customer');ShopApi.set('customer',null);location.href='login.html';}catch(ex){err.textContent=ex.message;}finally{submit.disabled=false;}
+        });
         const form = document.getElementById('profile-form');
         const formErr = document.getElementById('profile-form-error');
         form.addEventListener('submit', async e => {
